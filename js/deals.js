@@ -16,7 +16,13 @@
       filterSearch: "Suche",
       filterAll: "Alle",
       filterCategory: "Kategorien",
-      filterMode: "Art",
+      filterMode: "Deal-Art",
+      allModes: "Alle Deals",
+      tagCashback: "35 % der Provision",
+      tagReferral: "15 % der Provision",
+      likeReco: "Empfehlen",
+      likedReco: "Empfohlen",
+      likeNeed: "Zum Empfehlen einloggen.",
       filterMerchant: "Händler",
       wasPrice: "Vorheriger Shop-Preis",
       shopCut: "im Shop",
@@ -24,13 +30,23 @@
       comments: "Kommentare",
       share: "Teilen",
       shared: "Link kopiert.",
-      like: "Gefällt mir",
+      like: "Speichern",
       liked: "Gespeichert",
       likeSignIn: "Zum Speichern anmelden.",
-      modeListing: "Deal",
-      modeCashback: "Cashback",
-      modeReferral: "Empfehlung",
-      modeCreator: "Creator",
+      openDeal: "Zum Deal",
+      allCategories: "Alle Kategorien",
+      postedMin: "vor {n} Min.",
+      postedHour: "vor {n} Std.",
+      postedDay: "vor {n} Tagen",
+      postedOn: "Gepostet",
+      cardListing: "Nur der Shop-Preis. Kein Cashback.",
+      cardCashback: "Nur der Käufer, aus bestätigter Provision.",
+      cardReferral: "Käufer und ein direkter Empfehler.",
+      cardCreator: "Zusätzlich eine freigegebene Kampagne.",
+      modeListing: "DirektDeal",
+      modeCashback: "SparDeal",
+      modeReferral: "ShareDeal",
+      modeCreator: "StarDeal",
       benefitListing: "Kein Cashback auf diesem Angebot",
       benefitCashback: "Sparen über Cashback",
       benefitReferral: "Sparen über Cashback und Weiterempfehlung",
@@ -53,6 +69,25 @@
       loading: "Angebote werden geladen.",
       loadFailed: "Die Deals konnten nicht geladen werden.",
       priceLabel: "Du zahlst beim Händler",
+      availableAt: "Verfügbar bei",
+      publishedBy: "Veröffentlicht von",
+      team: "BunDeal-Team",
+      member: "Mitglied",
+      modeInfo: "so läuft dieser Deal",
+      infoListing: "Du zahlst den Preis direkt beim Händler. BunDeal zahlt auf diesem Angebot kein Cashback, und es gibt keinen Empfehlungslink.",
+      infoCashback: "Nur der Käufer erhält Cashback, und erst aus bestätigter Provision. Einen persönlichen Empfehlungslink gibt es hier nicht. Ein Klick ist kein Kauf. Retouren erzeugen keine Zahlung.",
+      infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link genau einen direkten Empfehler zuordnen, der diesen Deal schon selbst gekauft hat. Weitere Ebenen gibt es nicht.",
+      infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
+      coinCashback: "Diese Münze ist der Käufer-Cashback: 35 % der bestätigten Provision. Das ist kein Anteil des Händlerpreises. Ohne bestätigte Provision entsteht keine Zahlung.",
+      coinReferral: "Diese Münze ist der Empfehlungsbonus: 15 % der bestätigten Provision für genau einen direkten Empfehler, der diesen Deal schon selbst gekauft hat. Das ist kein Anteil des Händlerpreises.",
+      coinsHint: "Die Münzen daneben erklären jeweils ihren Anteil der Provision.",
+      shareBuyer: "35 % der Provision als Käufer-Cashback",
+      shareReferrer: "15 % der Provision als Empfehlungsbonus",
+      shareReserve: "Ohne Empfehler bleibt der 15 %-Anteil der Provision in der Gemeinschaftsrücklage.",
+      shareConcept: "Anteil der bestätigten Provision, nicht des Händlerpreises. Konzeptbeispiel, kein Versprechen.",
+      infoNone: "Kein Cashback und kein Empfehlungsbonus.",
+      infoExample: "Rechenbeispiel ansehen",
+      clearMerchant: "Alle Händler",
       estimateNote: "Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.",
       loginToBuy: "Einloggen und zum Händler",
       buy: "Zum Händler",
@@ -74,7 +109,13 @@
       filterSearch: "Search",
       filterAll: "All",
       filterCategory: "Categories",
-      filterMode: "Type",
+      filterMode: "Deal type",
+      allModes: "All deals",
+      tagCashback: "35% of the commission",
+      tagReferral: "15% of the commission",
+      likeReco: "Recommend",
+      likedReco: "Recommended",
+      likeNeed: "Sign in to recommend.",
       filterMerchant: "Merchant",
       wasPrice: "Previous shop price",
       shopCut: "in the shop",
@@ -82,13 +123,23 @@
       comments: "Comments",
       share: "Share",
       shared: "Link copied.",
-      like: "Like",
+      like: "Save",
       liked: "Saved",
       likeSignIn: "Sign in to save this deal.",
-      modeListing: "Deal",
-      modeCashback: "Cashback",
-      modeReferral: "Referral",
-      modeCreator: "Creator",
+      openDeal: "Open deal",
+      allCategories: "All categories",
+      postedMin: "{n} min ago",
+      postedHour: "{n} h ago",
+      postedDay: "{n} d ago",
+      postedOn: "Posted",
+      cardListing: "Shop price only. No cashback.",
+      cardCashback: "Buyer only, from confirmed commission.",
+      cardReferral: "Buyer and one direct referrer.",
+      cardCreator: "Plus an approved campaign.",
+      modeListing: "DirektDeal",
+      modeCashback: "SparDeal",
+      modeReferral: "ShareDeal",
+      modeCreator: "StarDeal",
       benefitListing: "No cashback on this offer",
       benefitCashback: "Save through cashback",
       benefitReferral: "Save through cashback and a referral",
@@ -111,6 +162,25 @@
       loading: "Loading offers.",
       loadFailed: "The deals could not be loaded.",
       priceLabel: "You pay the merchant",
+      availableAt: "Available at",
+      publishedBy: "Published by",
+      team: "BunDeal team",
+      member: "Member",
+      modeInfo: "how this deal works",
+      infoListing: "You pay the price directly at the merchant. BunDeal pays no cashback on this offer, and there is no referral link.",
+      infoCashback: "Only the buyer receives cashback, and only from confirmed commission. There is no personal referral link. A click is not a purchase. Returns create no payment.",
+      infoReferral: "The buyer receives cashback. After your own purchase a personal link can match one direct referrer who already bought this deal. There are no further levels.",
+      infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
+      coinCashback: "This coin is the buyer cashback: 35% of the confirmed commission. It is not a share of the shop price. Without confirmed commission there is no payment.",
+      coinReferral: "This coin is the referral bonus: 15% of the confirmed commission for one direct referrer who already bought this deal. It is not a share of the shop price.",
+      coinsHint: "Each coin beside the deal explains its own share of the commission.",
+      shareBuyer: "35% of the commission as buyer cashback",
+      shareReferrer: "15% of the commission as a referral bonus",
+      shareReserve: "Without a referrer the 15% share of the commission stays in the community reserve.",
+      shareConcept: "A share of confirmed commission, not of the shop price. Concept example, not a promise.",
+      infoNone: "No cashback and no referral bonus.",
+      infoExample: "See the worked example",
+      clearMerchant: "All merchants",
       estimateNote: "Cashback comes only from confirmed commission. A shown estimate is not a promise.",
       loginToBuy: "Sign in and continue to the merchant",
       buy: "Continue to the merchant",
@@ -179,7 +249,9 @@
   }
 
   function safeImage(url) {
-    return typeof url === "string" && /^https:\/\/[^\s<>"'@#]+$/.test(url) && url.length <= 1000;
+    if (typeof url !== "string" || url.length > 1000) return false;
+    if (/^assets\/examples\/[a-z0-9-]+\.svg$/.test(url)) return true;
+    return /^https:\/\/[^\s<>"'@#]+$/.test(url);
   }
 
   function offerMode(value) {
@@ -195,6 +267,14 @@
     return t("modeReferral");
   }
 
+  function cardNote(value) {
+    var mode = offerMode(value);
+    if (mode === "listing") return t("cardListing");
+    if (mode === "cashback") return t("cardCashback");
+    if (mode === "creator") return t("cardCreator");
+    return t("cardReferral");
+  }
+
   function offerNote(value) {
     var mode = offerMode(value);
     if (mode === "listing") return t("noteListing");
@@ -203,12 +283,170 @@
     return t("noteReferral");
   }
 
-  function offerBadge(value) {
+  function offerIcon(mode) {
+    var icon = document.createElement("span");
+    icon.className = "offer-icon is-" + offerMode(mode);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  }
+
+  function offerBadge(value, deal) {
     var mode = offerMode(value);
-    var badge = document.createElement("span");
+    var badge = document.createElement(deal ? "button" : "span");
+    if (deal) badge.type = "button";
     badge.className = "offer-pill is-" + mode;
-    badge.textContent = offerLabel(mode);
+    badge.appendChild(offerIcon(mode));
+    badge.appendChild(document.createTextNode(offerLabel(mode)));
+    if (deal) {
+      var star = document.createElement("span");
+      star.className = "mode-star";
+      star.setAttribute("aria-hidden", "true");
+      star.textContent = "*";
+      badge.appendChild(star);
+      badge.setAttribute("aria-label", offerLabel(mode) + ", " + t("modeInfo"));
+      badge.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openModeInfo(mode, deal);
+      });
+    }
     return badge;
+  }
+
+  function shareCoin(percent, kind, label) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "share-coin is-" + kind;
+    button.textContent = percent;
+    button.title = label + ". " + t("shareConcept");
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      openCoinInfo(kind);
+    });
+    return button;
+  }
+
+  function shareTags(mode, deal) {
+    var kind = offerMode(mode);
+    if (kind === "listing" || !deal) return null;
+    var row = document.createElement("span");
+    row.className = "share-tags";
+    row.appendChild(shareCoin("35%", "cashback", t("tagCashback")));
+    if (kind === "referral" || kind === "creator") row.appendChild(shareCoin("15%", "referral", t("tagReferral")));
+    return row;
+  }
+
+  function ensureModeInfo() {
+    var dialog = document.querySelector("[data-mode-info]");
+    if (dialog) return dialog;
+    dialog = document.createElement("div");
+    dialog.className = "auth-dialog";
+    dialog.setAttribute("data-mode-info", "");
+    dialog.hidden = true;
+    var sheet = document.createElement("div");
+    sheet.className = "auth-sheet mode-info";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "auth-close";
+    close.setAttribute("data-mode-info-close", "");
+    close.setAttribute("aria-label", lang === "en" ? "Close" : "Schließen");
+    close.textContent = "×";
+    var pill = document.createElement("p");
+    pill.className = "offer-pill";
+    pill.setAttribute("data-mode-info-pill", "");
+    var title = document.createElement("h2");
+    title.setAttribute("data-mode-info-title", "");
+    var body = document.createElement("p");
+    body.setAttribute("data-mode-info-body", "");
+    var shares = document.createElement("ul");
+    shares.className = "mode-shares";
+    shares.setAttribute("data-mode-info-shares", "");
+    var note = document.createElement("p");
+    note.className = "fine";
+    note.setAttribute("data-mode-info-note", "");
+    var example = document.createElement("a");
+    example.className = "mode-example";
+    example.setAttribute("data-mode-info-example", "");
+    sheet.appendChild(close);
+    sheet.appendChild(pill);
+    sheet.appendChild(title);
+    sheet.appendChild(body);
+    sheet.appendChild(shares);
+    sheet.appendChild(note);
+    sheet.appendChild(example);
+    dialog.appendChild(sheet);
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog || event.target.closest("[data-mode-info-close]")) closeModeInfo();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !dialog.hidden) closeModeInfo();
+    });
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function closeModeInfo() {
+    var dialog = document.querySelector("[data-mode-info]");
+    if (dialog) dialog.hidden = true;
+  }
+
+  function openModeInfo(mode, deal) {
+    var dialog = ensureModeInfo();
+    var kind = offerMode(mode);
+    var pill = dialog.querySelector("[data-mode-info-pill]");
+    pill.className = "offer-pill is-" + kind;
+    pill.replaceChildren(offerIcon(kind), document.createTextNode(offerLabel(kind)));
+    dialog.querySelector("[data-mode-info-title]").textContent = offerLabel(kind);
+    var bodyKey = kind === "listing" ? "infoListing" : kind === "cashback" ? "infoCashback" : kind === "creator" ? "infoCreator" : "infoReferral";
+    dialog.querySelector("[data-mode-info-body]").textContent = t(bodyKey);
+    var shares = dialog.querySelector("[data-mode-info-shares]");
+    shares.replaceChildren();
+    if (kind === "listing") {
+      var none = document.createElement("li");
+      none.textContent = t("infoNone");
+      shares.appendChild(none);
+    }
+    var note = dialog.querySelector("[data-mode-info-note]");
+    var estimate = deal ? estimateLabel(deal.cashback_estimate_label) : "";
+    var bits = [];
+    if (kind !== "listing") bits.push(t("coinsHint"));
+    if (estimate) bits.push(t("estimateShort") + ": " + estimate);
+    note.textContent = bits.join(" ");
+    var example = dialog.querySelector("[data-mode-info-example]");
+    example.hidden = kind === "listing";
+    example.href = lang === "en" ? "example-en.html" : "beispiel-take3.html";
+    example.textContent = t("infoExample");
+    dialog.hidden = false;
+    var close = dialog.querySelector("[data-mode-info-close]");
+    if (close) close.focus();
+  }
+
+  function openCoinInfo(kind) {
+    var dialog = ensureModeInfo();
+    var cashback = kind !== "referral";
+    var pill = dialog.querySelector("[data-mode-info-pill]");
+    pill.className = "share-coin is-" + (cashback ? "cashback" : "referral");
+    pill.replaceChildren(document.createTextNode(cashback ? "35%" : "15%"));
+    dialog.querySelector("[data-mode-info-title]").textContent = cashback ? t("tagCashback") : t("tagReferral");
+    dialog.querySelector("[data-mode-info-body]").textContent = t(cashback ? "coinCashback" : "coinReferral");
+    var shares = dialog.querySelector("[data-mode-info-shares]");
+    shares.replaceChildren();
+    var item = document.createElement("li");
+    item.textContent = t(cashback ? "shareBuyer" : "shareReferrer");
+    shares.appendChild(item);
+    var note = dialog.querySelector("[data-mode-info-note]");
+    note.textContent = t("shareConcept") + (cashback ? "" : " " + t("shareReserve"));
+    var example = dialog.querySelector("[data-mode-info-example]");
+    example.hidden = false;
+    example.href = lang === "en" ? "example-en.html" : "beispiel-take3.html";
+    example.textContent = t("infoExample");
+    dialog.hidden = false;
+    var close = dialog.querySelector("[data-mode-info-close]");
+    if (close) close.focus();
   }
 
   function offerBenefit(value) {
@@ -241,25 +479,94 @@
     return { original: original, percent: Math.floor((original - current) * 100 / original) };
   }
 
+  function publisherText(deal) {
+    if (deal.publisher_kind === "team") return t("team");
+    if (deal.publisher_kind === "member") return deal.publisher_name || t("member");
+    return "";
+  }
+
+  function merchantHref(slug) {
+    var safe = utils.safeSlug ? utils.safeSlug(slug) : "";
+    if (!safe) return "";
+    var file = lang === "en" ? "index-en.html" : "index.html";
+    return file + "?merchant=" + encodeURIComponent(safe);
+  }
+
+  function publisherAvatar(deal) {
+    if (deal.publisher_kind === "team") {
+      var logo = document.createElement("img");
+      logo.className = "publisher-avatar";
+      logo.src = "assets/logo-icon.png";
+      logo.alt = "";
+      return logo;
+    }
+    if (safeImage(deal.publisher_avatar)) {
+      var photo = document.createElement("img");
+      photo.className = "publisher-avatar";
+      photo.src = deal.publisher_avatar;
+      photo.alt = "";
+      return photo;
+    }
+    var letter = document.createElement("span");
+    letter.className = "publisher-avatar is-letter";
+    letter.textContent = (publisherText(deal) || "?").charAt(0).toUpperCase();
+    return letter;
+  }
+
+  function merchantLink(deal) {
+    var name = deal.merchant_name || (lang === "en" ? "the shop" : "den Händler");
+    var href = merchantHref(deal.merchant_slug);
+    if (!href) return document.createTextNode(name);
+    var link = document.createElement("a");
+    link.className = "merchant-link";
+    link.href = href;
+    link.textContent = name;
+    link.addEventListener("click", function (event) {
+      if (page !== "deals") return;
+      event.preventDefault();
+      event.stopPropagation();
+      chooseMerchant(utils.safeSlug(deal.merchant_slug));
+    });
+    return link;
+  }
+
   function priceStack(deal) {
     var block = document.createElement("div");
-    var priceLabel = document.createElement("p");
-    priceLabel.className = "deal-price-label";
-    priceLabel.textContent = t("priceLabel");
+    block.className = "deal-price-row";
     var price = document.createElement("p");
     price.className = "deal-price";
     price.textContent = formatMoney(deal.current_price_cents, deal.currency);
-    block.appendChild(priceLabel);
     block.appendChild(price);
     var cut = shopCut(deal);
     if (cut) {
       var was = document.createElement("p");
-      was.className = "deal-was";
+      was.className = "deal-cut";
       var old = document.createElement("s");
       old.textContent = formatMoney(cut.original, deal.currency);
+      var off = document.createElement("span");
+      off.className = "deal-off";
+      off.textContent = "−" + cut.percent + "%";
       was.appendChild(old);
-      was.appendChild(document.createTextNode(" " + t("wasPrice") + " · −" + cut.percent + " % " + t("shopCut")));
+      was.appendChild(off);
       block.appendChild(was);
+    }
+    var shop = document.createElement("p");
+    shop.className = "deal-shop";
+    shop.appendChild(document.createTextNode(t("availableAt") + " "));
+    shop.appendChild(merchantLink(deal));
+    block.appendChild(shop);
+    var publisher = publisherText(deal);
+    if (publisher) {
+      var who = document.createElement("p");
+      who.className = "deal-byline";
+      who.appendChild(publisherAvatar(deal));
+      var text = document.createElement("span");
+      text.appendChild(document.createTextNode(t("publishedBy") + " "));
+      var strong = document.createElement("strong");
+      strong.textContent = publisher;
+      text.appendChild(strong);
+      who.appendChild(text);
+      block.appendChild(who);
     }
     return block;
   }
@@ -303,51 +610,32 @@
     return Promise.resolve(legacy());
   }
 
-  function shareDeal(href, button) {
+  function shareDeal(href) {
     var url = new URL(href, window.location.href).href;
     copyLink(url).then(function (ok) {
-      if (ok) button.textContent = t("shared");
+      if (ok) setStatus(t("shared"), false);
       else if (navigator.share) navigator.share({ url: url }).catch(function () {});
     });
   }
 
-  function cardActions(deal, href) {
-    var bar = document.createElement("div");
-    bar.className = "deal-card-actions";
-    var share = document.createElement("button");
-    share.type = "button";
-    share.className = "button button-secondary";
-    share.textContent = t("share");
-    share.addEventListener("click", function () { shareDeal(href, share); });
-    var like = document.createElement("button");
-    like.type = "button";
-    like.className = "button button-secondary";
-    like.textContent = t("like");
-    like.addEventListener("click", function () {
-      var api = client();
-      if (!api) return;
-      var next = !like.classList.contains("is-on");
-      api.rpc("set_deal_favorite", { p_slug: deal.slug, p_saved: next }).then(function (result) {
-        if (result.error) {
-          setStatus(result.error.message === "sign in required" ? t("likeSignIn") : t("saveFailed"), true);
-          return;
-        }
-        like.classList.toggle("is-on", next);
-        like.textContent = next ? t("liked") : t("like");
-      });
-    });
-    bar.appendChild(share);
-    bar.appendChild(like);
-    var api = client();
-    if (api) {
-      api.rpc("deal_community", { p_slug: deal.slug }).then(function (result) {
-        if (!result.data || !result.data.favorite) return;
-        like.classList.add("is-on");
-        like.textContent = t("liked");
-      });
-    }
-    return bar;
+  function postedLabel(iso) {
+    if (!iso) return "";
+    var then = new Date(iso).getTime();
+    if (!Number.isFinite(then)) return "";
+    var minutes = Math.max(0, Math.round((Date.now() - then) / 60000));
+    if (minutes < 60) return t("postedMin").replace("{n}", String(Math.max(1, minutes)));
+    var hours = Math.round(minutes / 60);
+    if (hours < 24) return t("postedHour").replace("{n}", String(Math.max(1, hours)));
+    var days = Math.round(hours / 24);
+    if (days < 14) return t("postedDay").replace("{n}", String(days));
+    return t("postedOn") + " " + new Date(iso).toLocaleDateString(lang === "en" ? "en-GB" : "de-DE");
   }
+
+  var iconMarkup = {
+    comment: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 17.5 4 20V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H6Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 7-3M8 13l7 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    save: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
+  };
 
   function renderList(rows, kind) {
     var target = document.querySelector("[data-deal-list]");
@@ -383,51 +671,154 @@
       article.className = "deal-card is-" + mode;
       var href = "deal.html?slug=" + encodeURIComponent(deal.slug);
       if (lang === "en") href += "&lang=en";
-      var link = document.createElement("a");
-      link.href = href;
-      link.appendChild(dealMedia(deal, mode));
+      var mediaLink = document.createElement("a");
+      mediaLink.className = "deal-media-link";
+      mediaLink.href = href;
+      mediaLink.setAttribute("aria-hidden", "true");
+      mediaLink.tabIndex = -1;
+      mediaLink.appendChild(dealMedia(deal, mode));
       var body = document.createElement("div");
-      body.className = "deal-body";
-      var kicker = document.createElement("div");
-      kicker.className = "deal-kicker";
+      body.className = "deal-main";
+      body.addEventListener("click", function (event) {
+        if (event.target.closest("a, button")) return;
+        window.location.href = href;
+      });
+      var top = document.createElement("div");
+      top.className = "deal-top";
+      var reco = document.createElement("button");
+      reco.type = "button";
+      reco.className = "reco-count";
+      var recoIcon = document.createElement("span");
+      recoIcon.className = "reco-icon";
+      recoIcon.setAttribute("aria-hidden", "true");
+      var recoValue = document.createElement("span");
+      recoValue.textContent = String(recommendationCount(deal));
+      reco.appendChild(recoIcon);
+      reco.appendChild(recoValue);
+      reco.setAttribute("aria-pressed", "false");
+      function recoLabel(on) {
+        reco.setAttribute("aria-label", (on ? t("likedReco") : t("likeReco")) + " " + recoValue.textContent);
+      }
+      recoLabel(false);
+      reco.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var api = client();
+        if (!api) return;
+        var on = reco.getAttribute("aria-pressed") === "true";
+        api.rpc("cast_deal_vote", { p_slug: deal.slug, p_direction: on ? 0 : 1 }).then(function (result) {
+          if (result.error) {
+            var message = result.error.message || "";
+            setStatus(message.indexOf("sign in required") !== -1 ? t("likeNeed") : t("saveFailed"), true);
+            return;
+          }
+          var count = Number(recoValue.textContent) || 0;
+          count = on ? Math.max(0, count - 1) : count + 1;
+          recoValue.textContent = String(count);
+          reco.classList.toggle("is-on", !on);
+          reco.setAttribute("aria-pressed", on ? "false" : "true");
+          recoLabel(!on);
+        });
+      });
+      var kind = document.createElement("div");
+      kind.className = "deal-kind";
+      var tags = document.createElement("div");
+      tags.className = "deal-tags";
+      tags.appendChild(offerBadge(mode, deal));
+      var percents = shareTags(mode, deal);
+      if (percents) tags.appendChild(percents);
+      kind.appendChild(tags);
+      var note = document.createElement("p");
+      note.textContent = cardNote(mode);
+      kind.appendChild(note);
+      var when = document.createElement("p");
+      when.className = "deal-when";
+      when.textContent = postedLabel(deal.published_at);
+      top.appendChild(reco);
+      top.appendChild(kind);
+      top.appendChild(when);
       var merchant = document.createElement("p");
       merchant.className = "deal-merchant";
-      merchant.textContent = [deal.merchant_name, deal.category_name].filter(Boolean).join(" · ");
-      kicker.appendChild(merchant);
-      kicker.appendChild(offerBadge(mode));
+      merchant.textContent = deal.category_name || "";
       var title = document.createElement("h3");
-      title.textContent = deal.title;
+      var titleLink = document.createElement("a");
+      titleLink.href = href;
+      titleLink.textContent = deal.title;
+      title.appendChild(titleLink);
       var summary = document.createElement("p");
       summary.className = "deal-excerpt";
       summary.textContent = excerpt(deal.description);
-      var foot = document.createElement("div");
-      foot.className = "deal-foot";
-      var priceBlock = priceStack(deal);
+      var shownEstimate = estimateLabel(deal.cashback_estimate_label);
       var saving = document.createElement("p");
       saving.className = "deal-benefit";
-      var shownEstimate = estimateLabel(deal.cashback_estimate_label);
       saving.textContent = mode === "listing" || !shownEstimate ? offerBenefit(mode) : offerBenefit(mode) + " · " + t("estimateShort") + ": " + shownEstimate;
-      foot.appendChild(priceBlock);
-      foot.appendChild(saving);
-      var signals = document.createElement("div");
-      signals.className = "deal-signals";
-      var degree = document.createElement("span");
-      degree.className = "deal-signal";
-      degree.textContent = t("temperature") + " " + recommendationCount(deal);
-      var comments = document.createElement("span");
-      comments.className = "deal-signal is-comments";
-      comments.textContent = t("comments") + " " + (deal.comment_count || 0);
-      signals.appendChild(degree);
-      signals.appendChild(comments);
-      foot.appendChild(signals);
-      body.appendChild(kicker);
+      body.appendChild(top);
+      body.appendChild(merchant);
       body.appendChild(title);
       if (summary.textContent) body.appendChild(summary);
-      body.appendChild(foot);
-      link.appendChild(body);
-      article.appendChild(link);
-      article.appendChild(cardActions(deal, href));
+      body.appendChild(priceStack(deal));
+      body.appendChild(saving);
+      var tools = document.createElement("div");
+      tools.className = "deal-tools";
+      var comments = document.createElement("a");
+      comments.className = "icon-button";
+      comments.href = href + "#kommentare";
+      comments.innerHTML = iconMarkup.comment + "<span>" + (deal.comment_count || 0) + "</span>";
+      comments.setAttribute("aria-label", t("comments") + " " + (deal.comment_count || 0));
+      var share = document.createElement("button");
+      share.type = "button";
+      share.className = "icon-button";
+      share.innerHTML = iconMarkup.share;
+      share.setAttribute("aria-label", t("share"));
+      share.addEventListener("click", function () { shareDeal(href); });
+      var like = document.createElement("button");
+      like.type = "button";
+      like.className = "icon-button";
+      like.innerHTML = iconMarkup.save;
+      like.setAttribute("aria-label", t("like"));
+      like.setAttribute("aria-pressed", "false");
+      like.addEventListener("click", function () {
+        var api = client();
+        if (!api) return;
+        var next = like.getAttribute("aria-pressed") !== "true";
+        api.rpc("set_deal_favorite", { p_slug: deal.slug, p_saved: next }).then(function (result) {
+          if (result.error) {
+            setStatus(result.error.message === "sign in required" ? t("likeSignIn") : t("saveFailed"), true);
+            return;
+          }
+          like.classList.toggle("is-on", next);
+          like.setAttribute("aria-pressed", next ? "true" : "false");
+          like.setAttribute("aria-label", next ? t("liked") : t("like"));
+        });
+      });
+      var open = document.createElement("a");
+      open.className = "button button-primary zum-deal";
+      open.href = href;
+      open.textContent = t("openDeal");
+      tools.appendChild(comments);
+      tools.appendChild(share);
+      tools.appendChild(like);
+      tools.appendChild(open);
+      article.appendChild(mediaLink);
+      article.appendChild(body);
+      article.appendChild(tools);
       target.appendChild(article);
+      var api = client();
+      if (api) {
+        api.rpc("deal_community", { p_slug: deal.slug }).then(function (result) {
+          if (!result.data) return;
+          if (result.data.favorite) {
+            like.classList.add("is-on");
+            like.setAttribute("aria-pressed", "true");
+            like.setAttribute("aria-label", t("liked"));
+          }
+          if (Number(result.data.my_vote) === 1) {
+            reco.classList.add("is-on");
+            reco.setAttribute("aria-pressed", "true");
+            recoLabel(true);
+          }
+        });
+      }
     });
   }
 
@@ -489,25 +880,154 @@
     }
   }
 
+  var categoryGroups = {
+    de: [
+      { title: "Tech & Gaming", items: [["elektronik-technik", "Elektronik & Technik"], ["gaming-spiele", "Gaming & Spiele"], ["software-streaming", "Software & Streaming"], ["medien-unterhaltung", "Medien & Unterhaltung"]] },
+      { title: "Lifestyle & Home", items: [["fashion-accessoires", "Fashion & Accessoires"], ["wohnen-haus-garten", "Wohnen, Haus & Garten"], ["drogerie-beauty", "Drogerie & Beauty"], ["essen-trinken", "Essen & Trinken"], ["baumarkt-werkzeug", "Baumarkt & Werkzeug"]] },
+      { title: "Familie & Freizeit", items: [["baby-kind", "Baby & Kind"], ["spielzeug-hobby", "Spielzeug & Hobby"], ["sport-outdoor", "Sport & Outdoor"], ["reisen-urlaub", "Reisen & Urlaub"], ["tierbedarf", "Tierbedarf"]] },
+      { title: "Auto, Finanzen & Specials", items: [["auto-motorrad", "Auto & Motorrad"], ["handy-internet", "Handy & Internet"], ["finanzen-versicherungen", "Finanzen & Versicherungen"], ["vertraege-dienstleistungen", "Verträge & Dienstleistungen"], ["tickets-events", "Tickets & Events"], ["allgemein", "Allgemein"]] }
+    ],
+    en: [
+      { title: "Tech & Gaming", items: [["elektronik-technik", "Electronics & tech"], ["gaming-spiele", "Gaming & games"], ["software-streaming", "Software & streaming"], ["medien-unterhaltung", "Media & entertainment"]] },
+      { title: "Lifestyle & Home", items: [["fashion-accessoires", "Fashion & accessories"], ["wohnen-haus-garten", "Home & garden"], ["drogerie-beauty", "Drugstore & beauty"], ["essen-trinken", "Food & drink"], ["baumarkt-werkzeug", "DIY & tools"]] },
+      { title: "Family & leisure", items: [["baby-kind", "Baby & kids"], ["spielzeug-hobby", "Toys & hobby"], ["sport-outdoor", "Sport & outdoor"], ["reisen-urlaub", "Travel"], ["tierbedarf", "Pets"]] },
+      { title: "Auto, finance & specials", items: [["auto-motorrad", "Car & motorcycle"], ["handy-internet", "Mobile & internet"], ["finanzen-versicherungen", "Finance & insurance"], ["vertraege-dienstleistungen", "Contracts & services"], ["tickets-events", "Tickets & events"], ["allgemein", "General"]] }
+    ]
+  };
+
+  function categoryLabel(slug) {
+    var found = "";
+    (categoryGroups[lang] || categoryGroups.de).forEach(function (group) {
+      group.items.forEach(function (item) {
+        if (item[0] === slug) found = item[1];
+      });
+    });
+    if (found) return found;
+    var match = catalog.filter(function (deal) { return deal.category_slug === slug; })[0];
+    return (match && match.category_name) || slug;
+  }
+
+  function closeCategoryPanel() {
+    var panel = document.querySelector("[data-category-panel]");
+    var opener = document.querySelector("[data-category-open]");
+    if (panel) panel.hidden = true;
+    if (opener) opener.setAttribute("aria-expanded", "false");
+  }
+
+  function chooseCategory(slug) {
+    filters.category = slug;
+    closeCategoryPanel();
+    showFiltered();
+  }
+
+  function renderCategoryPanel() {
+    var panel = document.querySelector("[data-category-panel]");
+    var label = document.querySelector("[data-category-label]");
+    if (label) label.textContent = filters.category ? categoryLabel(filters.category) : t("filterCategory");
+    if (!panel) return;
+    var open = !panel.hidden;
+    panel.replaceChildren();
+    var all = document.createElement("button");
+    all.type = "button";
+    all.className = "category-all";
+    all.textContent = t("allCategories");
+    all.addEventListener("click", function () { chooseCategory(""); });
+    panel.appendChild(all);
+    var grid = document.createElement("div");
+    grid.className = "category-columns";
+    (categoryGroups[lang] || categoryGroups.de).forEach(function (group) {
+      var column = document.createElement("section");
+      var heading = document.createElement("h3");
+      heading.textContent = group.title;
+      column.appendChild(heading);
+      group.items.forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = item[1];
+        if (filters.category === item[0]) button.className = "is-on";
+        button.addEventListener("click", function () { chooseCategory(item[0]); });
+        column.appendChild(button);
+      });
+      grid.appendChild(column);
+    });
+    panel.appendChild(grid);
+    panel.hidden = !open;
+  }
+
+  function closeModePanel() {
+    var panel = document.querySelector("[data-mode-panel]");
+    var opener = document.querySelector("[data-mode-open]");
+    if (panel) panel.hidden = true;
+    if (opener) opener.setAttribute("aria-expanded", "false");
+  }
+
+  function renderModePanel() {
+    var panel = document.querySelector("[data-mode-panel]");
+    var label = document.querySelector("[data-mode-label]");
+    var icon = document.querySelector("[data-mode-icon]");
+    if (label) label.textContent = filters.mode ? offerLabel(filters.mode) : t("filterMode");
+    if (icon) icon.className = "offer-icon " + (filters.mode ? "is-" + filters.mode : "is-plain");
+    if (!panel) return;
+    var open = !panel.hidden;
+    panel.replaceChildren();
+    [["", t("allModes")], ["listing", t("modeListing")], ["cashback", t("modeCashback")], ["referral", t("modeReferral")], ["creator", t("modeCreator")]].forEach(function (item) {
+      var button = document.createElement("button");
+      button.type = "button";
+      if (item[0]) {
+        button.classList.add("is-" + item[0]);
+        button.appendChild(offerIcon(item[0]));
+      }
+      button.appendChild(document.createTextNode(item[1]));
+      if (filters.mode === item[0]) button.classList.add("is-on");
+      button.addEventListener("click", function () {
+        filters.mode = item[0];
+        closeModePanel();
+        showFiltered();
+      });
+      panel.appendChild(button);
+    });
+    panel.hidden = !open;
+  }
+
+  function merchantName(slug) {
+    var match = catalog.filter(function (deal) { return deal.merchant_slug === slug; })[0];
+    return (match && match.merchant_name) || slug;
+  }
+
+  function chooseMerchant(slug) {
+    filters.merchant = slug || "";
+    var url = new URL(window.location.href);
+    if (filters.merchant) url.searchParams.set("merchant", filters.merchant);
+    else url.searchParams.delete("merchant");
+    history.replaceState(null, "", url);
+    showFiltered();
+  }
+
+  function renderMerchantChip() {
+    var row = document.querySelector("[data-deal-filters]");
+    if (!row) return;
+    var chip = row.querySelector("[data-merchant-chip]");
+    if (!filters.merchant) {
+      if (chip) chip.remove();
+      return;
+    }
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "shelf-chip is-merchant";
+      chip.setAttribute("data-merchant-chip", "");
+      chip.addEventListener("click", function () { chooseMerchant(""); });
+      row.appendChild(chip);
+    }
+    var name = merchantName(filters.merchant);
+    chip.textContent = name + " ×";
+    chip.setAttribute("aria-label", t("clearMerchant") + ": " + name);
+  }
+
   function renderFilters() {
-    var categories = [];
-    var seen = {};
-    catalog.forEach(function (deal) {
-      if (!deal.category_slug || seen[deal.category_slug]) return;
-      seen[deal.category_slug] = true;
-      categories.push({ value: deal.category_slug, label: deal.category_name || deal.category_slug });
-    });
-    categories.sort(function (a, b) { return a.label.localeCompare(b.label, lang); });
-    fillSelect(document.querySelector("[data-category-filter]"), categories, t("filterAll"));
-    var merchants = [];
-    var seenMerchants = {};
-    catalog.forEach(function (deal) {
-      if (!deal.merchant_slug || seenMerchants[deal.merchant_slug]) return;
-      seenMerchants[deal.merchant_slug] = true;
-      merchants.push({ value: deal.merchant_slug, label: deal.merchant_name || deal.merchant_slug });
-    });
-    merchants.sort(function (a, b) { return a.label.localeCompare(b.label, lang); });
-    fillSelect(document.querySelector("[data-merchant-filter]"), merchants, t("filterAll"));
+    renderCategoryPanel();
+    renderModePanel();
+    renderMerchantChip();
   }
 
   function showFiltered() {
@@ -519,30 +1039,53 @@
 
   function bindFilters() {
     var search = document.querySelector("[data-deal-search]");
-    var category = document.querySelector("[data-category-filter]");
-    var mode = document.querySelector("[data-mode-filter]");
-    var merchant = document.querySelector("[data-merchant-filter]");
+    var opener = document.querySelector("[data-category-open]");
+    var modeOpener = document.querySelector("[data-mode-open]");
     if (search) {
       if (params.get("q")) search.value = params.get("q");
       filters.q = search.value;
+      filters.merchant = utils.safeSlug ? utils.safeSlug(params.get("merchant")) : "";
       if (search.form) search.form.addEventListener("submit", function (event) { event.preventDefault(); });
       search.addEventListener("input", function () {
         filters.q = search.value;
         showFiltered();
       });
     }
-    if (category) category.addEventListener("change", function () {
-      filters.category = category.value;
-      showFiltered();
-    });
-    if (mode) mode.addEventListener("change", function () {
-      filters.mode = mode.value;
-      showFiltered();
-    });
-    if (merchant) merchant.addEventListener("change", function () {
-      filters.merchant = merchant.value;
-      showFiltered();
-    });
+    if (opener && !opener.getAttribute("data-bound")) {
+      opener.setAttribute("data-bound", "1");
+      opener.addEventListener("click", function (event) {
+        event.stopPropagation();
+        closeModePanel();
+        var panel = document.querySelector("[data-category-panel]");
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        opener.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      });
+      document.addEventListener("click", function (event) {
+        var menu = document.querySelector(".category-menu");
+        if (menu && !menu.contains(event.target)) closeCategoryPanel();
+        var modeMenu = document.querySelector(".mode-menu");
+        if (modeMenu && !modeMenu.contains(event.target)) closeModePanel();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        closeCategoryPanel();
+        closeModePanel();
+      });
+    }
+    if (modeOpener && !modeOpener.getAttribute("data-bound")) {
+      modeOpener.setAttribute("data-bound", "1");
+      modeOpener.addEventListener("click", function (event) {
+        event.stopPropagation();
+        closeCategoryPanel();
+        var panel = document.querySelector("[data-mode-panel]");
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        modeOpener.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      });
+    }
+    renderCategoryPanel();
+    renderModePanel();
   }
 
   function loadList() {
@@ -554,7 +1097,7 @@
     setStatus(t("loading"), false);
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
-    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count";
+    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar";
     client().from("public_deals").select(columns + extra).order("published_at", { ascending: false }).then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(columns + ",offer_mode").order("published_at", { ascending: false });
@@ -569,25 +1112,65 @@
       setStatus("", false);
       catalog = result.data || [];
       showFiltered();
+    }).catch(function () {
+      setStatus(t("loadFailed"), true);
+      renderList([], "error");
     });
   }
 
   function renderDetail(deal) {
     document.querySelector("[data-deal-title]").textContent = deal.title;
-    document.querySelector("[data-deal-merchant]").textContent = deal.merchant_name || "";
+    var eyebrow = document.querySelector("[data-deal-merchant]");
+    if (eyebrow) eyebrow.hidden = true;
     document.querySelector("[data-deal-description]").textContent = deal.description;
     document.querySelector("[data-deal-price]").textContent = formatMoney(deal.current_price_cents, deal.currency);
+    var pay = document.querySelector("[data-deal-pay]");
+    if (pay) {
+      pay.replaceChildren(document.createTextNode(t("availableAt") + " "), merchantLink(deal));
+    }
+    var who = document.querySelector("[data-deal-publisher]");
+    var publisher = publisherText(deal);
+    if (who) {
+      who.hidden = !publisher;
+      who.className = "deal-byline";
+      who.replaceChildren();
+      if (publisher) {
+        who.appendChild(publisherAvatar(deal));
+        var text = document.createElement("span");
+        text.appendChild(document.createTextNode(t("publishedBy") + " "));
+        var strong = document.createElement("strong");
+        strong.textContent = publisher;
+        text.appendChild(strong);
+        who.appendChild(text);
+      }
+    }
     var was = document.querySelector("[data-deal-was]");
     var cut = shopCut(deal);
     if (was) {
       was.hidden = !cut;
-      was.textContent = cut ? t("wasPrice") + " " + formatMoney(cut.original, deal.currency) + " · −" + cut.percent + " % " + t("shopCut") : "";
+      was.className = "deal-cut";
+      was.replaceChildren();
+      if (cut) {
+        var old = document.createElement("s");
+        old.textContent = formatMoney(cut.original, deal.currency);
+        var off = document.createElement("span");
+        off.className = "deal-off";
+        off.textContent = "−" + cut.percent + "%";
+        was.appendChild(old);
+        was.appendChild(off);
+      }
     }
     var badge = document.querySelector("[data-deal-mode]");
     if (badge) {
-      badge.className = "offer-pill is-" + offerMode(deal.offer_mode);
-      badge.textContent = offerLabel(deal.offer_mode);
-      badge.hidden = false;
+      var nextBadge = offerBadge(deal.offer_mode, deal);
+      nextBadge.setAttribute("data-deal-mode", "");
+      badge.replaceWith(nextBadge);
+      document.querySelectorAll("[data-share-tags]").forEach(function (node) { node.remove(); });
+      var percents = shareTags(deal.offer_mode, deal);
+      if (percents) {
+        percents.setAttribute("data-share-tags", "");
+        nextBadge.after(percents);
+      }
     }
     var estimate = document.querySelector("[data-deal-estimate]");
     estimate.textContent = offerMode(deal.offer_mode) === "listing"
@@ -615,7 +1198,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    client().from("public_deals").select("slug,title,description,merchant_name,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode").eq("slug", slug).maybeSingle().then(function (result) {
+    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar").eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select("slug,title,description,merchant_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
       }

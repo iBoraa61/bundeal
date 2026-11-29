@@ -63,12 +63,26 @@
     return "";
   }
 
+  function loginEmail(api, identifier) {
+    var value = typeof identifier === "string" ? identifier.trim() : "";
+    if (!api || !value) return Promise.resolve("");
+    if (value.indexOf("@") !== -1) return Promise.resolve(value);
+    var username = value.toLowerCase();
+    if (usernameError(username)) return Promise.resolve("");
+    return api.rpc("login_email_for_username", { p_username: username }).then(function (result) {
+      var email = result && typeof result.data === "string" ? result.data.trim() : "";
+      if (result.error || email.indexOf("@") === -1) return "";
+      return email;
+    }).catch(function () { return ""; });
+  }
+
   window.bundealUtils = {
     safeNext: safeNext,
     safeSlug: safeSlug,
     isAllowedOrigin: isAllowedOrigin,
     callbackUrl: callbackUrl,
     usernameError: usernameError,
-    displayNameError: displayNameError
+    displayNameError: displayNameError,
+    loginEmail: loginEmail
   };
 })();

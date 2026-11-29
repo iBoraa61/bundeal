@@ -5,29 +5,60 @@
   var copy = lang === "en"
     ? {
       account: "Account", logout: "Log out", admin: "Admin", user: "User", creator: "Creator",
-      menu: "Account menu", signIn: "Sign in/Register", manage: "Admin",
+      menu: "Account menu", signIn: "Log in/Register", manage: "Admin",
       nav: "Main navigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
-      openMenu: "Menu", create: "+ Create", search: "Search", searchPlaceholder: "Search deals"
+      openMenu: "Menu", create: "+ Create", search: "Search", searchPlaceholder: "Search deals",
+      authTitle: "Log in or register", authLead: "Join the BunDeal community.",
+      authIdentifier: "Username or email",
+      authEmail: "Email", authPassword: "Password", authPasswordAgain: "Repeat password",
+      authUsername: "Username, optional", authStay: "Stay signed in", authNext: "Continue",
+      authRegister: "Create account", authSwitchRegister: "No account yet? Register",
+      authSwitchLogin: "Already registered? Log in", authClose: "Close",
+      authFailed: "Username, email or password is not correct.",
+      authRegisterFailed: "The account could not be created.",
+      authConfirm: "Check your inbox and confirm the email. Then you can sign in.",
+      authPasswordShort: "The password needs at least 8 characters.",
+      authMismatch: "The passwords do not match.",
+      authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore."
     }
     : {
       account: "Konto", logout: "Abmelden", admin: "Admin", user: "Nutzer", creator: "Creator",
-      menu: "Kontomenü", signIn: "Anmelden/Registrieren", manage: "Verwaltung",
+      menu: "Kontomenü", signIn: "Einloggen/Registrieren", manage: "Verwaltung",
       nav: "Hauptnavigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
-      openMenu: "Menü", create: "+ Erstellen", search: "Suche", searchPlaceholder: "Deals suchen"
+      openMenu: "Menü", create: "+ Erstellen", search: "Suche", searchPlaceholder: "Deals suchen",
+      authTitle: "Einloggen oder Registrieren", authLead: "Werde Teil der BunDeal-Community.",
+      authIdentifier: "Benutzername oder E-Mail",
+      authEmail: "E-Mail", authPassword: "Passwort", authPasswordAgain: "Passwort wiederholen",
+      authUsername: "Nutzername, optional", authStay: "Angemeldet bleiben", authNext: "Weiter",
+      authRegister: "Konto anlegen", authSwitchRegister: "Noch kein Konto? Registrieren",
+      authSwitchLogin: "Schon ein Konto? Einloggen", authClose: "Schließen",
+      authFailed: "Benutzername, E-Mail oder Passwort ist nicht richtig.",
+      authRegisterFailed: "Das Konto konnte nicht angelegt werden.",
+      authConfirm: "Prüfe dein Postfach und bestätige die E-Mail. Danach kannst du dich anmelden.",
+      authPasswordShort: "Das Passwort braucht mindestens 8 Zeichen.",
+      authMismatch: "Die Passwörter stimmen nicht überein.",
+      authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich."
     };
   var items = lang === "en"
     ? [
-      { key: "deals", href: "index-en.html", label: "Deals" },
-      { key: "about", href: "about-en.html", label: "What is BunDeal" },
-      { key: "privacy", href: "privacy-en.html", label: "Privacy" },
-      { key: "legal", href: "legal-notice-en.html", label: "Legal notice" }
+      { key: "deals", href: "index-en.html", label: "Deals", icon: "deals", group: "shop" },
+      { key: "about", href: "about-en.html", label: "What is BunDeal", icon: "about", group: "about" },
+      { key: "privacy", href: "privacy-en.html", label: "Privacy", icon: "privacy", group: "legal" },
+      { key: "legal", href: "legal-notice-en.html", label: "Legal notice", icon: "legal", group: "legal" }
     ]
     : [
-      { key: "deals", href: "index.html", label: "Deals" },
-      { key: "about", href: "was-ist-bundeal.html", label: "Was ist BunDeal" },
-      { key: "privacy", href: "datenschutz.html", label: "Datenschutz" },
-      { key: "legal", href: "impressum.html", label: "Impressum" }
+      { key: "deals", href: "index.html", label: "Deals", icon: "deals", group: "shop" },
+      { key: "about", href: "was-ist-bundeal.html", label: "Was ist BunDeal", icon: "about", group: "about" },
+      { key: "privacy", href: "datenschutz.html", label: "Datenschutz", icon: "privacy", group: "legal" },
+      { key: "legal", href: "impressum.html", label: "Impressum", icon: "legal", group: "legal" }
     ];
+  var navIcons = {
+    deals: '<path d="M12.2 4.5h6.3a1 1 0 0 1 1 1v6.3L12 19.3a1.6 1.6 0 0 1-2.3 0L4.7 14.3a1.6 1.6 0 0 1 0-2.3L12.2 4.5z"/><circle cx="15.4" cy="8.6" r="1.1"/>',
+    about: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+    privacy: '<path d="M12 3.5 19 6.5v5.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6.5L12 3.5z"/><path d="m8.8 12 2.1 2.1 4.3-4.4"/>',
+    legal: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4.2"/><path d="M9 12h6M9 16h6"/>',
+    language: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.4 2.6 3.6 5.2 3.6 8s-1.2 5.4-3.6 8c-2.4-2.6-3.6-5.2-3.6-8s1.2-5.4 3.6-8z"/>'
+  };
 
   function client() {
     return window.bundealSupabase || null;
@@ -88,21 +119,65 @@
     if (!nav) return;
     nav.setAttribute("aria-label", copy.nav);
     nav.replaceChildren();
+    var head = document.createElement("div");
+    head.className = "nav-head";
+    var title = document.createElement("p");
+    title.className = "nav-title";
+    title.textContent = copy.openMenu;
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "nav-close";
+    close.setAttribute("data-nav-close", "");
+    close.setAttribute("aria-label", copy.authClose);
+    close.textContent = "×";
+    head.appendChild(title);
+    head.appendChild(close);
+    nav.appendChild(head);
     var active = currentKey();
-    items.forEach(function (item) {
+    function navLink(item) {
       var link = document.createElement("a");
       link.href = item.href;
-      link.textContent = item.label;
+      var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("class", "nav-icon");
+      icon.setAttribute("aria-hidden", "true");
+      icon.setAttribute("fill", "none");
+      icon.setAttribute("stroke", "currentColor");
+      icon.setAttribute("stroke-width", "1.8");
+      icon.setAttribute("stroke-linecap", "round");
+      icon.setAttribute("stroke-linejoin", "round");
+      icon.innerHTML = navIcons[item.icon] || "";
+      var label = document.createElement("span");
+      label.textContent = item.label;
+      link.appendChild(icon);
+      link.appendChild(label);
       if (item.key === active) link.setAttribute("aria-current", "page");
-      nav.appendChild(link);
+      if (item.lang) {
+        link.className = "language-switch";
+        link.lang = item.lang;
+        link.setAttribute("aria-label", item.aria);
+      }
+      return link;
+    }
+    var language = {
+      key: "language",
+      href: languageHref(),
+      label: lang === "en" ? "DE" : "EN",
+      icon: "language",
+      group: "language",
+      lang: lang === "en" ? "de" : "en",
+      aria: lang === "en" ? copy.toGerman : copy.toEnglish
+    };
+    var seen = {};
+    items.concat([language]).forEach(function (item) {
+      if (!seen[item.group]) {
+        seen[item.group] = true;
+        var rule = document.createElement("hr");
+        rule.className = "nav-rule";
+        nav.appendChild(rule);
+      }
+      nav.appendChild(navLink(item));
     });
-    var language = document.createElement("a");
-    language.className = "language-switch";
-    language.href = languageHref();
-    language.textContent = lang === "en" ? "DE" : "EN";
-    language.lang = lang === "en" ? "de" : "en";
-    language.setAttribute("aria-label", lang === "en" ? copy.toGerman : copy.toEnglish);
-    nav.appendChild(language);
   }
 
   function layoutHeader() {
@@ -164,7 +239,7 @@
       if (node && node.parentElement !== bar) bar.appendChild(node);
       else if (node) bar.appendChild(node);
     });
-    if (nav) header.appendChild(nav);
+    if (nav && nav.parentElement !== document.body) document.body.appendChild(nav);
     header.querySelectorAll(".language-switch").forEach(function (link) {
       if (!nav || !nav.contains(link)) link.remove();
     });
@@ -191,6 +266,7 @@
     var link = document.createElement("a");
     link.className = "account-menu-button";
     link.href = pageUrl("login.html");
+    link.setAttribute("data-open-auth", "");
     link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.5-3.1 3.9-4.6 7-4.6s5.5 1.5 7 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span></span>';
     link.querySelector("span").textContent = copy.signIn;
     target.appendChild(link);
@@ -276,6 +352,11 @@
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
+      var dialog = document.querySelector("[data-auth-dialog]");
+      if (dialog && !dialog.hidden) {
+        dialog.hidden = true;
+        return;
+      }
       var root = document.querySelector("[data-account-menu]");
       if (!root) return;
       var panel = root.querySelector(".account-menu-panel");
@@ -283,6 +364,266 @@
       if (panel) panel.hidden = true;
       if (button) button.setAttribute("aria-expanded", "false");
     });
+    document.addEventListener("click", function (event) {
+      var opener = event.target.closest && event.target.closest("[data-open-auth]");
+      if (opener) {
+        event.preventDefault();
+        openAuth("");
+        return;
+      }
+      var create = event.target.closest && event.target.closest(".create-button");
+      if (!create) return;
+      event.preventDefault();
+      var href = create.getAttribute("href");
+      var api = client();
+      if (!api) {
+        openAuth("create");
+        return;
+      }
+      api.auth.getSession().then(function (result) {
+        if (result.data && result.data.session) window.location.assign(href);
+        else openAuth("create");
+      }).catch(function () {
+        openAuth("create");
+      });
+    });
+  }
+
+  var authIntent = "";
+
+  function fieldLabel(text, input) {
+    var label = document.createElement("label");
+    var span = document.createElement("span");
+    span.textContent = text;
+    label.appendChild(span);
+    label.appendChild(input);
+    return label;
+  }
+
+  function setAuthMode(form, mode) {
+    form.setAttribute("data-mode", mode);
+    var extra = form.querySelector("[data-register-fields]");
+    var submit = form.querySelector("[data-auth-submit]");
+    var toggle = form.querySelector("[data-auth-switch]");
+    var idLabel = form.querySelector("[data-auth-id-label]");
+    var idInput = form.querySelector("[name='email']");
+    if (extra) extra.hidden = mode !== "register";
+    if (submit) submit.textContent = mode === "register" ? copy.authRegister : copy.authNext;
+    if (toggle) toggle.textContent = mode === "register" ? copy.authSwitchLogin : copy.authSwitchRegister;
+    if (idLabel) idLabel.textContent = mode === "register" ? copy.authEmail : copy.authIdentifier;
+    if (idInput) {
+      idInput.type = mode === "register" ? "email" : "text";
+      idInput.autocomplete = mode === "register" ? "email" : "username";
+    }
+  }
+
+  function ensureAuthDialog() {
+    var existing = document.querySelector("[data-auth-dialog]");
+    if (existing) return existing;
+    var dialog = document.createElement("div");
+    dialog.className = "auth-dialog";
+    dialog.setAttribute("data-auth-dialog", "");
+    dialog.hidden = true;
+    var sheet = document.createElement("div");
+    sheet.className = "auth-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "auth-dialog-title");
+    var brand = document.createElement("a");
+    brand.className = "auth-brand";
+    brand.href = lang === "en" ? "index-en.html" : "index.html";
+    var logo = document.createElement("img");
+    logo.src = "assets/logo.svg?v=4";
+    logo.alt = "BunDeal";
+    brand.appendChild(logo);
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "auth-close";
+    close.setAttribute("aria-label", copy.authClose);
+    close.textContent = "×";
+    var title = document.createElement("h2");
+    title.id = "auth-dialog-title";
+    title.textContent = copy.authTitle;
+    var lead = document.createElement("p");
+    lead.className = "lead";
+    lead.textContent = copy.authLead;
+    var form = document.createElement("form");
+    var email = document.createElement("input");
+    email.type = "text";
+    email.name = "email";
+    email.autocomplete = "username";
+    email.required = true;
+    email.placeholder = lang === "en" ? "name or name@email.com" : "name oder name@email.de";
+    var password = document.createElement("input");
+    password.type = "password";
+    password.name = "password";
+    password.autocomplete = "current-password";
+    password.required = true;
+    password.minLength = 8;
+    var extra = document.createElement("div");
+    extra.setAttribute("data-register-fields", "");
+    extra.hidden = true;
+    var password2 = document.createElement("input");
+    password2.type = "password";
+    password2.name = "password2";
+    password2.autocomplete = "new-password";
+    password2.minLength = 8;
+    var username = document.createElement("input");
+    username.type = "text";
+    username.name = "username";
+    username.autocomplete = "nickname";
+    username.maxLength = 30;
+    extra.appendChild(fieldLabel(copy.authPasswordAgain, password2));
+    extra.appendChild(fieldLabel(copy.authUsername, username));
+    var stay = document.createElement("label");
+    stay.className = "check-row";
+    var stayBox = document.createElement("input");
+    stayBox.type = "checkbox";
+    stayBox.name = "stay";
+    stayBox.checked = true;
+    var stayText = document.createElement("span");
+    stayText.textContent = copy.authStay;
+    stay.appendChild(stayBox);
+    stay.appendChild(stayText);
+    var submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "button button-primary";
+    submit.setAttribute("data-auth-submit", "");
+    submit.textContent = copy.authNext;
+    var status = document.createElement("p");
+    status.className = "status";
+    status.setAttribute("data-auth-modal-status", "");
+    status.setAttribute("role", "status");
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "auth-switch";
+    toggle.setAttribute("data-auth-switch", "");
+    toggle.textContent = copy.authSwitchRegister;
+    var idField = fieldLabel(copy.authIdentifier, email);
+    idField.querySelector("span").setAttribute("data-auth-id-label", "");
+    form.appendChild(idField);
+    form.appendChild(fieldLabel(copy.authPassword, password));
+    form.appendChild(extra);
+    form.appendChild(stay);
+    form.appendChild(submit);
+    form.appendChild(status);
+    form.appendChild(toggle);
+    setAuthMode(form, "login");
+    sheet.appendChild(close);
+    sheet.appendChild(brand);
+    sheet.appendChild(title);
+    sheet.appendChild(lead);
+    sheet.appendChild(form);
+    dialog.appendChild(sheet);
+    document.body.appendChild(dialog);
+    close.addEventListener("click", function () { dialog.hidden = true; authIntent = ""; });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) { dialog.hidden = true; authIntent = ""; }
+    });
+    toggle.addEventListener("click", function () {
+      setAuthMode(form, form.getAttribute("data-mode") === "register" ? "login" : "register");
+      status.textContent = "";
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var api = client();
+      status.className = "form-error";
+      if (!api) {
+        status.textContent = copy.authFailed;
+        return;
+      }
+      var mode = form.getAttribute("data-mode") === "register" ? "register" : "login";
+      var passwordValue = password.value;
+      if (passwordValue.length < 8) {
+        status.textContent = copy.authPasswordShort;
+        return;
+      }
+      if (mode === "register" && password2.value !== passwordValue) {
+        status.textContent = copy.authMismatch;
+        return;
+      }
+      var usernameValue = username.value.trim().toLowerCase();
+      var utils = window.bundealUtils || {};
+      if (mode === "register" && utils.usernameError && utils.usernameError(usernameValue)) {
+        status.textContent = copy.authUsernameInvalid;
+        return;
+      }
+      var previous = "1";
+      try {
+        previous = localStorage.getItem("bundeal-stay") || "1";
+        localStorage.setItem("bundeal-stay", stayBox.checked ? "1" : "0");
+      } catch (error) {}
+      function restoreStay() {
+        try { localStorage.setItem("bundeal-stay", previous); } catch (error) {}
+      }
+      submit.disabled = true;
+      var identifier = email.value.trim();
+      var resolveEmail = mode === "register"
+        ? Promise.resolve(identifier)
+        : (window.bundealUtils && window.bundealUtils.loginEmail
+          ? window.bundealUtils.loginEmail(api, identifier)
+          : Promise.resolve(identifier.indexOf("@") === -1 ? "" : identifier));
+      resolveEmail.then(function (resolved) {
+        if (!resolved) {
+          submit.disabled = false;
+          restoreStay();
+          status.textContent = copy.authFailed;
+          return null;
+        }
+        if (mode === "register") {
+          return api.auth.signUp({
+            email: resolved,
+            password: passwordValue,
+            options: usernameValue ? { data: { username: usernameValue } } : {}
+          });
+        }
+        return api.auth.signInWithPassword({ email: resolved, password: passwordValue });
+      }).then(function (result) {
+        if (!result) return;
+        submit.disabled = false;
+        var session = result.data && result.data.session;
+        if (result.error || (mode === "login" && !session)) {
+          restoreStay();
+          status.textContent = mode === "register" ? copy.authRegisterFailed : copy.authFailed;
+          return;
+        }
+        if (!session) {
+          status.className = "status";
+          status.textContent = copy.authConfirm;
+          return;
+        }
+        if (authIntent === "create") {
+          window.location.assign(pageUrl("submit-deal.html"));
+          return;
+        }
+        dialog.hidden = true;
+        authIntent = "";
+        status.textContent = "";
+        refresh();
+      }).catch(function () {
+        submit.disabled = false;
+        restoreStay();
+        status.textContent = copy.authFailed;
+      });
+    });
+    return dialog;
+  }
+
+  function openAuth(intent) {
+    authIntent = intent || "";
+    var dialog = ensureAuthDialog();
+    var form = dialog.querySelector("form");
+    if (form) setAuthMode(form, "login");
+    var status = dialog.querySelector("[data-auth-modal-status]");
+    if (status) status.textContent = "";
+    dialog.hidden = false;
+    var stay = dialog.querySelector("[name='stay']");
+    if (stay) {
+      try { stay.checked = localStorage.getItem("bundeal-stay") !== "0"; }
+      catch (error) { stay.checked = true; }
+    }
+    var email = dialog.querySelector("[name='email']");
+    if (email) email.focus();
   }
 
   function refresh() {
