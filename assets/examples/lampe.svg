@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Einfache Schreibtischlampe">
+  <rect width="640" height="640" fill="#eef1f6"/>
+  <ellipse cx="320" cy="500" rx="150" ry="22" fill="#d5dbe8"/>
+  <path d="M250 470h140a16 16 0 0 1 16 16v8H234v-8a16 16 0 0 1 16-16z" fill="#07143a"/>
+  <rect x="304" y="250" width="28" height="220" rx="14" fill="#243056"/>
+  <path d="M220 150h210c18 0 28 16 22 32l-46 78H244l-46-78c-6-16 4-32 22-32z" fill="#f4c56a"/>
+  <path d="M248 168h154l-28 64H276l-28-64z" fill="#fff6df"/>
+  <circle cx="430" cy="168" r="10" fill="#07143a"/>
+</svg>

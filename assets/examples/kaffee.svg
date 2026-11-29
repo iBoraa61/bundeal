@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Einfache Kaffeetasse">
+  <rect width="640" height="640" fill="#e7f7f1"/>
+  <ellipse cx="300" cy="470" rx="150" ry="22" fill="#c9eadc"/>
+  <path d="M176 230h250v150c0 62-50 104-125 104s-125-42-125-104V230z" fill="#fff"/>
+  <path d="M196 250h210v120c0 48-40 82-105 82s-105-34-105-82V250z" fill="#6f4b34"/>
+  <path d="M226 286c22 18 40 18 62 0 22 18 42 18 64 0 20 16 38 16 58 0v70c0 28-28 52-79 52s-79-24-79-52v-70c18 16 34 16 54 0z" fill="#8a6246"/>
+  <path d="M426 280h34c36 0 58 24 58 58s-22 58-58 58h-34" fill="none" stroke="#07143a" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="250" cy="210" r="8" fill="#9ad8c2"/>
+  <circle cx="286" cy="188" r="8" fill="#9ad8c2"/>
+  <circle cx="322" cy="206" r="8" fill="#9ad8c2"/>
+</svg>

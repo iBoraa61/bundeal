@@ -4,9 +4,31 @@
   var nav = document.querySelector(".site-nav");
 
   if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
+    var backdrop = document.createElement("div");
+    backdrop.className = "nav-backdrop";
+    document.body.appendChild(backdrop);
+    document.body.appendChild(nav);
+    function placeNav() {
+      nav.style.top = "0px";
+      backdrop.style.top = "0px";
+    }
+    function setNav(open) {
+      placeNav();
+      nav.classList.toggle("is-open", open);
+      backdrop.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    window.addEventListener("resize", placeNav);
+    window.addEventListener("scroll", placeNav, { passive: true });
+    toggle.addEventListener("click", function () {
+      setNav(!nav.classList.contains("is-open"));
+    });
+    backdrop.addEventListener("click", function () { setNav(false); });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a, [data-nav-close]")) setNav(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setNav(false);
     });
   }
 

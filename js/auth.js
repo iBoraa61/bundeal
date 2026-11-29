@@ -14,12 +14,14 @@
       navAccount: "Anmelden",
       navLegal: "Impressum",
       loginEyebrow: "Konto",
-      loginTitle: "Anmelden",
+      loginTitle: "Einloggen",
       loginLead: "Melde dich an, bevor du später einen Händler-Link öffnest. Cashback wird hier noch nicht berechnet.",
       email: "E-Mail",
+      loginIdentifier: "Benutzername oder E-Mail",
       password: "Passwort",
-      loginSubmit: "Anmelden",
-      loginFailed: "E-Mail oder Passwort ist nicht richtig.",
+      loginSubmit: "Einloggen",
+      staySignedIn: "Angemeldet bleiben",
+      loginFailed: "Benutzername, E-Mail oder Passwort ist nicht richtig.",
       missingConfig: "Anmeldung ist in dieser öffentlichen Vorschau noch nicht angebunden.",
       goRegister: "Konto anlegen",
       goReset: "Passwort vergessen",
@@ -95,9 +97,11 @@
       loginTitle: "Sign in",
       loginLead: "Sign in before you later open a merchant link. Cashback is not calculated in this phase.",
       email: "Email",
+      loginIdentifier: "Username or email",
       password: "Password",
-      loginSubmit: "Sign in",
-      loginFailed: "The email or password is not correct.",
+      loginSubmit: "Log in",
+      staySignedIn: "Stay signed in",
+      loginFailed: "The username, email or password is not correct.",
       missingConfig: "Sign-in is not connected in this public preview yet.",
       goRegister: "Create account",
       goReset: "Forgot password",
@@ -237,21 +241,49 @@
     return t("registerFailed");
   }
 
+  function rememberStay(form) {
+    var box = form.querySelector("[name='stay']");
+    var stay = !box || box.checked;
+    var previous = "1";
+    try {
+      previous = localStorage.getItem("bundeal-stay") || "1";
+      localStorage.setItem("bundeal-stay", stay ? "1" : "0");
+    } catch (error) {}
+    return previous;
+  }
+
+  function restoreStay(previous) {
+    try { localStorage.setItem("bundeal-stay", previous); } catch (error) {}
+  }
+
   function bindLogin() {
     var form = document.querySelector("[data-auth-form='login']");
     var statusElement = document.querySelector("[data-auth-status]");
     if (!form) return;
+    var stayBox = form.querySelector("[name='stay']");
+    if (stayBox) {
+      try { stayBox.checked = localStorage.getItem("bundeal-stay") !== "0"; } catch (error) {}
+    }
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!requireClient(statusElement)) return;
       var button = form.querySelector("button");
       button.disabled = true;
-      client().auth.signInWithPassword({
-        email: form.email.value.trim(),
-        password: form.password.value
+      var previousStay = rememberStay(form);
+      var identifier = form.email.value.trim();
+      var resolveEmail = utils.loginEmail
+        ? utils.loginEmail(client(), identifier)
+        : Promise.resolve(identifier.indexOf("@") === -1 ? "" : identifier);
+      resolveEmail.then(function (resolved) {
+        if (!resolved) return { error: { message: "invalid" }, data: {} };
+        return client().auth.signInWithPassword({
+          email: resolved,
+          password: form.password.value
+        });
       }).then(function (result) {
         button.disabled = false;
         if (result.error || !result.data.session) {
+          restoreStay(previousStay);
           setStatus(statusElement, t("loginFailed"), true);
           return;
         }
@@ -267,6 +299,7 @@
         window.location.assign(withLang(nextPage));
       }).catch(function () {
         button.disabled = false;
+        restoreStay(previousStay);
         setStatus(statusElement, t("loginFailed"), true);
       });
     });
@@ -284,6 +317,10 @@
         var field = creatorChannel.querySelector("textarea");
         if (field) field.required = creatorToggle.checked;
       });
+    }
+    var stayBox = form.querySelector("[name='stay']");
+    if (stayBox) {
+      try { stayBox.checked = localStorage.getItem("bundeal-stay") !== "0"; } catch (error) {}
     }
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -321,6 +358,7 @@
 
       var button = form.querySelector("button");
       button.disabled = true;
+      var previousStay = rememberStay(form);
       client().auth.signUp({
         email: form.email.value.trim(),
         password: form.password.value,
@@ -328,6 +366,7 @@
       }).then(function (result) {
         button.disabled = false;
         if (result.error) {
+          restoreStay(previousStay);
           setStatus(statusElement, mapSignUpError(result.error), true);
           return;
         }
@@ -338,6 +377,7 @@
         setStatus(statusElement, t("registerConfirm"), false);
       }).catch(function () {
         button.disabled = false;
+        restoreStay(previousStay);
         setStatus(statusElement, t("registerFailed"), true);
       });
     });

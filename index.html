@@ -7,7 +7,7 @@
   <title>BunDeal – Angebote</title>
   <meta name="description" content="BunDeal zeigt Angebote mit Cashback, Empfehlung oder Creator-Kampagne.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=26">
+  <link rel="stylesheet" href="css/styles.css?v=37">
 </head>
 <body data-page="deals">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -37,30 +37,23 @@
   <div class="market-shelf">
     <div class="wrap shelf-inner">
       <div class="shelf-filters" data-deal-filters>
-        <label class="category-filter">
-          <span class="category-icon" aria-hidden="true"></span>
-          Kategorien
-          <select data-category-filter>
-            <option value="">Alle</option>
-          </select>
-        </label>
-        <label>Art
-          <select data-mode-filter>
-            <option value="">Alle</option>
-            <option value="listing">Deal</option>
-            <option value="cashback">Cashback</option>
-            <option value="referral">Empfehlung</option>
-            <option value="creator">Creator</option>
-          </select>
-        </label>
-        <label>Händler <select data-merchant-filter><option value="">Alle</option></select></label>
+        <div class="category-menu">
+          <button class="shelf-chip" type="button" data-category-open aria-expanded="false" aria-controls="category-panel">
+            <span class="category-icon" aria-hidden="true"></span>
+            <span data-category-label>Kategorien</span>
+            <span class="shelf-caret" aria-hidden="true"></span>
+          </button>
+          <div class="category-panel" id="category-panel" data-category-panel hidden></div>
+        </div>
+        <div class="mode-menu">
+          <button class="shelf-chip" type="button" data-mode-open aria-expanded="false" aria-controls="mode-panel">
+            <span class="offer-icon is-plain" data-mode-icon aria-hidden="true"></span>
+            <span data-mode-label>Deal-Art</span>
+            <span class="shelf-caret" aria-hidden="true"></span>
+          </button>
+          <div class="mode-panel" id="mode-panel" data-mode-panel hidden></div>
+        </div>
       </div>
-      <aside class="offer-legend" aria-label="Angebotsarten">
-        <span class="offer-pill is-listing" title="Nur der Shop-Preis. Kein Cashback.">Deal</span>
-        <span class="offer-pill is-cashback" title="Nur der Käufer, aus bestätigter Provision.">Cashback</span>
-        <span class="offer-pill is-referral" title="Käufer und ein direkter Empfehler.">Empfehlung</span>
-        <span class="offer-pill is-creator" title="Zusätzlich eine freigegebene Kampagne.">Creator</span>
-      </aside>
     </div>
   </div>
   <main id="inhalt">
@@ -88,9 +81,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/deals.js?v=14"></script>
-  <script src="js/account-menu.js?v=3"></script>
-  <script src="js/site.js"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/deals.js?v=25"></script>
+  <script src="js/account-menu.js?v=9"></script>
+  <script src="js/site.js?v=5"></script>
 </body>
 </html>
