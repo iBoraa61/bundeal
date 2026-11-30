@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>BunDeal</title>
+  <script>
+    (function () {
+      var match = (window.location.pathname || "").match(/\/einladung\/([a-z0-9]{10})\/?$/i);
+      if (match) window.location.replace("/register.html?einladung=" + match[1].toLowerCase());
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="/index.html">Zu den Angeboten</a></p>
+</body>
+</html>

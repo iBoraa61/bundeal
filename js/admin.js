@@ -93,7 +93,7 @@
   function loadMerchantCapabilities() {
     var list = document.querySelector("[data-merchant-capabilities]");
     if (!list) return;
-    client().from("merchants").select("id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes").order("name").then(function (result) {
+    client().from("merchants").select("id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes").order("name").then(function (result) {
       list.replaceChildren();
       (result.data || []).forEach(function (merchant) {
         var article = document.createElement("article");
@@ -107,7 +107,6 @@
           ["listing_allowed", lang === "en" ? "Normal deal" : "Normaler Deal"],
           ["affiliate_tracking_allowed", "Tracking"],
           ["cashback_allowed", "Cashback"],
-          ["referral_reward_allowed", lang === "en" ? "Referral" : "Empfehlung"],
           ["creator_campaign_allowed", "Creator"],
           ["deal_creator_reward_allowed", lang === "en" ? "Creator-of-deal note, not paid yet" : "Ersteller-Beteiligung merken, noch keine Auszahlung"]
         ];
@@ -124,6 +123,31 @@
           article.appendChild(label);
         });
         article.appendChild(notes);
+        var statuses = ["unchecked", "requested", "approved", "rejected", "disabled"];
+        var statusLabel = {
+          unchecked: lang === "en" ? "Not checked" : "Ungeprüft",
+          requested: lang === "en" ? "Requested" : "Angefragt",
+          approved: lang === "en" ? "Approved" : "Genehmigt",
+          rejected: lang === "en" ? "Rejected" : "Abgelehnt",
+          disabled: lang === "en" ? "Disabled" : "Deaktiviert"
+        };
+        function statusSelect(current, legend) {
+          var label = document.createElement("label");
+          label.appendChild(document.createTextNode(legend + " "));
+          var select = document.createElement("select");
+          statuses.forEach(function (value) {
+            var option = document.createElement("option");
+            option.value = value;
+            option.textContent = statusLabel[value];
+            if (value === current) option.selected = true;
+            select.appendChild(option);
+          });
+          label.appendChild(select);
+          article.appendChild(label);
+          return select;
+        }
+        var generalStatus = statusSelect(merchant.general_referral_status || "unchecked", lang === "en" ? "General invite" : "Allgemeine Einladung");
+        var dealStatus = statusSelect(merchant.deal_referral_status || (merchant.referral_reward_allowed ? "approved" : "unchecked"), lang === "en" ? "Deal referral" : "Deal-Empfehlung");
         var button = document.createElement("button");
         button.type = "button";
         button.className = "button button-secondary";
@@ -134,11 +158,22 @@
             p_listing_allowed: boxes.listing_allowed.checked,
             p_affiliate_tracking_allowed: boxes.affiliate_tracking_allowed.checked,
             p_cashback_allowed: boxes.cashback_allowed.checked,
-            p_referral_reward_allowed: boxes.referral_reward_allowed.checked,
+            p_referral_reward_allowed: dealStatus.value === "approved",
             p_creator_campaign_allowed: boxes.creator_campaign_allowed.checked,
             p_deal_creator_reward_allowed: boxes.deal_creator_reward_allowed.checked,
             p_approval_notes: notes.value.trim() || null
           }).then(function (response) {
+            if (response.error) {
+              status(lang === "en" ? "Permissions were not saved." : "Die Freigaben wurden nicht gespeichert.", true);
+              return null;
+            }
+            return client().rpc("set_referral_permissions", {
+              p_merchant_id: merchant.id,
+              p_general_status: generalStatus.value,
+              p_deal_status: dealStatus.value
+            });
+          }).then(function (response) {
+            if (!response) return;
             status(response.error ? (lang === "en" ? "Permissions were not saved." : "Die Freigaben wurden nicht gespeichert.") : (lang === "en" ? "Permissions saved." : "Freigaben gespeichert."), !!response.error);
             if (!response.error) loadMerchantCapabilities();
           });
