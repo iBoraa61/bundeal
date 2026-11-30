@@ -170,22 +170,32 @@
       lang: lang === "en" ? "de" : "en",
       aria: lang === "en" ? copy.toGerman : copy.toEnglish
     };
-    var seen = {};
-    items.concat([language]).forEach(function (item) {
-      if (!seen[item.group]) {
-        seen[item.group] = true;
-        var rule = document.createElement("hr");
-        rule.className = "nav-rule";
-        nav.appendChild(rule);
-      }
-      nav.appendChild(navLink(item));
-    });
+    function appendItems(list, parent) {
+      var seen = {};
+      list.forEach(function (item) {
+        if (!seen[item.group]) {
+          seen[item.group] = true;
+          var rule = document.createElement("hr");
+          rule.className = "nav-rule";
+          parent.appendChild(rule);
+        }
+        parent.appendChild(navLink(item));
+      });
+    }
+    appendItems(items.filter(function (item) { return item.group !== "legal"; }), nav);
     addNavFold(nav, copy.navCategories, "category", categoryLinks());
     addNavFold(nav, copy.navDealType, "mode", modeLinks());
+    var tail = document.createElement("div");
+    tail.className = "nav-tail";
+    appendItems(items.filter(function (item) { return item.group === "legal"; }), tail);
     var foot = document.createElement("div");
     foot.className = "nav-foot";
-    foot.setAttribute("data-nav-account", "");
-    nav.appendChild(foot);
+    foot.appendChild(navLink(language));
+    var account = document.createElement("div");
+    account.setAttribute("data-nav-account", "");
+    foot.appendChild(account);
+    tail.appendChild(foot);
+    nav.appendChild(tail);
     renderNavAccount(false);
   }
 

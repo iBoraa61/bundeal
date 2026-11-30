@@ -627,8 +627,10 @@ a:hover { color: #2f28c9; }
 .nav-fold-list a.is-referral { color: var(--deal); }
 .nav-fold-list a.is-creator { color: var(--amber); }
 
+.nav-tail { margin-top: auto; }
+
 .nav-foot {
-  margin-top: auto;
+  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
   background: var(--white);
