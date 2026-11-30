@@ -1438,8 +1438,11 @@ section.admin-panel.is-active {
 
 .share-coin {
   appearance: none;
+  display: inline-grid;
+  place-items: center;
   width: 38px;
   height: 38px;
+  margin: 0;
   padding: 0;
   border: 2px solid #e2b657;
   border-radius: 50%;
@@ -1449,16 +1452,20 @@ section.admin-panel.is-active {
   color: #6a4510;
   font: 800 11px/1 Nunito, sans-serif;
   letter-spacing: -0.04em;
+  text-align: center;
   cursor: pointer;
 }
 
 .share-coin + .share-coin { margin-left: -8px; }
 
 .mode-info .share-coin {
+  display: grid;
+  place-items: center;
   width: 72px;
   height: 72px;
-  margin-bottom: 8px;
-  font-size: 16px;
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .share-coin.is-referral {
@@ -1614,6 +1621,8 @@ button.offer-pill {
   padding: 0;
   list-style: none;
 }
+
+.mode-shares[hidden] { display: none; }
 
 .mode-shares li {
   padding: 8px 12px;
