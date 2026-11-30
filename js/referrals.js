@@ -10,9 +10,7 @@
   window.bundealSupabase.from("public_deals").select("offer_mode").eq("slug", slug).maybeSingle().then(function (deal) {
     var mode = deal.data && deal.data.offer_mode;
     if (mode === "listing") {
-      box.textContent = lang === "en"
-        ? "This offer has no cashback and no personal link."
-        : "Auf diesem Angebot gibt es kein Cashback und keinen persönlichen Link.";
+      box.hidden = true;
       return;
     }
     if (mode === "cashback") {

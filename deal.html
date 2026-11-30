@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Deal – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=41">
+  <link rel="stylesheet" href="css/styles.css?v=42">
 </head>
 <body data-page="deal">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -33,16 +33,46 @@
       <a class="language-switch" href="deal.html?lang=en" lang="en">EN</a>
     </nav>
   </header>
+  <div class="market-shelf">
+    <div class="wrap shelf-inner">
+      <div class="shelf-filters" data-deal-filters>
+        <div class="category-menu">
+          <button class="shelf-chip" type="button" data-category-open aria-expanded="false" aria-controls="category-panel">
+            <span class="category-icon" aria-hidden="true"></span>
+            <span data-category-label>Kategorien</span>
+            <span class="shelf-caret" aria-hidden="true"></span>
+          </button>
+          <div class="category-panel" id="category-panel" data-category-panel hidden></div>
+        </div>
+        <div class="mode-menu">
+          <button class="shelf-chip" type="button" data-mode-open aria-expanded="false" aria-controls="mode-panel">
+            <span class="offer-icon is-plain" data-mode-icon aria-hidden="true"></span>
+            <span data-mode-label>Deal-Art</span>
+            <span class="shelf-caret" aria-hidden="true"></span>
+          </button>
+          <div class="mode-panel" id="mode-panel" data-mode-panel hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <main id="inhalt">
     <div class="wrap deal-layout">
       <div class="product-art deal-media is-empty" data-deal-media>
         <img data-deal-image alt="" hidden>
       </div>
       <div class="deal-copy">
-        <button class="icon-button is-icon deal-save" type="button" data-favorite aria-label="Speichern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+        <div class="deal-headline">
+          <div>
         <p class="eyebrow" data-deal-merchant hidden></p>
         <p class="offer-pill" data-deal-mode hidden></p>
         <h1 data-deal-title>Deal</h1>
+          </div>
+          <div class="deal-top-actions">
+            <button class="deal-reco" type="button" data-vote="1" aria-label="Empfehlen"><span class="reco-icon" aria-hidden="true"></span><span data-reco-count>0</span><span data-label>Empfehlen</span></button>
+            <button class="icon-button deal-share" type="button" data-share aria-label="Teilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 7-3M8 13l7 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-label>Teilen</span></button>
+            <button class="icon-button is-icon deal-save" type="button" data-favorite aria-label="Speichern"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          </div>
+        </div>
         <div class="deal-price-row">
           <p class="amount" data-deal-price></p>
           <p class="deal-cut" data-deal-was hidden></p>
@@ -56,17 +86,6 @@
         </div>
         <div class="notice" data-referral-box></div>
         <section class="community" data-community>
-          <div class="community-bar">
-            <p class="reco-stat" data-temperature>
-              <span class="reco-icon" aria-hidden="true"></span>
-              <span data-reco-count>0</span>
-              <span data-reco-label>Empfehlungen</span>
-            </p>
-            <div class="community-actions">
-              <button class="icon-button is-icon" type="button" data-vote="1" aria-label="Empfehlen"><span class="reco-icon" aria-hidden="true"></span></button>
-              <button class="icon-button is-icon" type="button" data-share aria-label="Teilen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 7-3M8 13l7 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
-            </div>
-          </div>
           <div class="comment-panel" id="kommentare">
             <h2><span data-comments-title>Kommentare</span> <span class="count-badge" data-comment-count>0</span></h2>
             <div class="comment-list" data-comments></div>
@@ -86,10 +105,10 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=2"></script>
-  <script src="js/deals.js?v=29"></script>
-  <script src="js/community.js?v=5"></script>
+  <script src="js/deals.js?v=30"></script>
+  <script src="js/community.js?v=6"></script>
   <script src="js/tracking.js"></script>
-  <script src="js/referrals.js?v=2"></script>
+  <script src="js/referrals.js?v=3"></script>
   <script src="js/account-menu.js?v=9"></script>
   <script src="js/site.js?v=5"></script>
 </body>

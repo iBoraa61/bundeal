@@ -71,10 +71,8 @@
 
   function render(data) {
     var count = document.querySelector("[data-reco-count]");
-    var caption = document.querySelector("[data-reco-label]");
     if (count) count.textContent = String(recommendationCount(data));
-    if (caption) caption.textContent = text.temperature;
-    root.querySelectorAll("[data-vote]").forEach(function (button) {
+    document.querySelectorAll("[data-vote]").forEach(function (button) {
       var direction = Number(button.getAttribute("data-vote"));
       if (direction !== 1) {
         button.hidden = true;
@@ -83,6 +81,8 @@
       button.hidden = false;
       button.classList.toggle("is-on", data && Number(data.my_vote) === 1);
       button.setAttribute("aria-label", text.up);
+      var voteLabel = button.querySelector("[data-label]");
+      if (voteLabel) voteLabel.textContent = text.up;
     });
     var favorite = document.querySelector("[data-favorite]");
     if (favorite) {
@@ -171,7 +171,7 @@
   var submit = root.querySelector("[data-comment-form] button");
   if (submit) submit.textContent = text.submit;
 
-  root.querySelectorAll("[data-vote]").forEach(function (button) {
+  document.querySelectorAll("[data-vote]").forEach(function (button) {
     if (Number(button.getAttribute("data-vote")) === 1) button.setAttribute("aria-label", text.up);
     button.addEventListener("click", function () {
       var direction = Number(button.getAttribute("data-vote"));
@@ -182,8 +182,10 @@
       });
     });
   });
-  var share = root.querySelector("[data-share]");
+  var share = document.querySelector("[data-share]");
   if (share) share.setAttribute("aria-label", text.share);
+  var shareLabel = share ? share.querySelector("[data-label]") : null;
+  if (shareLabel) shareLabel.textContent = text.share;
   if (share) share.addEventListener("click", function () {
     var url = window.location.href;
     function legacy() {
