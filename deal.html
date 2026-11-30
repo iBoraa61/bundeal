@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Deal – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=38">
+  <link rel="stylesheet" href="css/styles.css?v=40">
 </head>
 <body data-page="deal">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -51,23 +51,31 @@
         <p data-deal-description></p>
         <p class="fine" data-deal-estimate data-i18n="estimateNote">Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.</p>
         <div class="actions">
-          <button class="button button-primary" type="button" data-merchant-click data-i18n="buy">Zum Händler</button>
+          <button class="button button-primary zum-deal" type="button" data-merchant-click data-i18n="openDeal">Zum Deal</button>
         </div>
         <div class="notice" data-referral-box></div>
         <section class="community" data-community>
-          <h2>Empfehlungsanzahl</h2>
-          <p data-temperature>Empfehlungsanzahl 0</p>
-          <div class="actions">
-            <button class="button button-secondary" type="button" data-vote="1">Empfehlen</button>
-            <button class="button button-secondary" type="button" data-favorite>Gefällt mir</button>
-            <button class="button button-secondary" type="button" data-share>Teilen</button>
+          <div class="community-bar">
+            <p class="reco-stat" data-temperature>
+              <span class="reco-icon" aria-hidden="true"></span>
+              <span data-reco-count>0</span>
+              <span data-reco-label>Empfehlungen</span>
+            </p>
+            <div class="community-actions">
+              <button class="icon-button" type="button" data-vote="1"><span class="reco-icon" aria-hidden="true"></span><span data-label>Empfehlen</span></button>
+              <button class="icon-button" type="button" data-favorite><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.2 5.4 12.8a4 4 0 0 1 5.6-5.7L12 8.1l1-1a4 4 0 0 1 5.6 5.7L12 19.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-label>Gefällt mir</span></button>
+              <button class="icon-button" type="button" data-share><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 7-3M8 13l7 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-label>Teilen</span></button>
+            </div>
           </div>
-          <h2 id="kommentare">Kommentare</h2>
-          <div data-comments></div>
-          <form data-comment-form>
-            <label>Kommentar <textarea name="body" maxlength="400" required></textarea></label>
-            <button class="button button-secondary" type="submit">Kommentar speichern</button>
-          </form>
+          <div class="comment-panel" id="kommentare">
+            <h2><span data-comments-title>Kommentare</span> <span class="count-badge" data-comment-count>0</span></h2>
+            <div class="comment-list" data-comments></div>
+            <form class="comment-form" data-comment-form>
+              <label class="visually-hidden" for="deal-comment">Kommentar</label>
+              <textarea id="deal-comment" name="body" maxlength="400" required placeholder="Kommentar schreiben"></textarea>
+              <button class="button button-primary" type="submit">Kommentar speichern</button>
+            </form>
+          </div>
         </section>
         <p class="status" data-deal-status role="status"></p>
       </div>
@@ -78,8 +86,8 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=2"></script>
-  <script src="js/deals.js?v=28"></script>
-  <script src="js/community.js?v=3"></script>
+  <script src="js/deals.js?v=29"></script>
+  <script src="js/community.js?v=4"></script>
   <script src="js/tracking.js"></script>
   <script src="js/referrals.js?v=2"></script>
   <script src="js/account-menu.js?v=9"></script>

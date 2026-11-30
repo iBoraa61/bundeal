@@ -12,6 +12,7 @@
       down: "Down",
       save: "Like",
       saved: "Saved",
+      placeholder: "Write a comment",
       share: "Share",
       shared: "Link copied.",
       comments: "Comments",
@@ -26,11 +27,12 @@
       limit: "The comment limit is reached."
     }
     : {
-      temperature: "Empfehlungsanzahl",
+      temperature: "Empfehlungen",
       up: "Empfehlen",
       down: "Runter",
       save: "Gefällt mir",
       saved: "Gespeichert",
+      placeholder: "Kommentar schreiben",
       share: "Teilen",
       shared: "Link kopiert.",
       comments: "Kommentare",
@@ -60,16 +62,20 @@
     return text.failed;
   }
 
-  function degreeLine(data) {
-    var count = data && data.recommendations !== undefined && data.recommendations !== null
-      ? Number(data.recommendations)
-      : Math.max(0, Number(data && data.temperature) || 0);
-    return text.temperature + " " + count;
+  function recommendationCount(data) {
+    if (data && data.recommendations !== undefined && data.recommendations !== null) return Number(data.recommendations);
+    return Math.max(0, Number(data && data.temperature) || 0);
+  }
+
+  function labelOf(button) {
+    return button ? button.querySelector("[data-label]") : null;
   }
 
   function render(data) {
-    var score = document.querySelector("[data-temperature]");
-    if (score) score.textContent = degreeLine(data);
+    var count = document.querySelector("[data-reco-count]");
+    var caption = document.querySelector("[data-reco-label]");
+    if (count) count.textContent = String(recommendationCount(data));
+    if (caption) caption.textContent = text.temperature;
     root.querySelectorAll("[data-vote]").forEach(function (button) {
       var direction = Number(button.getAttribute("data-vote"));
       if (direction !== 1) {
@@ -78,36 +84,47 @@
       }
       button.hidden = false;
       button.classList.toggle("is-on", data && Number(data.my_vote) === 1);
-      button.textContent = text.up;
+      var voteLabel = labelOf(button);
+      if (voteLabel) voteLabel.textContent = text.up;
     });
     var favorite = root.querySelector("[data-favorite]");
     if (favorite) {
       favorite.classList.toggle("is-on", !!(data && data.favorite));
-      favorite.textContent = data && data.favorite ? text.saved : text.save;
+      var favoriteLabel = labelOf(favorite);
+      if (favoriteLabel) favoriteLabel.textContent = data && data.favorite ? text.saved : text.save;
     }
+    var total = document.querySelector("[data-comment-count]");
     var list = root.querySelector("[data-comments]");
     if (!list) return;
     var comments = (data && data.comments) || [];
+    if (total) total.textContent = String(comments.length);
     list.replaceChildren();
     if (!comments.length) {
       var empty = document.createElement("p");
+      empty.className = "comment-empty";
       empty.textContent = text.empty;
       list.appendChild(empty);
       return;
     }
     comments.forEach(function (comment) {
       var article = document.createElement("article");
-      article.className = "card";
+      article.className = "comment-card";
+      var avatar = document.createElement("span");
+      avatar.className = "comment-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      var author = comment.author || "";
+      avatar.textContent = author.trim().charAt(0).toUpperCase() || "B";
+      var content = document.createElement("div");
       var title = document.createElement("h3");
-      title.textContent = comment.author || "";
+      title.textContent = author;
       var body = document.createElement("p");
       body.textContent = comment.body || "";
-      article.appendChild(title);
-      article.appendChild(body);
+      content.appendChild(title);
+      content.appendChild(body);
       if (!comment.mine) {
         var report = document.createElement("button");
         report.type = "button";
-        report.className = "button button-secondary";
+        report.className = "comment-report";
         report.textContent = text.report;
         report.addEventListener("click", function () {
           window.bundealSupabase.rpc("report_deal_comment", { p_comment_id: comment.id }).then(function (result) {
@@ -115,8 +132,10 @@
             if (!result.error) load();
           });
         });
-        article.appendChild(report);
+        content.appendChild(report);
       }
+      article.appendChild(avatar);
+      article.appendChild(content);
       list.appendChild(article);
     });
   }
@@ -128,15 +147,20 @@
     });
   }
 
-  root.querySelectorAll("h2").forEach(function (heading, index) {
-    heading.textContent = index === 0 ? text.temperature : text.comments;
-  });
+  var commentsTitle = root.querySelector("[data-comments-title]");
+  if (commentsTitle) commentsTitle.textContent = text.comments;
+  var recoCaption = root.querySelector("[data-reco-label]");
+  if (recoCaption) recoCaption.textContent = text.temperature;
   var label = root.querySelector("label");
-  if (label) label.firstChild.textContent = text.comment + " ";
+  if (label) label.textContent = text.comment;
+  var field = root.querySelector("textarea");
+  if (field) field.placeholder = text.placeholder;
   var submit = root.querySelector("[data-comment-form] button");
   if (submit) submit.textContent = text.submit;
 
   root.querySelectorAll("[data-vote]").forEach(function (button) {
+    var voteLabel = labelOf(button);
+    if (voteLabel && Number(button.getAttribute("data-vote")) === 1) voteLabel.textContent = text.up;
     button.addEventListener("click", function () {
       var direction = Number(button.getAttribute("data-vote"));
       var next = button.classList.contains("is-on") ? 0 : direction;
@@ -147,7 +171,8 @@
     });
   });
   var share = root.querySelector("[data-share]");
-  if (share) share.textContent = text.share;
+  var shareLabel = labelOf(share);
+  if (shareLabel) shareLabel.textContent = text.share;
   if (share) share.addEventListener("click", function () {
     var url = window.location.href;
     function legacy() {
@@ -172,6 +197,8 @@
     });
   });
   var favorite = root.querySelector("[data-favorite]");
+  var favoriteLabel = labelOf(favorite);
+  if (favoriteLabel) favoriteLabel.textContent = text.save;
   if (favorite) favorite.addEventListener("click", function () {
     window.bundealSupabase.rpc("set_deal_favorite", {
       p_slug: slug,

@@ -615,6 +615,44 @@
     return Promise.resolve(legacy());
   }
 
+  function openMerchant(slug, button) {
+    var api = client();
+    if (!slug || !api) return;
+    var query = new URLSearchParams(window.location.search);
+    var referrer = query.get("ref") || "";
+    var campaign = query.get("c") || "";
+    if (!/^[a-z0-9]{10}$/.test(referrer)) referrer = "";
+    if (!/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
+    if (button) button.disabled = true;
+    api.auth.getSession().then(function (result) {
+      if (!result.data.session) {
+        var next = "login.html?next=deal.html&slug=" + encodeURIComponent(slug);
+        if (referrer) next += "&ref=" + encodeURIComponent(referrer);
+        if (campaign) next += "&c=" + encodeURIComponent(campaign);
+        if (lang === "en") next += "&lang=en";
+        window.location.assign(next);
+        return null;
+      }
+      return api.rpc("begin_affiliate_click", {
+        p_deal_slug: slug,
+        p_referrer_code: referrer || null,
+        p_campaign_code: campaign || null
+      });
+    }).then(function (result) {
+      if (!result) return;
+      var url = result.data && result.data.outbound_url;
+      if (result.error || typeof url !== "string" || url.indexOf("https://") !== 0) {
+        if (button) button.disabled = false;
+        setStatus(lang === "en" ? "The merchant link could not be opened." : "Der Händler-Link konnte nicht geöffnet werden.", true);
+        return;
+      }
+      window.location.assign(url);
+    }).catch(function () {
+      if (button) button.disabled = false;
+      setStatus(lang === "en" ? "The merchant link could not be opened." : "Der Händler-Link konnte nicht geöffnet werden.", true);
+    });
+  }
+
   function shareDeal(href) {
     var url = new URL(href, window.location.href).href;
     copyLink(url).then(function (ok) {
@@ -796,10 +834,15 @@
           like.setAttribute("aria-label", next ? t("liked") : t("like"));
         });
       });
-      var open = document.createElement("a");
+      var open = document.createElement("button");
+      open.type = "button";
       open.className = "button button-primary zum-deal";
-      open.href = href;
       open.textContent = t("openDeal");
+      open.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openMerchant(deal.slug, open);
+      });
       tools.appendChild(comments);
       tools.appendChild(share);
       tools.appendChild(like);
