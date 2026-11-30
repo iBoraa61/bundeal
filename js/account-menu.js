@@ -187,13 +187,12 @@
     addNavFold(nav, copy.navDealType, "mode", modeLinks());
     var tail = document.createElement("div");
     tail.className = "nav-tail";
-    appendItems(items.filter(function (item) { return item.group === "legal"; }), tail);
     var foot = document.createElement("div");
     foot.className = "nav-foot";
-    foot.appendChild(navLink(language));
     var account = document.createElement("div");
     account.setAttribute("data-nav-account", "");
     foot.appendChild(account);
+    foot.appendChild(navLink(language));
     tail.appendChild(foot);
     nav.appendChild(tail);
     renderNavAccount(false);
