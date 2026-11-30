@@ -80,8 +80,11 @@
       infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
       coinTitleCashback: "Käufer-Cashback",
       coinTitleReferral: "Empfehlungsbonus",
-      coinCashback: "35 % der bestätigten Provision gehen an den Käufer. Das ist kein Anteil des Händlerpreises, sondern ein Konzeptbeispiel und kein Versprechen. Ohne bestätigte Provision entsteht keine Zahlung.",
-      coinReferral: "15 % der bestätigten Provision gelten jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Das ist kein Anteil des Händlerpreises, sondern ein Konzeptbeispiel und kein Versprechen. Ohne Empfehler bleibt dieser Anteil in der Gemeinschaftsrücklage.",
+      coinOfPrice: "vom angezeigten Preis",
+      coinEstimate: "Schätzung aus den hinterlegten Händlerkonditionen. Gezahlt wird nur der Anteil einer bestätigten Provision",
+      coinNet: "Der Händler rechnet die Provision auf den Nettowarenwert. Der angezeigte Preis wird dafür nicht umgerechnet",
+      coinCashback: "Das Käufer-Cashback ist ein Anteil der bestätigten Affiliate-Provision. Ohne hinterlegte Konditionen und ohne Freigabe steht hier kein Betrag.",
+      coinReferral: "Der Deal-Empfehlungsbonus ist ein eigener Anteil der bestätigten Affiliate-Provision. Er gilt nur, wenn der Händler ihn freigegeben hat und der Kauf über den Empfehlungslink zugeordnet ist.",
       coinsHint: "Die Münzen daneben erklären jeweils ihren Anteil der Provision.",
       shareBuyer: "35 % der Provision als Käufer-Cashback",
       shareReferrer: "15 % der Provision als Empfehlungsbonus",
@@ -175,8 +178,11 @@
       infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
       coinTitleCashback: "Buyer cashback",
       coinTitleReferral: "Referral bonus",
-      coinCashback: "35% of the confirmed commission goes to the buyer. This is not a share of the shop price. It is a concept example, not a promise. Without confirmed commission there is no payment.",
-      coinReferral: "15% of the confirmed commission applies to each direct referrer who buys this deal through the referral link. This is not a share of the shop price. It is a concept example, not a promise. Without a referrer this share stays in the community reserve.",
+      coinOfPrice: "of the shown price",
+      coinEstimate: "Estimate from the saved shop terms. Only a share of confirmed commission is paid",
+      coinNet: "This shop calculates commission on the net goods value. The shown price is not converted",
+      coinCashback: "Buyer cashback is a share of the confirmed affiliate commission. Without saved terms and permission, no amount is shown.",
+      coinReferral: "The deal referral bonus is a separate share of the confirmed affiliate commission. It applies only when the shop allows it and the purchase is attributed through the referral link.",
       coinsHint: "Each coin beside the deal explains its own share of the commission.",
       shareBuyer: "35% of the commission as buyer cashback",
       shareReferrer: "15% of the commission as a referral bonus",
@@ -317,17 +323,51 @@
     return badge;
   }
 
-  function shareCoin(percent, kind, label) {
+  function coinAmount(cents) {
+    var amount = Number(cents);
+    if (!isFinite(amount) || amount <= 0) return "";
+    var whole = Math.floor(amount / 100);
+    var rest = amount % 100;
+    var text = String(whole);
+    if (rest !== 0 || whole < 100) {
+      text += "," + (rest < 10 ? "0" : "") + rest;
+    }
+    return text + "€";
+  }
+
+  function coinPercent(bps) {
+    var points = Number(bps);
+    if (!isFinite(points) || points <= 0) return "";
+    var whole = Math.floor(points / 100);
+    var frac = points % 100;
+    if (frac === 0) return whole + " %";
+    if (frac % 10 === 0) return whole + "," + (frac / 10) + " %";
+    return whole + "," + (frac < 10 ? "0" : "") + frac + " %";
+  }
+
+  function coinDetail(kind, cents, bps, basis) {
+    var money = coinAmount(cents).replace("€", " €");
+    var percent = coinPercent(bps);
+    var name = kind === "referral" ? t("coinTitleReferral") : t("coinTitleCashback");
+    var parts = [money];
+    if (percent) parts.push(percent + " " + t("coinOfPrice"));
+    parts.push(name);
+    parts.push(t("coinEstimate"));
+    if (basis === "net") parts.push(t("coinNet"));
+    return parts.join(". ");
+  }
+
+  function shareCoin(face, kind, label) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "share-coin is-" + kind;
-    button.textContent = percent;
-    button.title = label + ". " + t("shareConcept");
+    button.textContent = face;
+    button.title = label;
     button.setAttribute("aria-label", label);
     button.addEventListener("click", function (event) {
       event.preventDefault();
       event.stopPropagation();
-      openCoinInfo(kind);
+      openCoinInfo(kind, face, label);
     });
     return button;
   }
@@ -337,8 +377,23 @@
     if (kind === "listing" || !deal) return null;
     var row = document.createElement("span");
     row.className = "share-tags";
-    row.appendChild(shareCoin("35%", "cashback", t("tagCashback")));
-    if (kind === "referral" || kind === "creator") row.appendChild(shareCoin("15%", "referral", t("tagReferral")));
+    var buyer = Number(deal.estimate_buyer_cents);
+    var referral = Number(deal.estimate_referral_cents);
+    if (buyer > 0) {
+      row.appendChild(shareCoin(
+        coinAmount(buyer),
+        "cashback",
+        coinDetail("cashback", buyer, deal.estimate_buyer_bps, deal.estimate_basis)
+      ));
+    }
+    if ((kind === "referral" || kind === "creator") && referral > 0) {
+      row.appendChild(shareCoin(
+        coinAmount(referral),
+        "referral",
+        coinDetail("referral", referral, deal.estimate_referral_bps, deal.estimate_basis)
+      ));
+    }
+    if (!row.childNodes.length) return null;
     return row;
   }
 
@@ -431,14 +486,14 @@
     if (close) close.focus();
   }
 
-  function openCoinInfo(kind) {
+  function openCoinInfo(kind, face, detail) {
     var dialog = ensureModeInfo();
     var cashback = kind !== "referral";
     var pill = dialog.querySelector("[data-mode-info-pill]");
     pill.className = "share-coin is-" + (cashback ? "cashback" : "referral");
-    pill.textContent = cashback ? "35%" : "15%";
+    pill.textContent = face || "";
     dialog.querySelector("[data-mode-info-title]").textContent = t(cashback ? "coinTitleCashback" : "coinTitleReferral");
-    dialog.querySelector("[data-mode-info-body]").textContent = t(cashback ? "coinCashback" : "coinReferral");
+    dialog.querySelector("[data-mode-info-body]").textContent = detail || t(cashback ? "coinCashback" : "coinReferral");
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
     shares.hidden = true;
@@ -1167,7 +1222,7 @@
     setStatus(t("loading"), false);
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
-    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar";
+    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis";
     client().from("public_deals").select(columns + extra).order("published_at", { ascending: false }).then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(columns + ",offer_mode").order("published_at", { ascending: false });
@@ -1271,7 +1326,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar").eq("slug", slug).maybeSingle().then(function (result) {
+    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis").eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select("slug,title,description,merchant_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
       }

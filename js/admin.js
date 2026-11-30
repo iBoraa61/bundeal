@@ -184,6 +184,206 @@
     });
   }
 
+  function percentToBps(value) {
+    var text = String(value || "").trim().replace(",", ".");
+    if (!text) return null;
+    var number = Number(text);
+    if (!isFinite(number) || number < 0 || number > 100) return null;
+    return Math.round(number * 100);
+  }
+
+  function bpsToPercent(value) {
+    var number = Number(value);
+    if (!isFinite(number)) return "";
+    return String(number / 100).replace(".", ",");
+  }
+
+  function loadMerchantCommission() {
+    var list = document.querySelector("[data-merchant-commission]");
+    if (!list || !client()) return;
+    Promise.all([
+      client().from("merchants").select("id,name").order("name"),
+      client().from("merchant_commission_terms").select("merchant_id,affiliate_network,program_id,commission_rate_bps,rate_basis,buyer_share_bps,referral_share_bps,platform_share_bps,active,notes"),
+      client().from("merchant_commission_overrides").select("id,merchant_id,priority,condition_kind,category_slug,commission_rate_bps").order("priority", { ascending: false })
+    ]).then(function (results) {
+      if (results.some(function (result) { return result.error; })) {
+        status(lang === "en" ? "Commission terms could not be loaded." : "Die Provisionen konnten nicht geladen werden.", true);
+        return;
+      }
+      var terms = {};
+      (results[1].data || []).forEach(function (row) { terms[row.merchant_id] = row; });
+      var overrides = results[2].data || [];
+      list.replaceChildren();
+      (results[0].data || []).forEach(function (merchant) {
+        var saved = terms[merchant.id] || {};
+        var article = document.createElement("article");
+        article.className = "card";
+        var title = document.createElement("h3");
+        title.textContent = merchant.name;
+        article.appendChild(title);
+        function field(labelText, value) {
+          var label = document.createElement("label");
+          label.appendChild(document.createTextNode(labelText + " "));
+          var input = document.createElement("input");
+          input.value = value || "";
+          label.appendChild(input);
+          article.appendChild(label);
+          return input;
+        }
+        var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network);
+        var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id);
+        var rate = field(lang === "en" ? "Commission %" : "Provision %", saved.commission_rate_bps == null ? "" : bpsToPercent(saved.commission_rate_bps));
+        var basisLabel = document.createElement("label");
+        basisLabel.appendChild(document.createTextNode((lang === "en" ? "Basis" : "Grundlage") + " "));
+        var basis = document.createElement("select");
+        [["gross", lang === "en" ? "Gross" : "Brutto"], ["net", "Netto"]].forEach(function (choice) {
+          var option = document.createElement("option");
+          option.value = choice[0];
+          option.textContent = choice[1];
+          if ((saved.rate_basis || "gross") === choice[0]) option.selected = true;
+          basis.appendChild(option);
+        });
+        basisLabel.appendChild(basis);
+        article.appendChild(basisLabel);
+        var buyer = field(lang === "en" ? "Buyer %" : "Käufer %", bpsToPercent(saved.buyer_share_bps == null ? 3500 : saved.buyer_share_bps));
+        var referral = field(lang === "en" ? "Deal referral %" : "Deal-Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps));
+        var platform = field("BunDeal %", bpsToPercent(saved.platform_share_bps == null ? 5000 : saved.platform_share_bps));
+        var sum = document.createElement("p");
+        sum.className = "fine";
+        article.appendChild(sum);
+        var activeLabel = document.createElement("label");
+        var active = document.createElement("input");
+        active.type = "checkbox";
+        active.checked = !!saved.merchant_id && saved.active !== false;
+        activeLabel.appendChild(active);
+        activeLabel.appendChild(document.createTextNode(lang === "en" ? " Active" : " Aktiv"));
+        article.appendChild(activeLabel);
+        var notes = document.createElement("textarea");
+        notes.maxLength = 500;
+        notes.value = saved.notes || "";
+        article.appendChild(notes);
+        function showSum() {
+          var parts = [percentToBps(buyer.value), percentToBps(referral.value), percentToBps(platform.value)];
+          if (parts.some(function (part) { return part === null; })) {
+            sum.textContent = lang === "en" ? "Enter shares from 0 to 100." : "Anteile von 0 bis 100 eintragen.";
+            return false;
+          }
+          var total = parts[0] + parts[1] + parts[2];
+          var left = 10000 - total;
+          sum.textContent = (lang === "en" ? "Together " : "Zusammen ") + bpsToPercent(total) + " %. " + (left < 0
+            ? (lang === "en" ? "That is over 100%." : "Das liegt über 100 %.")
+            : (lang === "en" ? "Unassigned " : "Nicht zugeordnet ") + bpsToPercent(left) + (lang === "en" ? "% stays with BunDeal." : " % bleiben bei BunDeal."));
+          return left >= 0;
+        }
+        [buyer, referral, platform].forEach(function (input) {
+          input.addEventListener("input", showSum);
+        });
+        showSum();
+        var save = document.createElement("button");
+        save.type = "button";
+        save.className = "button button-secondary";
+        save.textContent = lang === "en" ? "Save commission" : "Provision speichern";
+        save.addEventListener("click", function () {
+          if (!showSum()) {
+            status(lang === "en" ? "The shares are over 100%." : "Die Anteile liegen über 100 %.", true);
+            return;
+          }
+          var rateBps = percentToBps(rate.value);
+          if (rateBps === null) {
+            status(lang === "en" ? "The commission rate is missing." : "Der Provisionssatz fehlt.", true);
+            return;
+          }
+          client().rpc("set_merchant_commission", {
+            p_merchant_id: merchant.id,
+            p_network: network.value.trim(),
+            p_program_id: program.value.trim(),
+            p_rate_bps: rateBps,
+            p_basis: basis.value,
+            p_buyer_bps: percentToBps(buyer.value),
+            p_referral_bps: percentToBps(referral.value),
+            p_platform_bps: percentToBps(platform.value),
+            p_active: active.checked,
+            p_notes: notes.value.trim() || null
+          }).then(function (response) {
+            status(response.error ? (lang === "en" ? "Commission was not saved." : "Die Provision wurde nicht gespeichert.") : (lang === "en" ? "Commission saved." : "Provision gespeichert."), !!response.error);
+            if (!response.error) loadMerchantCommission();
+          });
+        });
+        article.appendChild(save);
+        var ruleTitle = document.createElement("h4");
+        ruleTitle.textContent = lang === "en" ? "Extra rules" : "Abweichende Regeln";
+        article.appendChild(ruleTitle);
+        overrides.filter(function (row) { return row.merchant_id === merchant.id; }).forEach(function (row) {
+          var line = document.createElement("p");
+          line.className = "fine";
+          line.textContent = row.priority + " · " + row.condition_kind + (row.category_slug ? " · " + row.category_slug : "") + " · " + bpsToPercent(row.commission_rate_bps) + " %";
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button button-secondary";
+          remove.textContent = lang === "en" ? "Remove" : "Entfernen";
+          remove.addEventListener("click", function () {
+            client().rpc("delete_commission_override", { p_override_id: row.id }).then(function (response) {
+              status(response.error ? (lang === "en" ? "The rule was not removed." : "Die Regel wurde nicht entfernt.") : (lang === "en" ? "Rule removed." : "Regel entfernt."), !!response.error);
+              if (!response.error) loadMerchantCommission();
+            });
+          });
+          article.appendChild(line);
+          article.appendChild(remove);
+        });
+        var kind = document.createElement("select");
+        [
+          ["existing_customer", lang === "en" ? "Existing customers" : "Bestandskunden"],
+          ["new_customer", lang === "en" ? "New customers" : "Neukunden"],
+          ["with_voucher", lang === "en" ? "With voucher" : "Mit Gutscheincode"],
+          ["without_voucher", lang === "en" ? "Without voucher" : "Ohne Gutscheincode"],
+          ["category", lang === "en" ? "Category" : "Kategorie"],
+          ["excluded_category", lang === "en" ? "Excluded category" : "Ausgeschlossene Kategorie"]
+        ].forEach(function (choice) {
+          var option = document.createElement("option");
+          option.value = choice[0];
+          option.textContent = choice[1];
+          kind.appendChild(option);
+        });
+        var priority = document.createElement("input");
+        priority.inputMode = "numeric";
+        priority.placeholder = lang === "en" ? "Priority" : "Priorität";
+        var category = document.createElement("input");
+        category.placeholder = lang === "en" ? "Category slug" : "Kategorie-Slug";
+        var ruleRate = document.createElement("input");
+        ruleRate.placeholder = lang === "en" ? "Rate %" : "Satz %";
+        var add = document.createElement("button");
+        add.type = "button";
+        add.className = "button button-secondary";
+        add.textContent = lang === "en" ? "Add rule" : "Regel hinzufügen";
+        add.addEventListener("click", function () {
+          var priorityNumber = Number(priority.value);
+          var ruleBps = percentToBps(ruleRate.value);
+          if (!priorityNumber || priorityNumber < 1 || priorityNumber > 100 || ruleBps === null) {
+            status(lang === "en" ? "Priority and rate are required." : "Priorität und Satz fehlen.", true);
+            return;
+          }
+          client().rpc("save_commission_override", {
+            p_merchant_id: merchant.id,
+            p_priority: priorityNumber,
+            p_kind: kind.value,
+            p_category_slug: category.value.trim() || null,
+            p_rate_bps: ruleBps,
+            p_notes: null
+          }).then(function (response) {
+            status(response.error ? (lang === "en" ? "The rule was not saved." : "Die Regel wurde nicht gespeichert.") : (lang === "en" ? "Rule saved." : "Regel gespeichert."), !!response.error);
+            if (!response.error) loadMerchantCommission();
+          });
+        });
+        article.appendChild(kind);
+        article.appendChild(priority);
+        article.appendChild(category);
+        article.appendChild(ruleRate);
+        article.appendChild(add);
+        list.appendChild(article);
+      });
+    });
+  }
+
   function answerWord(value) {
     if (value === "yes") return lang === "en" ? "Yes" : "Ja";
     if (value === "no") return lang === "en" ? "No" : "Nein";
@@ -879,6 +1079,7 @@
     if (!allowed) return;
     loadMerchants();
     loadMerchantCapabilities();
+    loadMerchantCommission();
     loadAdvertiserAnswers();
     loadCommunityQueue();
     loadOfferModes();
@@ -900,6 +1101,7 @@
           form.reset();
           loadMerchants();
           loadMerchantCapabilities();
+          loadMerchantCommission();
         }
       });
     });

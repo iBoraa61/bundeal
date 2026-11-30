@@ -20,7 +20,12 @@
       authPasswordShort: "The password needs at least 8 characters.",
       authMismatch: "The passwords do not match.",
       authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore.",
-      navCategories: "Categories", navDealType: "Deal type", navAllCategories: "All categories", navAllDeals: "All deals"
+      navCategories: "Categories", navDealType: "Deal type", navAllCategories: "All categories", navAllDeals: "All deals",
+      inviteTitle: "Invite friends to BunDeal",
+      inviteLead: "Your personal link. Someone who registers through it stays linked to you. You receive 10% of that person's released buyer cashback when the shop allows the general invite. It is not taken off the buyer's cashback.",
+      inviteNeed: "Sign in to get your personal invite link.",
+      inviteCopy: "Copy link", inviteCopied: "Link copied",
+      inviteMail: "Email", inviteWhatsapp: "WhatsApp"
     }
     : {
       account: "Konto", logout: "Abmelden", admin: "Admin", user: "Nutzer", creator: "Creator",
@@ -39,7 +44,12 @@
       authPasswordShort: "Das Passwort braucht mindestens 8 Zeichen.",
       authMismatch: "Die Passwörter stimmen nicht überein.",
       authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich.",
-      navCategories: "Kategorien", navDealType: "Deal-Art", navAllCategories: "Alle Kategorien", navAllDeals: "Alle Deals"
+      navCategories: "Kategorien", navDealType: "Deal-Art", navAllCategories: "Alle Kategorien", navAllDeals: "Alle Deals",
+      inviteTitle: "Freunde zu BunDeal einladen",
+      inviteLead: "Dein persönlicher Link. Wer sich darüber registriert, bleibt dir zugeordnet. Du erhältst 10 % vom freigegebenen Käufer-Cashback, wenn der Händler die allgemeine Einladung erlaubt. Das wird nicht vom Cashback des Käufers abgezogen.",
+      inviteNeed: "Melde dich an, damit der Link dir gehört.",
+      inviteCopy: "Link kopieren", inviteCopied: "Link kopiert",
+      inviteMail: "E-Mail", inviteWhatsapp: "WhatsApp"
     };
   var items = lang === "en"
     ? [
@@ -773,6 +783,87 @@
     });
   }
 
+  var inviteCode = "";
+
+  function inviteLink() {
+    if (!inviteCode) return "";
+    return window.location.origin + "/register.html?einladung=" + inviteCode;
+  }
+
+  function openInvite() {
+    var dialog = document.querySelector("[data-invite-dialog]");
+    if (!dialog) {
+      dialog = document.createElement("div");
+      dialog.className = "auth-dialog";
+      dialog.setAttribute("data-invite-dialog", "");
+      dialog.hidden = true;
+      dialog.innerHTML = '<div class="auth-sheet invite-sheet" role="dialog" aria-modal="true"><button type="button" class="auth-close" data-invite-close aria-label="' + copy.authClose + '">×</button><h2 data-invite-title></h2><p data-invite-lead></p><input data-invite-url readonly><div class="invite-actions" data-invite-actions></div><p data-invite-note></p></div>';
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest("[data-invite-close]")) dialog.hidden = true;
+      });
+      document.body.appendChild(dialog);
+    }
+    dialog.querySelector("[data-invite-title]").textContent = copy.inviteTitle;
+    var lead = dialog.querySelector("[data-invite-lead]");
+    var input = dialog.querySelector("[data-invite-url]");
+    var actions = dialog.querySelector("[data-invite-actions]");
+    var note = dialog.querySelector("[data-invite-note]");
+    actions.replaceChildren();
+    var link = inviteLink();
+    if (!link) {
+      lead.textContent = copy.inviteNeed;
+      input.hidden = true;
+      note.textContent = "";
+      var login = document.createElement("a");
+      login.className = "button button-primary";
+      login.href = pageUrl("login.html");
+      login.textContent = copy.signIn;
+      actions.appendChild(login);
+    } else {
+      lead.textContent = copy.inviteLead;
+      input.hidden = false;
+      input.value = link;
+      note.textContent = "";
+      var copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "button button-primary";
+      copyButton.textContent = copy.inviteCopy;
+      copyButton.addEventListener("click", function () {
+        var done = function () { note.textContent = copy.inviteCopied; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(done).catch(function () {
+            input.focus();
+            input.select();
+          });
+        } else {
+          input.focus();
+          input.select();
+        }
+      });
+      var mail = document.createElement("a");
+      mail.className = "button button-secondary";
+      mail.href = "mailto:?subject=" + encodeURIComponent(copy.inviteTitle) + "&body=" + encodeURIComponent(link);
+      mail.textContent = copy.inviteMail;
+      var whatsapp = document.createElement("a");
+      whatsapp.className = "button button-secondary";
+      whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(copy.inviteTitle + " " + link);
+      whatsapp.target = "_blank";
+      whatsapp.rel = "noopener";
+      whatsapp.textContent = copy.inviteWhatsapp;
+      actions.appendChild(copyButton);
+      actions.appendChild(mail);
+      actions.appendChild(whatsapp);
+    }
+    dialog.hidden = false;
+  }
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-invite-open]");
+    if (!button) return;
+    event.preventDefault();
+    openInvite();
+  });
+
   function refresh() {
     layoutHeader();
     renderNav();
@@ -789,10 +880,11 @@
       }
       settleInvite(api);
       return Promise.all([
-        api.from("profiles").select("username, display_name").eq("id", session.user.id).maybeSingle(),
+        api.from("profiles").select("username, display_name, referral_code").eq("id", session.user.id).maybeSingle(),
         api.from("user_roles").select("role").eq("user_id", session.user.id)
       ]).then(function (results) {
         var profile = results[0] && !results[0].error ? results[0].data || {} : {};
+        inviteCode = profile.referral_code || "";
         var roles = results[1] && !results[1].error ? results[1].data || [] : [];
         var isAdmin = roles.some(function (entry) { return entry.role === "admin"; });
         var isCreator = roles.some(function (entry) { return entry.role === "creator"; });
