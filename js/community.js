@@ -10,8 +10,9 @@
       temperature: "Recommendations",
       up: "Recommend",
       down: "Down",
-      save: "Like",
+      save: "Save",
       saved: "Saved",
+      like: "Like",
       placeholder: "Write a comment",
       share: "Share",
       shared: "Link copied.",
@@ -30,8 +31,9 @@
       temperature: "Empfehlungen",
       up: "Empfehlen",
       down: "Runter",
-      save: "Gefällt mir",
+      save: "Speichern",
       saved: "Gespeichert",
+      like: "Gefällt mir",
       placeholder: "Kommentar schreiben",
       share: "Teilen",
       shared: "Link kopiert.",
@@ -67,10 +69,6 @@
     return Math.max(0, Number(data && data.temperature) || 0);
   }
 
-  function labelOf(button) {
-    return button ? button.querySelector("[data-label]") : null;
-  }
-
   function render(data) {
     var count = document.querySelector("[data-reco-count]");
     var caption = document.querySelector("[data-reco-label]");
@@ -84,14 +82,14 @@
       }
       button.hidden = false;
       button.classList.toggle("is-on", data && Number(data.my_vote) === 1);
-      var voteLabel = labelOf(button);
-      if (voteLabel) voteLabel.textContent = text.up;
+      button.setAttribute("aria-label", text.up);
     });
-    var favorite = root.querySelector("[data-favorite]");
+    var favorite = document.querySelector("[data-favorite]");
     if (favorite) {
-      favorite.classList.toggle("is-on", !!(data && data.favorite));
-      var favoriteLabel = labelOf(favorite);
-      if (favoriteLabel) favoriteLabel.textContent = data && data.favorite ? text.saved : text.save;
+      var saved = !!(data && data.favorite);
+      favorite.classList.toggle("is-on", saved);
+      favorite.setAttribute("aria-pressed", saved ? "true" : "false");
+      favorite.setAttribute("aria-label", saved ? text.saved : text.save);
     }
     var total = document.querySelector("[data-comment-count]");
     var list = root.querySelector("[data-comments]");
@@ -121,6 +119,20 @@
       body.textContent = comment.body || "";
       content.appendChild(title);
       content.appendChild(body);
+      var like = document.createElement("button");
+      like.type = "button";
+      like.className = "comment-like";
+      var liked = !!comment.liked;
+      like.classList.toggle("is-on", liked);
+      like.setAttribute("aria-pressed", liked ? "true" : "false");
+      like.setAttribute("aria-label", text.like);
+      like.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.2 5.4 12.8a4 4 0 0 1 5.6-5.7L12 8.1l1-1a4 4 0 0 1 5.6 5.7L12 19.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>' + Number(comment.likes || 0) + "</span>";
+      like.addEventListener("click", function () {
+        window.bundealSupabase.rpc("toggle_comment_like", { p_comment_id: comment.id }).then(function (result) {
+          if (result.error) status(reasonMessage(result.error), true);
+          else load();
+        });
+      });
       if (!comment.mine) {
         var report = document.createElement("button");
         report.type = "button";
@@ -136,6 +148,7 @@
       }
       article.appendChild(avatar);
       article.appendChild(content);
+      article.appendChild(like);
       list.appendChild(article);
     });
   }
@@ -159,8 +172,7 @@
   if (submit) submit.textContent = text.submit;
 
   root.querySelectorAll("[data-vote]").forEach(function (button) {
-    var voteLabel = labelOf(button);
-    if (voteLabel && Number(button.getAttribute("data-vote")) === 1) voteLabel.textContent = text.up;
+    if (Number(button.getAttribute("data-vote")) === 1) button.setAttribute("aria-label", text.up);
     button.addEventListener("click", function () {
       var direction = Number(button.getAttribute("data-vote"));
       var next = button.classList.contains("is-on") ? 0 : direction;
@@ -171,8 +183,7 @@
     });
   });
   var share = root.querySelector("[data-share]");
-  var shareLabel = labelOf(share);
-  if (shareLabel) shareLabel.textContent = text.share;
+  if (share) share.setAttribute("aria-label", text.share);
   if (share) share.addEventListener("click", function () {
     var url = window.location.href;
     function legacy() {
@@ -196,9 +207,8 @@
       else if (navigator.share) navigator.share({ url: url }).catch(function () {});
     });
   });
-  var favorite = root.querySelector("[data-favorite]");
-  var favoriteLabel = labelOf(favorite);
-  if (favoriteLabel) favoriteLabel.textContent = text.save;
+  var favorite = document.querySelector("[data-favorite]");
+  if (favorite) favorite.setAttribute("aria-label", text.save);
   if (favorite) favorite.addEventListener("click", function () {
     window.bundealSupabase.rpc("set_deal_favorite", {
       p_slug: slug,

@@ -186,9 +186,42 @@ a:hover { color: #2f28c9; }
   gap: 8px;
 }
 
-.community-actions .icon-button {
-  padding: 0 14px;
+.community-actions .icon-button.is-icon,
+.deal-save {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
 }
+
+.deal-copy { position: relative; }
+
+.deal-save {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.deal-copy h1 { padding-right: 56px; }
+
+.comment-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #8b95a7;
+  font: 800 13px/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+
+.comment-like.is-on { color: #c23b6e; }
+
+.comment-like.is-on svg path { fill: currentColor; }
 
 .comment-panel {
   margin-top: 16px;
@@ -231,7 +264,7 @@ a:hover { color: #2f28c9; }
 
 .comment-card {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 12px;
   padding: 12px;
   border-radius: 16px;

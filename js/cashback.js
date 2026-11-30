@@ -36,7 +36,9 @@
       applyFailed: "The request was not saved.",
       pendingStatus: "Pending",
       approvedStatus: "Approved",
-      rejectedStatus: "Rejected"
+      rejectedStatus: "Rejected",
+      savedTab: "Saved",
+      savedEmpty: "No saved deal yet."
     }
     : {
       empty: "Noch kein Eintrag.",
@@ -69,7 +71,9 @@
       applyFailed: "Der Antrag wurde nicht gespeichert.",
       pendingStatus: "Offen",
       approvedStatus: "Bestätigt",
-      rejectedStatus: "Abgelehnt"
+      rejectedStatus: "Abgelehnt",
+      savedTab: "Gespeichert",
+      savedEmpty: "Noch kein gespeicherter Deal."
     };
 
   function euros(cents) {
@@ -181,6 +185,35 @@
     if (target) target.textContent = text.referrals + ": " + Number(data.referral_count || 0);
   }
 
+  function renderSaved(rows) {
+    var tab = document.querySelector("[data-dash-tab='saved']");
+    if (tab) tab.textContent = text.savedTab;
+    var list = document.querySelector("[data-saved-deals]");
+    if (!list) return;
+    list.replaceChildren();
+    var saved = Array.isArray(rows) ? rows : [];
+    if (!saved.length) {
+      var empty = document.createElement("p");
+      empty.textContent = text.savedEmpty;
+      list.appendChild(empty);
+      return;
+    }
+    saved.forEach(function (row) {
+      var article = document.createElement("article");
+      article.className = "card";
+      var title = document.createElement("h3");
+      var link = document.createElement("a");
+      link.href = "deal.html?slug=" + encodeURIComponent(row.slug || "") + (lang === "en" ? "&lang=en" : "");
+      link.textContent = row.title || "";
+      title.appendChild(link);
+      var body = document.createElement("p");
+      body.textContent = row.merchant || "";
+      article.appendChild(title);
+      article.appendChild(body);
+      list.appendChild(article);
+    });
+  }
+
   function renderSubmissions(rows) {
     var list = document.querySelector("[data-dashboard-submissions]");
     if (!list) return;
@@ -271,6 +304,9 @@
 
   window.bundealSupabase.auth.getSession().then(function (result) {
     if (!result.data.session) return;
+    window.bundealSupabase.rpc("my_saved_deals").then(function (saved) {
+      renderSaved(saved && !saved.error ? saved.data : []);
+    });
     var userId = result.data.session.user.id;
     return Promise.all([
       window.bundealSupabase.rpc("cashback_account_snapshot"),

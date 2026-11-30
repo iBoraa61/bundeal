@@ -7,7 +7,7 @@
   <title>Dein Konto – BunDeal</title>
   <meta name="description" content="Das eigene BunDeal-Konto.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=41">
 </head>
 <body data-auth-page="dashboard">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -46,6 +46,7 @@
           <button type="button" data-dash-tab="purchases">Käufe</button>
           <button type="button" data-dash-tab="referrals">Empfehlungen</button>
           <button type="button" data-dash-tab="submissions">Vorschläge</button>
+          <button type="button" data-dash-tab="saved">Gespeichert</button>
           <button type="button" data-dash-tab="account">Konto</button>
           <button type="button" data-dash-tab="creator" hidden>Creator</button>
         </nav>
@@ -73,6 +74,11 @@
           <section class="admin-panel" data-dash-panel="submissions">
             <h2>Vorschläge</h2>
             <div class="grid-2" data-dashboard-submissions></div>
+          </section>
+          <section class="admin-panel" data-dash-panel="saved">
+            <h2>Gespeichert</h2>
+            <p class="fine">Deals, die du mit dem Lesezeichen gespeichert hast.</p>
+            <div class="grid-2" data-saved-deals></div>
           </section>
           <section class="admin-panel" data-dash-panel="account">
             <div class="account-grid">
@@ -128,7 +134,7 @@
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=2"></script>
   <script src="js/auth.js?v=2"></script>
-  <script src="js/cashback.js?v=3"></script>
+  <script src="js/cashback.js?v=4"></script>
   <script src="js/creator.js?v=3"></script>
   <script src="js/account-menu.js?v=9"></script>
   <script src="js/site.js?v=5"></script>
