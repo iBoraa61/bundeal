@@ -126,6 +126,59 @@
     return row ? Number(row[field] || 0) : 0;
   }
 
+  function renderReferralPrograms(data) {
+    var target = document.querySelector("[data-referral-programs]");
+    if (!target) return;
+    target.replaceChildren();
+    if (!data || !data.code) return;
+    var invite = document.createElement("article");
+    invite.className = "card";
+    var inviteTitle = document.createElement("h3");
+    inviteTitle.textContent = lang === "en" ? "General invite" : "Allgemeine Einladung";
+    var link = document.createElement("p");
+    var href = window.location.origin + "/register.html?einladung=" + encodeURIComponent(data.code);
+    var anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.textContent = href;
+    link.appendChild(anchor);
+    var who = document.createElement("p");
+    who.textContent = (lang === "en" ? "Invited by: " : "Eingeladen von: ") + (data.invited_by || (lang === "en" ? "nobody" : "niemand"));
+    var counts = document.createElement("p");
+    counts.textContent = (lang === "en" ? "Registered invites: " : "Registrierte Einladungen: ") + data.invited_count
+      + (lang === "en" ? ". Qualified purchases: " : ". Qualifizierte Käufe: ") + data.qualified_count;
+    var money = document.createElement("p");
+    money.textContent = (lang === "en" ? "Pending " : "Vorgemerkt ") + euros(data.invite_pending_cents)
+      + (lang === "en" ? ". Confirmed " : ". Bestätigt ") + euros(data.invite_available_cents);
+    var why = document.createElement("p");
+    why.className = "fine";
+    why.textContent = lang === "en"
+      ? "10% of the buyer's released cashback. It is not paid for a purchase that already has a deal referral bonus. Nothing here is a payout."
+      : "10 % des freigegebenen Käufer-Cashbacks. Für einen Kauf mit Deal-Empfehlungsbonus fällt dieser Anteil aus. Eine Auszahlung ist das hier nicht.";
+    invite.appendChild(inviteTitle);
+    invite.appendChild(link);
+    invite.appendChild(who);
+    invite.appendChild(counts);
+    invite.appendChild(money);
+    invite.appendChild(why);
+    var deal = document.createElement("article");
+    deal.className = "card";
+    var dealTitle = document.createElement("h3");
+    dealTitle.textContent = lang === "en" ? "Deal referral" : "Deal-Empfehlung";
+    var dealMoney = document.createElement("p");
+    dealMoney.textContent = (lang === "en" ? "Pending " : "Vorgemerkt ") + euros(data.deal_pending_cents)
+      + (lang === "en" ? ". Confirmed " : ". Bestätigt ") + euros(data.deal_available_cents);
+    var dealWhy = document.createElement("p");
+    dealWhy.className = "fine";
+    dealWhy.textContent = lang === "en"
+      ? "Only when that shop allows a deal referral and the purchase is attributed to your link. The same purchase does not also pay the general invite."
+      : "Nur wenn der Händler die Deal-Empfehlung erlaubt und der Kauf deinem Link zugeordnet ist. Derselbe Kauf zahlt nicht zusätzlich die allgemeine Einladung.";
+    deal.appendChild(dealTitle);
+    deal.appendChild(dealMoney);
+    deal.appendChild(dealWhy);
+    target.appendChild(invite);
+    target.appendChild(deal);
+  }
+
   function renderBalances(data, isCreator) {
     var target = document.querySelector("[data-cashback-balances]");
     if (!target) return;
@@ -306,6 +359,9 @@
     if (!result.data.session) return;
     window.bundealSupabase.rpc("my_saved_deals").then(function (saved) {
       renderSaved(saved && !saved.error ? saved.data : []);
+    });
+    window.bundealSupabase.rpc("my_referral_programs").then(function (programs) {
+      renderReferralPrograms(programs && !programs.error ? programs.data : null);
     });
     var userId = result.data.session.user.id;
     return Promise.all([

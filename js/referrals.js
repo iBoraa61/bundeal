@@ -7,16 +7,23 @@
   var slug = window.bundealUtils.safeSlug(params.get("slug"));
   if (!slug) return;
 
-  window.bundealSupabase.from("public_deals").select("offer_mode").eq("slug", slug).maybeSingle().then(function (deal) {
+  window.bundealSupabase.from("public_deals").select("offer_mode,deal_referral_allowed").eq("slug", slug).maybeSingle().then(function (deal) {
     var mode = deal.data && deal.data.offer_mode;
+    var dealAllowed = !!(deal.data && deal.data.deal_referral_allowed);
     if (mode === "listing") {
       box.hidden = true;
       return;
     }
     if (mode === "cashback") {
       box.textContent = lang === "en"
-        ? "Buyer cashback only. There is no personal link."
-        : "Nur Käufer-Cashback. Einen persönlichen Link gibt es nicht.";
+        ? "You can still share this deal. This offer has no deal referral bonus."
+        : "Teilen bleibt möglich. Dieses Angebot hat keinen Deal-Empfehlungsbonus.";
+      return;
+    }
+    if (!dealAllowed) {
+      box.textContent = lang === "en"
+        ? "You can still share this deal. This shop has not approved a deal referral bonus."
+        : "Teilen bleibt möglich. Dieser Händler hat keinen Deal-Empfehlungsbonus freigegeben.";
       return;
     }
     loadReferralLink();
@@ -35,7 +42,7 @@
     window.bundealSupabase.rpc("campaign_code_for_share", { p_deal_slug: slug }).then(function (campaignResult) {
       var campaign = campaignResult.data || "";
       if (campaignResult.error || !/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
-      var link = window.location.origin + "/deal.html?slug=" + encodeURIComponent(slug) + "&ref=" + encodeURIComponent(code);
+      var link = window.location.origin + "/deal.html?slug=" + encodeURIComponent(slug) + "&ref=" + encodeURIComponent(code) + "&einladung=" + encodeURIComponent(code);
       if (campaign) link += "&c=" + encodeURIComponent(campaign);
       box.replaceChildren();
       var label = document.createElement("p");

@@ -1,5 +1,10 @@
 (function () {
   var english = document.documentElement.lang === "en";
+  var inviteParams = new URLSearchParams(window.location.search);
+  var inviteCode = (inviteParams.get("einladung") || inviteParams.get("ref") || "").toLowerCase();
+  if (/^[a-z0-9]{10}$/.test(inviteCode)) {
+    try { sessionStorage.setItem("bundeal-invite", inviteCode); } catch (error) {}
+  }
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.querySelector(".site-nav");
 

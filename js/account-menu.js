@@ -757,6 +757,22 @@
     if (email) email.focus();
   }
 
+  function settleInvite(api) {
+    var code = "";
+    try { code = sessionStorage.getItem("bundeal-invite") || ""; } catch (error) {}
+    if (!/^[a-z0-9]{10}$/.test(code)) {
+      api.rpc("close_invite_window");
+      return;
+    }
+    api.rpc("record_account_referral", { p_referral_code: code }).then(function (result) {
+      var message = result && result.error && result.error.message ? result.error.message : "";
+      if (!result.error || message.indexOf("already recorded") !== -1 || message.indexOf("invite closed") !== -1 || message.indexOf("not usable") !== -1) {
+        try { sessionStorage.removeItem("bundeal-invite"); } catch (error) {}
+      }
+      if (!result.error) api.rpc("close_invite_window");
+    });
+  }
+
   function refresh() {
     layoutHeader();
     renderNav();
@@ -771,6 +787,7 @@
         renderSignedOut();
         return null;
       }
+      settleInvite(api);
       return Promise.all([
         api.from("profiles").select("username, display_name").eq("id", session.user.id).maybeSingle(),
         api.from("user_roles").select("role").eq("user_id", session.user.id)
