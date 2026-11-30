@@ -76,10 +76,12 @@
       modeInfo: "so läuft dieser Deal",
       infoListing: "Hier zahlst du nur den Angebotspreis. Es gibt kein Cashback und keinen Empfehlungslink.",
       infoCashback: "Nur der Käufer erhält Cashback, und erst aus bestätigter Provision. Einen persönlichen Empfehlungslink gibt es hier nicht. Ein Klick ist kein Kauf. Retouren erzeugen keine Zahlung.",
-      infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link weitere Käufer zuordnen. Jeder Kauf hat genau einen direkten Empfehler, der diesen Deal schon selbst gekauft hat. Weitere Ebenen gibt es nicht.",
+      infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link weitere Käufer zuordnen. Der Bonus gilt jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Weitere Ebenen gibt es nicht.",
       infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
-      coinCashback: "Diese Münze ist der Käufer-Cashback: 35 % der bestätigten Provision. Das ist kein Anteil des Händlerpreises. Ohne bestätigte Provision entsteht keine Zahlung.",
-      coinReferral: "Diese Münze ist der Empfehlungsbonus: 15 % der bestätigten Provision für genau einen direkten Empfehler, der diesen Deal schon selbst gekauft hat. Das ist kein Anteil des Händlerpreises.",
+      coinTitleCashback: "Käufer-Cashback",
+      coinTitleReferral: "Empfehlungsbonus",
+      coinCashback: "35 % der bestätigten Provision gehen an den Käufer. Das ist kein Anteil des Händlerpreises, sondern ein Konzeptbeispiel und kein Versprechen. Ohne bestätigte Provision entsteht keine Zahlung.",
+      coinReferral: "15 % der bestätigten Provision gelten jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Das ist kein Anteil des Händlerpreises, sondern ein Konzeptbeispiel und kein Versprechen. Ohne Empfehler bleibt dieser Anteil in der Gemeinschaftsrücklage.",
       coinsHint: "Die Münzen daneben erklären jeweils ihren Anteil der Provision.",
       shareBuyer: "35 % der Provision als Käufer-Cashback",
       shareReferrer: "15 % der Provision als Empfehlungsbonus",
@@ -169,10 +171,12 @@
       modeInfo: "how this deal works",
       infoListing: "Here you pay only the offer price. There is no cashback and no referral link.",
       infoCashback: "Only the buyer receives cashback, and only from confirmed commission. There is no personal referral link. A click is not a purchase. Returns create no payment.",
-      infoReferral: "The buyer receives cashback. After your own purchase a personal link can match further buyers. Each purchase has one direct referrer who already bought this deal. There are no further levels.",
+      infoReferral: "The buyer receives cashback. After your own purchase a personal link can match further buyers. The bonus applies to each direct referrer who buys this deal through the referral link. There are no further levels.",
       infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
-      coinCashback: "This coin is the buyer cashback: 35% of the confirmed commission. It is not a share of the shop price. Without confirmed commission there is no payment.",
-      coinReferral: "This coin is the referral bonus: 15% of the confirmed commission for one direct referrer who already bought this deal. It is not a share of the shop price.",
+      coinTitleCashback: "Buyer cashback",
+      coinTitleReferral: "Referral bonus",
+      coinCashback: "35% of the confirmed commission goes to the buyer. This is not a share of the shop price. It is a concept example, not a promise. Without confirmed commission there is no payment.",
+      coinReferral: "15% of the confirmed commission applies to each direct referrer who buys this deal through the referral link. This is not a share of the shop price. It is a concept example, not a promise. Without a referrer this share stays in the community reserve.",
       coinsHint: "Each coin beside the deal explains its own share of the commission.",
       shareBuyer: "35% of the commission as buyer cashback",
       shareReferrer: "15% of the commission as a referral bonus",
@@ -410,7 +414,9 @@
       none.textContent = t("infoNone");
       shares.appendChild(none);
     }
+    shares.hidden = false;
     var note = dialog.querySelector("[data-mode-info-note]");
+    note.hidden = false;
     var estimate = deal ? estimateLabel(deal.cashback_estimate_label) : "";
     var bits = [];
     if (kind !== "listing") bits.push(t("coinsHint"));
@@ -430,16 +436,15 @@
     var cashback = kind !== "referral";
     var pill = dialog.querySelector("[data-mode-info-pill]");
     pill.className = "share-coin is-" + (cashback ? "cashback" : "referral");
-    pill.replaceChildren(document.createTextNode(cashback ? "35%" : "15%"));
-    dialog.querySelector("[data-mode-info-title]").textContent = cashback ? t("tagCashback") : t("tagReferral");
+    pill.textContent = cashback ? "35%" : "15%";
+    dialog.querySelector("[data-mode-info-title]").textContent = t(cashback ? "coinTitleCashback" : "coinTitleReferral");
     dialog.querySelector("[data-mode-info-body]").textContent = t(cashback ? "coinCashback" : "coinReferral");
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
-    var item = document.createElement("li");
-    item.textContent = t(cashback ? "shareBuyer" : "shareReferrer");
-    shares.appendChild(item);
+    shares.hidden = true;
     var note = dialog.querySelector("[data-mode-info-note]");
-    note.textContent = t("shareConcept") + (cashback ? "" : " " + t("shareReserve"));
+    note.textContent = "";
+    note.hidden = true;
     var example = dialog.querySelector("[data-mode-info-example]");
     example.hidden = false;
     example.href = lang === "en" ? "example-en.html" : "beispiel-take3.html";
@@ -608,6 +613,44 @@
       return navigator.clipboard.writeText(url).then(function () { return true; }).catch(function () { return legacy(); });
     }
     return Promise.resolve(legacy());
+  }
+
+  function openMerchant(slug, button) {
+    var api = client();
+    if (!slug || !api) return;
+    var query = new URLSearchParams(window.location.search);
+    var referrer = query.get("ref") || "";
+    var campaign = query.get("c") || "";
+    if (!/^[a-z0-9]{10}$/.test(referrer)) referrer = "";
+    if (!/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
+    if (button) button.disabled = true;
+    api.auth.getSession().then(function (result) {
+      if (!result.data.session) {
+        var next = "login.html?next=deal.html&slug=" + encodeURIComponent(slug);
+        if (referrer) next += "&ref=" + encodeURIComponent(referrer);
+        if (campaign) next += "&c=" + encodeURIComponent(campaign);
+        if (lang === "en") next += "&lang=en";
+        window.location.assign(next);
+        return null;
+      }
+      return api.rpc("begin_affiliate_click", {
+        p_deal_slug: slug,
+        p_referrer_code: referrer || null,
+        p_campaign_code: campaign || null
+      });
+    }).then(function (result) {
+      if (!result) return;
+      var url = result.data && result.data.outbound_url;
+      if (result.error || typeof url !== "string" || url.indexOf("https://") !== 0) {
+        if (button) button.disabled = false;
+        setStatus(lang === "en" ? "The merchant link could not be opened." : "Der Händler-Link konnte nicht geöffnet werden.", true);
+        return;
+      }
+      window.location.assign(url);
+    }).catch(function () {
+      if (button) button.disabled = false;
+      setStatus(lang === "en" ? "The merchant link could not be opened." : "Der Händler-Link konnte nicht geöffnet werden.", true);
+    });
   }
 
   function shareDeal(href) {
@@ -791,10 +834,15 @@
           like.setAttribute("aria-label", next ? t("liked") : t("like"));
         });
       });
-      var open = document.createElement("a");
+      var open = document.createElement("button");
+      open.type = "button";
       open.className = "button button-primary zum-deal";
-      open.href = href;
       open.textContent = t("openDeal");
+      open.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openMerchant(deal.slug, open);
+      });
       tools.appendChild(comments);
       tools.appendChild(share);
       tools.appendChild(like);
