@@ -41,7 +41,7 @@ from (
     (
       'beispiel-lampe'::text,
       'Beispiel: Schreibtischlampe'::text,
-      U&'Beispiel f\00FCr einen DirektDeal. Du zahlst den Preis direkt beim H\00E4ndler. BunDeal zahlt hier kein Cashback.'::text,
+      U&'Beispiel f\00FCr einen DirektDeal. Du zahlst nur den Angebotspreis. Es gibt kein Cashback und keinen Empfehlungslink.'::text,
       'assets/examples/lampe.svg'::text,
       2999::bigint,
       2499::bigint,
