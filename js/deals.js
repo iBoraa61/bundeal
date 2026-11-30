@@ -47,10 +47,10 @@
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
       modeCreator: "StarDeal",
-      benefitListing: "Kein Cashback und kein Empfehlungslink",
-      benefitCashback: "Sparen über Cashback",
-      benefitReferral: "Sparen über Cashback und Weiterempfehlung",
-      benefitCreator: "Sparen über Cashback, Weiterempfehlung und Creator",
+      benefitListing: "",
+      benefitCashback: "Zusätzlich sparen über Cashback",
+      benefitReferral: "Zusätzlich sparen über Cashback und Weiterempfehlung",
+      benefitCreator: "Zusätzlich sparen über Cashback, Weiterempfehlung und Creator",
       estimateShort: "Schätzwert, kein Versprechen",
       noteListing: "Nur der Angebotspreis. Kein Cashback und kein Empfehlungslink.",
       noteCashback: "Nur Käufer-Cashback. Einen persönlichen Empfehlungslink gibt es hier nicht.",
@@ -142,10 +142,10 @@
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
       modeCreator: "StarDeal",
-      benefitListing: "No cashback and no referral link",
-      benefitCashback: "Save through cashback",
-      benefitReferral: "Save through cashback and a referral",
-      benefitCreator: "Save through cashback, a referral and a creator campaign",
+      benefitListing: "",
+      benefitCashback: "Additionally save through cashback",
+      benefitReferral: "Additionally save through cashback and a referral",
+      benefitCreator: "Additionally save through cashback, a referral and a creator campaign",
       estimateShort: "Estimate, not a promise",
       noteListing: "Offer price only. No cashback and no referral link.",
       noteCashback: "Buyer cashback only. There is no personal referral link on this offer.",
@@ -456,7 +456,7 @@
 
   function offerBenefit(value) {
     var mode = offerMode(value);
-    if (mode === "listing") return t("benefitListing");
+    if (mode === "listing") return "";
     if (mode === "cashback") return t("benefitCashback");
     if (mode === "creator") return t("benefitCreator");
     return t("benefitReferral");
@@ -792,15 +792,18 @@
       summary.className = "deal-excerpt";
       summary.textContent = excerpt(deal.description);
       var shownEstimate = estimateLabel(deal.cashback_estimate_label);
-      var saving = document.createElement("p");
-      saving.className = "deal-benefit";
-      saving.textContent = mode === "listing" || !shownEstimate ? offerBenefit(mode) : offerBenefit(mode) + " · " + t("estimateShort") + ": " + shownEstimate;
+      var benefit = offerBenefit(mode);
       body.appendChild(top);
       body.appendChild(merchant);
       body.appendChild(title);
       if (summary.textContent) body.appendChild(summary);
       body.appendChild(priceStack(deal));
-      body.appendChild(saving);
+      if (benefit) {
+        var saving = document.createElement("p");
+        saving.className = "deal-benefit";
+        saving.textContent = shownEstimate ? benefit + " · " + t("estimateShort") + ": " + shownEstimate : benefit;
+        body.appendChild(saving);
+      }
       var tools = document.createElement("div");
       tools.className = "deal-tools";
       var comments = document.createElement("a");
@@ -962,7 +965,18 @@
     if (opener) opener.setAttribute("aria-expanded", "false");
   }
 
+  function goToList(kind, value) {
+    var target = lang === "en" ? "index-en.html" : "index.html";
+    var url = new URL(target, window.location.href);
+    if (value) url.searchParams.set(kind, value);
+    window.location.assign(url.href);
+  }
+
   function chooseCategory(slug) {
+    if (page === "deal") {
+      goToList("category", slug);
+      return;
+    }
     filters.category = slug;
     closeCategoryPanel();
     showFiltered();
@@ -1028,6 +1042,11 @@
       button.appendChild(document.createTextNode(item[1]));
       if (filters.mode === item[0]) button.classList.add("is-on");
       button.addEventListener("click", function () {
+        if (page === "deal") {
+          closeModePanel();
+          goToList("mode", item[0]);
+          return;
+        }
         filters.mode = item[0];
         closeModePanel();
         showFiltered();
@@ -1093,6 +1112,9 @@
       if (params.get("q")) search.value = params.get("q");
       filters.q = search.value;
       filters.merchant = utils.safeSlug ? utils.safeSlug(params.get("merchant")) : "";
+      filters.category = utils.safeSlug ? utils.safeSlug(params.get("category")) : "";
+      var mode = utils.safeSlug ? utils.safeSlug(params.get("mode")) : "";
+      filters.mode = mode === "listing" || mode === "cashback" || mode === "referral" || mode === "creator" ? mode : "";
       if (search.form) search.form.addEventListener("submit", function (event) { event.preventDefault(); });
       search.addEventListener("input", function () {
         filters.q = search.value;
@@ -1221,9 +1243,12 @@
       }
     }
     var estimate = document.querySelector("[data-deal-estimate]");
-    estimate.textContent = offerMode(deal.offer_mode) === "listing"
-      ? offerNote(deal.offer_mode)
-      : offerNote(deal.offer_mode) + " " + t("estimateNote");
+    if (offerMode(deal.offer_mode) === "listing") {
+      estimate.hidden = true;
+    } else {
+      estimate.hidden = false;
+      estimate.textContent = offerNote(deal.offer_mode) + " " + t("estimateNote");
+    }
     var media = document.querySelector("[data-deal-media]");
     if (media) media.className = "product-art deal-media is-" + offerMode(deal.offer_mode);
     var image = document.querySelector("[data-deal-image]");
@@ -1335,7 +1360,10 @@
     bindFilters();
     loadList();
   }
-  if (page === "deal") loadDetail();
+  if (page === "deal") {
+    bindFilters();
+    loadDetail();
+  }
   if (page === "submit") {
     bindSubmit();
     loadOwnSubmissions();

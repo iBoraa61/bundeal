@@ -19,7 +19,8 @@
       authConfirm: "Check your inbox and confirm the email. Then you can sign in.",
       authPasswordShort: "The password needs at least 8 characters.",
       authMismatch: "The passwords do not match.",
-      authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore."
+      authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore.",
+      navCategories: "Categories", navDealType: "Deal type", navAllCategories: "All categories", navAllDeals: "All deals"
     }
     : {
       account: "Konto", logout: "Abmelden", admin: "Admin", user: "Nutzer", creator: "Creator",
@@ -37,7 +38,8 @@
       authConfirm: "Prüfe dein Postfach und bestätige die E-Mail. Danach kannst du dich anmelden.",
       authPasswordShort: "Das Passwort braucht mindestens 8 Zeichen.",
       authMismatch: "Die Passwörter stimmen nicht überein.",
-      authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich."
+      authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich.",
+      navCategories: "Kategorien", navDealType: "Deal-Art", navAllCategories: "Alle Kategorien", navAllDeals: "Alle Deals"
     };
   var items = lang === "en"
     ? [
@@ -168,16 +170,144 @@
       lang: lang === "en" ? "de" : "en",
       aria: lang === "en" ? copy.toGerman : copy.toEnglish
     };
-    var seen = {};
-    items.concat([language]).forEach(function (item) {
-      if (!seen[item.group]) {
-        seen[item.group] = true;
-        var rule = document.createElement("hr");
-        rule.className = "nav-rule";
-        nav.appendChild(rule);
-      }
-      nav.appendChild(navLink(item));
+    function appendItems(list, parent) {
+      var seen = {};
+      list.forEach(function (item) {
+        if (!seen[item.group]) {
+          seen[item.group] = true;
+          var rule = document.createElement("hr");
+          rule.className = "nav-rule";
+          parent.appendChild(rule);
+        }
+        parent.appendChild(navLink(item));
+      });
+    }
+    appendItems(items.filter(function (item) { return item.group !== "legal"; }), nav);
+    addNavFold(nav, copy.navCategories, "category", categoryLinks());
+    addNavFold(nav, copy.navDealType, "mode", modeLinks());
+    var tail = document.createElement("div");
+    tail.className = "nav-tail";
+    appendItems(items.filter(function (item) { return item.group === "legal"; }), tail);
+    var foot = document.createElement("div");
+    foot.className = "nav-foot";
+    foot.appendChild(navLink(language));
+    var account = document.createElement("div");
+    account.setAttribute("data-nav-account", "");
+    foot.appendChild(account);
+    tail.appendChild(foot);
+    nav.appendChild(tail);
+    renderNavAccount(false);
+  }
+
+  function listHref(kind, value) {
+    var file = lang === "en" ? "index-en.html" : "index.html";
+    if (!value) return file;
+    return file + "?" + encodeURIComponent(kind) + "=" + encodeURIComponent(value);
+  }
+
+  function categoryLinks() {
+    var groups = lang === "en"
+      ? [
+        ["Tech & Gaming", [["elektronik-technik", "Electronics & tech"], ["gaming-spiele", "Gaming & games"], ["software-streaming", "Software & streaming"], ["medien-unterhaltung", "Media & entertainment"]]],
+        ["Lifestyle & Home", [["fashion-accessoires", "Fashion & accessories"], ["wohnen-haus-garten", "Home & garden"], ["drogerie-beauty", "Drugstore & beauty"], ["essen-trinken", "Food & drink"], ["baumarkt-werkzeug", "DIY & tools"]]],
+        ["Family & leisure", [["baby-kind", "Baby & kids"], ["spielzeug-hobby", "Toys & hobby"], ["sport-outdoor", "Sport & outdoor"], ["reisen-urlaub", "Travel"], ["tierbedarf", "Pets"]]],
+        ["Auto, finance & specials", [["auto-motorrad", "Car & motorcycle"], ["handy-internet", "Mobile & internet"], ["finanzen-versicherungen", "Finance & insurance"], ["vertraege-dienstleistungen", "Contracts & services"], ["tickets-events", "Tickets & events"], ["allgemein", "General"]]]
+      ]
+      : [
+        ["Tech & Gaming", [["elektronik-technik", "Elektronik & Technik"], ["gaming-spiele", "Gaming & Spiele"], ["software-streaming", "Software & Streaming"], ["medien-unterhaltung", "Medien & Unterhaltung"]]],
+        ["Lifestyle & Home", [["fashion-accessoires", "Fashion & Accessoires"], ["wohnen-haus-garten", "Wohnen, Haus & Garten"], ["drogerie-beauty", "Drogerie & Beauty"], ["essen-trinken", "Essen & Trinken"], ["baumarkt-werkzeug", "Baumarkt & Werkzeug"]]],
+        ["Familie & Freizeit", [["baby-kind", "Baby & Kind"], ["spielzeug-hobby", "Spielzeug & Hobby"], ["sport-outdoor", "Sport & Outdoor"], ["reisen-urlaub", "Reisen & Urlaub"], ["tierbedarf", "Tierbedarf"]]],
+        ["Auto, Finanzen & Specials", [["auto-motorrad", "Auto & Motorrad"], ["handy-internet", "Handy & Internet"], ["finanzen-versicherungen", "Finanzen & Versicherungen"], ["vertraege-dienstleistungen", "Verträge & Dienstleistungen"], ["tickets-events", "Tickets & Events"], ["allgemein", "Allgemein"]]]
+      ];
+    var links = [{ href: listHref("category", ""), label: copy.navAllCategories }];
+    groups.forEach(function (group) {
+      links.push({ heading: group[0] });
+      group[1].forEach(function (item) {
+        links.push({ href: listHref("category", item[0]), label: item[1] });
+      });
     });
+    return links;
+  }
+
+  function modeLinks() {
+    return [
+      { href: listHref("mode", ""), label: copy.navAllDeals },
+      { href: listHref("mode", "listing"), label: "DirektDeal", mode: "listing" },
+      { href: listHref("mode", "cashback"), label: "SparDeal", mode: "cashback" },
+      { href: listHref("mode", "referral"), label: "ShareDeal", mode: "referral" },
+      { href: listHref("mode", "creator"), label: "StarDeal", mode: "creator" }
+    ];
+  }
+
+  function addNavFold(nav, title, kind, links) {
+    var rule = document.createElement("hr");
+    rule.className = "nav-rule";
+    nav.appendChild(rule);
+    var block = document.createElement("div");
+    block.className = "nav-fold";
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "nav-fold-button";
+    button.setAttribute("aria-expanded", "false");
+    var icon = document.createElement("span");
+    icon.className = kind === "category" ? "category-icon" : "offer-icon is-plain";
+    icon.setAttribute("aria-hidden", "true");
+    var label = document.createElement("span");
+    label.textContent = title;
+    var caret = document.createElement("span");
+    caret.className = "shelf-caret";
+    caret.setAttribute("aria-hidden", "true");
+    button.appendChild(icon);
+    button.appendChild(label);
+    button.appendChild(caret);
+    var list = document.createElement("div");
+    list.className = "nav-fold-list";
+    list.hidden = true;
+    links.forEach(function (item) {
+      if (item.heading) {
+        var heading = document.createElement("p");
+        heading.className = "nav-group";
+        heading.textContent = item.heading;
+        list.appendChild(heading);
+        return;
+      }
+      var link = document.createElement("a");
+      link.href = item.href;
+      link.textContent = item.label;
+      if (item.mode) {
+        link.className = "is-" + item.mode;
+        var mark = document.createElement("span");
+        mark.className = "offer-icon is-" + item.mode;
+        mark.setAttribute("aria-hidden", "true");
+        link.insertBefore(mark, link.firstChild);
+      }
+      list.appendChild(link);
+    });
+    button.addEventListener("click", function () {
+      list.hidden = !list.hidden;
+      button.setAttribute("aria-expanded", list.hidden ? "false" : "true");
+    });
+    block.appendChild(button);
+    block.appendChild(list);
+    nav.appendChild(block);
+  }
+
+  function renderNavAccount(signedIn) {
+    var foot = document.querySelector("[data-nav-account]");
+    if (!foot) return;
+    foot.replaceChildren();
+    var link = document.createElement("a");
+    link.className = "nav-login";
+    link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.5-3.1 3.9-4.6 7-4.6s5.5 1.5 7 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span></span>';
+    if (signedIn) {
+      link.href = pageUrl("dashboard.html");
+      link.querySelector("span").textContent = copy.account;
+    } else {
+      link.href = pageUrl("login.html");
+      link.setAttribute("data-open-auth", "");
+      link.querySelector("span").textContent = copy.signIn;
+    }
+    foot.appendChild(link);
   }
 
   function layoutHeader() {
@@ -270,6 +400,7 @@
     link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.5-3.1 3.9-4.6 7-4.6s5.5 1.5 7 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span></span>';
     link.querySelector("span").textContent = copy.signIn;
     target.appendChild(link);
+    renderNavAccount(false);
   }
 
   function renderSignedIn(session, profile, isAdmin, isCreator) {
@@ -319,6 +450,7 @@
     logout.type = "button";
     logout.textContent = copy.logout;
     logout.setAttribute("role", "menuitem");
+    renderNavAccount(true);
     logout.addEventListener("click", function () {
       var api = client();
       if (!api) return;
