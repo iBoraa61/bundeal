@@ -590,6 +590,54 @@ a:hover { color: #2f28c9; }
   border-top: 1px solid var(--line);
 }
 
+.nav-fold-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--navy);
+  font: 700 16px/1.2 Nunito, sans-serif;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-fold-button:hover { background: #f3f5f8; }
+
+.nav-fold-button .shelf-caret { margin-left: auto; }
+
+.nav-fold-button[aria-expanded="true"] .shelf-caret { transform: rotate(180deg); }
+
+.nav-fold-list { display: grid; padding: 0 6px 8px 28px; }
+
+.nav-fold-list[hidden] { display: none; }
+
+.nav-group {
+  margin: 10px 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nav-fold-list a.is-listing { color: var(--navy); }
+.nav-fold-list a.is-cashback { color: var(--green); }
+.nav-fold-list a.is-referral { color: var(--deal); }
+.nav-fold-list a.is-creator { color: var(--amber); }
+
+.nav-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+.nav-login {
+  font-weight: 800;
+}
+
 .site-nav .language-switch {
   width: auto;
   min-width: 0;

@@ -47,10 +47,10 @@
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
       modeCreator: "StarDeal",
-      benefitListing: "Kein Cashback und kein Empfehlungslink",
-      benefitCashback: "Sparen über Cashback",
-      benefitReferral: "Sparen über Cashback und Weiterempfehlung",
-      benefitCreator: "Sparen über Cashback, Weiterempfehlung und Creator",
+      benefitListing: "",
+      benefitCashback: "Zusätzlich sparen über Cashback",
+      benefitReferral: "Zusätzlich sparen über Cashback und Weiterempfehlung",
+      benefitCreator: "Zusätzlich sparen über Cashback, Weiterempfehlung und Creator",
       estimateShort: "Schätzwert, kein Versprechen",
       noteListing: "Nur der Angebotspreis. Kein Cashback und kein Empfehlungslink.",
       noteCashback: "Nur Käufer-Cashback. Einen persönlichen Empfehlungslink gibt es hier nicht.",
@@ -142,10 +142,10 @@
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
       modeCreator: "StarDeal",
-      benefitListing: "No cashback and no referral link",
-      benefitCashback: "Save through cashback",
-      benefitReferral: "Save through cashback and a referral",
-      benefitCreator: "Save through cashback, a referral and a creator campaign",
+      benefitListing: "",
+      benefitCashback: "Additionally save through cashback",
+      benefitReferral: "Additionally save through cashback and a referral",
+      benefitCreator: "Additionally save through cashback, a referral and a creator campaign",
       estimateShort: "Estimate, not a promise",
       noteListing: "Offer price only. No cashback and no referral link.",
       noteCashback: "Buyer cashback only. There is no personal referral link on this offer.",
@@ -456,7 +456,7 @@
 
   function offerBenefit(value) {
     var mode = offerMode(value);
-    if (mode === "listing") return t("benefitListing");
+    if (mode === "listing") return "";
     if (mode === "cashback") return t("benefitCashback");
     if (mode === "creator") return t("benefitCreator");
     return t("benefitReferral");
@@ -792,15 +792,18 @@
       summary.className = "deal-excerpt";
       summary.textContent = excerpt(deal.description);
       var shownEstimate = estimateLabel(deal.cashback_estimate_label);
-      var saving = document.createElement("p");
-      saving.className = "deal-benefit";
-      saving.textContent = mode === "listing" || !shownEstimate ? offerBenefit(mode) : offerBenefit(mode) + " · " + t("estimateShort") + ": " + shownEstimate;
+      var benefit = offerBenefit(mode);
       body.appendChild(top);
       body.appendChild(merchant);
       body.appendChild(title);
       if (summary.textContent) body.appendChild(summary);
       body.appendChild(priceStack(deal));
-      body.appendChild(saving);
+      if (benefit) {
+        var saving = document.createElement("p");
+        saving.className = "deal-benefit";
+        saving.textContent = shownEstimate ? benefit + " · " + t("estimateShort") + ": " + shownEstimate : benefit;
+        body.appendChild(saving);
+      }
       var tools = document.createElement("div");
       tools.className = "deal-tools";
       var comments = document.createElement("a");
