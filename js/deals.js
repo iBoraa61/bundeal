@@ -823,8 +823,6 @@
       var tags = document.createElement("div");
       tags.className = "deal-tags";
       tags.appendChild(offerBadge(mode, deal));
-      var percents = shareTags(mode, deal);
-      if (percents) tags.appendChild(percents);
       kind.appendChild(tags);
       var note = document.createElement("p");
       note.textContent = cardNote(mode);
@@ -901,10 +899,15 @@
         event.stopPropagation();
         openMerchant(deal.slug, open);
       });
+      var buy = document.createElement("div");
+      buy.className = "deal-buy";
+      var percents = shareTags(mode, deal);
+      if (percents) buy.appendChild(percents);
+      buy.appendChild(open);
       tools.appendChild(comments);
       tools.appendChild(share);
       tools.appendChild(like);
-      tools.appendChild(open);
+      tools.appendChild(buy);
       article.appendChild(mediaLink);
       article.appendChild(body);
       article.appendChild(tools);
@@ -1292,9 +1295,10 @@
       badge.replaceWith(nextBadge);
       document.querySelectorAll("[data-share-tags]").forEach(function (node) { node.remove(); });
       var percents = shareTags(deal.offer_mode, deal);
-      if (percents) {
+      var dealButton = document.querySelector("[data-merchant-click]");
+      if (percents && dealButton) {
         percents.setAttribute("data-share-tags", "");
-        nextBadge.after(percents);
+        dealButton.before(percents);
       }
     }
     var estimate = document.querySelector("[data-deal-estimate]");
