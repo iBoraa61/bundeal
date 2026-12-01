@@ -814,6 +814,7 @@ h1 { font-size: 56px; margin: 0; }
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 22px;
 }
@@ -1813,6 +1814,15 @@ section.admin-panel.is-active {
 }
 
 .icon-button.is-on svg path { fill: currentColor; }
+
+.deal-buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.deal-buy .zum-deal { margin-left: 0; }
 
 .zum-deal {
   display: inline-flex;

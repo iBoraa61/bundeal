@@ -335,6 +335,15 @@
     return text + "€";
   }
 
+  function coinFace(bps) {
+    var points = Number(bps);
+    if (!isFinite(points) || points <= 0) return "";
+    var tenths = Math.round(points / 10);
+    var whole = Math.floor(tenths / 10);
+    var frac = tenths % 10;
+    if (frac === 0) return whole + "%";
+    return whole + "," + frac + "%";
+  }
   function coinPercent(bps) {
     var points = Number(bps);
     if (!isFinite(points) || points <= 0) return "";
@@ -381,14 +390,14 @@
     var referral = Number(deal.estimate_referral_cents);
     if (buyer > 0) {
       row.appendChild(shareCoin(
-        coinAmount(buyer),
+        coinFace(deal.estimate_buyer_bps) || coinAmount(buyer),
         "cashback",
         coinDetail("cashback", buyer, deal.estimate_buyer_bps, deal.estimate_basis)
       ));
     }
     if ((kind === "referral" || kind === "creator") && referral > 0) {
       row.appendChild(shareCoin(
-        coinAmount(referral),
+        coinFace(deal.estimate_referral_bps) || coinAmount(referral),
         "referral",
         coinDetail("referral", referral, deal.estimate_referral_bps, deal.estimate_basis)
       ));
@@ -823,8 +832,6 @@
       var tags = document.createElement("div");
       tags.className = "deal-tags";
       tags.appendChild(offerBadge(mode, deal));
-      var percents = shareTags(mode, deal);
-      if (percents) tags.appendChild(percents);
       kind.appendChild(tags);
       var note = document.createElement("p");
       note.textContent = cardNote(mode);
@@ -901,10 +908,15 @@
         event.stopPropagation();
         openMerchant(deal.slug, open);
       });
+      var buy = document.createElement("div");
+      buy.className = "deal-buy";
+      var percents = shareTags(mode, deal);
+      if (percents) buy.appendChild(percents);
+      buy.appendChild(open);
       tools.appendChild(comments);
       tools.appendChild(share);
       tools.appendChild(like);
-      tools.appendChild(open);
+      tools.appendChild(buy);
       article.appendChild(mediaLink);
       article.appendChild(body);
       article.appendChild(tools);
@@ -1292,9 +1304,10 @@
       badge.replaceWith(nextBadge);
       document.querySelectorAll("[data-share-tags]").forEach(function (node) { node.remove(); });
       var percents = shareTags(deal.offer_mode, deal);
-      if (percents) {
+      var dealButton = document.querySelector("[data-merchant-click]");
+      if (percents && dealButton) {
         percents.setAttribute("data-share-tags", "");
-        nextBadge.after(percents);
+        dealButton.before(percents);
       }
     }
     var estimate = document.querySelector("[data-deal-estimate]");
