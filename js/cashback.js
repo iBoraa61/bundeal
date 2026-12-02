@@ -152,8 +152,8 @@
     var why = document.createElement("p");
     why.className = "fine";
     why.textContent = lang === "en"
-      ? "10% of the buyer's released cashback. It is not paid for a purchase that already has a deal referral bonus. Nothing here is a payout."
-      : "10 % des freigegebenen Käufer-Cashbacks. Für einen Kauf mit Deal-Empfehlungsbonus fällt dieser Anteil aus. Eine Auszahlung ist das hier nicht.";
+      ? "On selected offers, 10% of your friend's cashback. Their cashback stays the same. If that purchase is already matched through a deal referral link, this share is not paid. Nothing here is a payout."
+      : "Bei ausgewählten Angeboten 10 % vom Cashback deines Freundes. Sein Cashback bleibt gleich. Liegt für denselben Kauf schon ein Deal-Empfehlungslink vor, entfällt dieser Anteil. Eine Auszahlung ist das hier nicht.";
     invite.appendChild(inviteTitle);
     invite.appendChild(link);
     invite.appendChild(who);

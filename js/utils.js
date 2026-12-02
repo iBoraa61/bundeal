@@ -76,6 +76,26 @@
     }).catch(function () { return ""; });
   }
 
+  window.bundealHint = function (anchor, message) {
+    if (!anchor || !message) return;
+    var previous = document.querySelector("[data-hint-pop]");
+    if (previous) previous.remove();
+    var pop = document.createElement("span");
+    pop.className = "hint-pop";
+    pop.setAttribute("data-hint-pop", "");
+    pop.setAttribute("role", "status");
+    pop.textContent = message;
+    document.body.appendChild(pop);
+    var rect = anchor.getBoundingClientRect();
+    var below = rect.top < 48;
+    pop.style.left = Math.round(rect.left + rect.width / 2) + "px";
+    pop.style.top = Math.round(below ? rect.bottom + 8 : rect.top - 8) + "px";
+    pop.style.transform = below ? "translate(-50%, 0)" : "translate(-50%, -100%)";
+    window.setTimeout(function () {
+      if (pop.parentElement) pop.remove();
+    }, 1800);
+  };
+
   window.bundealUtils = {
     safeNext: safeNext,
     safeSlug: safeSlug,

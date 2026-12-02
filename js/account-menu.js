@@ -22,7 +22,7 @@
       authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore.",
       navCategories: "Categories", navDealType: "Deal type", navAllCategories: "All categories", navAllDeals: "All deals",
       inviteTitle: "Invite friends to BunDeal",
-      inviteLead: "Your personal link. Someone who registers through it stays linked to you. You receive 10% of that person's released buyer cashback when the shop allows the general invite. It is not taken off the buyer's cashback.",
+      inviteLead: "Your personal link. Someone who registers through it stays linked to you. On selected offers you receive 10% of your friend's cashback. Their cashback stays the same.",
       inviteNeed: "Sign in to get your personal invite link.",
       inviteCopy: "Copy link", inviteCopied: "Link copied",
       inviteMail: "Email", inviteWhatsapp: "WhatsApp"
@@ -46,7 +46,7 @@
       authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich.",
       navCategories: "Kategorien", navDealType: "Deal-Art", navAllCategories: "Alle Kategorien", navAllDeals: "Alle Deals",
       inviteTitle: "Freunde zu BunDeal einladen",
-      inviteLead: "Dein persönlicher Link. Wer sich darüber registriert, bleibt dir zugeordnet. Du erhältst 10 % vom freigegebenen Käufer-Cashback, wenn der Händler die allgemeine Einladung erlaubt. Das wird nicht vom Cashback des Käufers abgezogen.",
+      inviteLead: "Dein persönlicher Link. Wer sich darüber registriert, bleibt dir zugeordnet. Bei ausgewählten Angeboten erhältst du 10 % vom Cashback deines Freundes. Sein Cashback bleibt gleich.",
       inviteNeed: "Melde dich an, damit der Link dir gehört.",
       inviteCopy: "Link kopieren", inviteCopied: "Link kopiert",
       inviteMail: "E-Mail", inviteWhatsapp: "WhatsApp"
@@ -353,7 +353,7 @@
       actions.className = "header-actions";
     }
     if (account && account.parentElement !== actions) actions.insertBefore(account, actions.firstChild);
-    if (!actions.querySelector(".create-button")) {
+    if (!document.querySelector(".create-button")) {
       var create = document.createElement("a");
       create.className = "create-button";
       create.href = lang === "en" ? "submit-deal.html?lang=en" : "submit-deal.html";
@@ -531,6 +531,7 @@
   }
 
   var authIntent = "";
+  var openInviteAfterRefresh = false;
 
   function fieldLabel(text, input) {
     var label = document.createElement("label");
@@ -737,9 +738,11 @@
           window.location.assign(pageUrl("submit-deal.html"));
           return;
         }
+        var intent = authIntent;
         dialog.hidden = true;
         authIntent = "";
         status.textContent = "";
+        if (intent === "invite") openInviteAfterRefresh = true;
         refresh();
       }).catch(function () {
         submit.disabled = false;
@@ -811,14 +814,9 @@
     actions.replaceChildren();
     var link = inviteLink();
     if (!link) {
-      lead.textContent = copy.inviteNeed;
+      lead.textContent = copy.inviteLead;
       input.hidden = true;
       note.textContent = "";
-      var login = document.createElement("a");
-      login.className = "button button-primary";
-      login.href = pageUrl("login.html");
-      login.textContent = copy.signIn;
-      actions.appendChild(login);
     } else {
       lead.textContent = copy.inviteLead;
       input.hidden = false;
@@ -829,7 +827,9 @@
       copyButton.className = "button button-primary";
       copyButton.textContent = copy.inviteCopy;
       copyButton.addEventListener("click", function () {
-        var done = function () { note.textContent = copy.inviteCopied; };
+        var done = function () {
+          if (window.bundealHint) window.bundealHint(copyButton, copy.inviteCopied);
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(link).then(done).catch(function () {
             input.focus();
@@ -861,7 +861,30 @@
     var button = event.target.closest("[data-invite-open]");
     if (!button) return;
     event.preventDefault();
-    openInvite();
+    var api = client();
+    if (!api) {
+      openAuth("invite");
+      return;
+    }
+    api.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        openAuth("invite");
+        return;
+      }
+      if (inviteCode) {
+        openInvite();
+        return;
+      }
+      api.from("profiles").select("referral_code").eq("id", session.user.id).maybeSingle().then(function (profile) {
+        inviteCode = profile.data && profile.data.referral_code || "";
+        openInvite();
+      }).catch(function () {
+        openInvite();
+      });
+    }).catch(function () {
+      openAuth("invite");
+    });
   });
 
   function refresh() {
@@ -875,6 +898,7 @@
     api.auth.getSession().then(function (result) {
       var session = result.data && result.data.session;
       if (!session) {
+        openInviteAfterRefresh = false;
         renderSignedOut();
         return null;
       }
@@ -885,12 +909,17 @@
       ]).then(function (results) {
         var profile = results[0] && !results[0].error ? results[0].data || {} : {};
         inviteCode = profile.referral_code || "";
+        if (openInviteAfterRefresh) {
+          openInviteAfterRefresh = false;
+          openInvite();
+        }
         var roles = results[1] && !results[1].error ? results[1].data || [] : [];
         var isAdmin = roles.some(function (entry) { return entry.role === "admin"; });
         var isCreator = roles.some(function (entry) { return entry.role === "creator"; });
         renderSignedIn(session, profile, isAdmin, isCreator);
       });
     }).catch(function () {
+      openInviteAfterRefresh = false;
       renderSignedOut();
     });
   }
