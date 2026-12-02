@@ -13,7 +13,7 @@
       authLeadCreate: "Join the BunDeal community and create your own deals.",
       authIdentifier: "Username or email",
       authEmail: "Email", authPassword: "Password", authPasswordAgain: "Repeat password",
-      authUsername: "Username, optional", authStay: "Stay signed in", authNext: "Continue",
+      authUsername: "Username, optional", authDisplayName: "Display name, optional", authStay: "Stay signed in", authNext: "Continue",
       authRegister: "Create account", authSwitchRegister: "No account yet? Register",
       authSwitchLogin: "Already registered? Log in", authClose: "Close",
       authFailed: "Username, email or password is not correct.",
@@ -40,7 +40,7 @@
       authLeadCreate: "Werde Teil der BunDeal-Community und erstelle deine eigenen Deals.",
       authIdentifier: "Benutzername oder E-Mail",
       authEmail: "E-Mail", authPassword: "Passwort", authPasswordAgain: "Passwort wiederholen",
-      authUsername: "Nutzername, optional", authStay: "Angemeldet bleiben", authNext: "Weiter",
+      authUsername: "Nutzername, optional", authDisplayName: "Anzeigename, optional", authStay: "Angemeldet bleiben", authNext: "Weiter",
       authRegister: "Konto anlegen", authSwitchRegister: "Noch kein Konto? Registrieren",
       authSwitchLogin: "Schon ein Konto? Einloggen", authClose: "Schließen",
       authFailed: "Benutzername, E-Mail oder Passwort ist nicht richtig.",
@@ -130,6 +130,25 @@
     if (username) return username;
     var email = session && session.user && session.user.email ? session.user.email : "";
     return email.split("@")[0] || copy.account;
+  }
+
+  function accountAvatar(profile, nameText) {
+    var avatarUrl = profile && typeof profile.avatar_url === "string" ? profile.avatar_url.trim() : "";
+    if (avatarUrl && /^https:\/\//.test(avatarUrl)) {
+      var image = document.createElement("img");
+      image.className = "account-avatar";
+      image.src = avatarUrl + (avatarUrl.indexOf("profile-avatars") !== -1 ? "?v=" + encodeURIComponent(profile.updated_at || Date.now()) : "");
+      image.alt = "";
+      image.addEventListener("error", function () {
+        image.replaceWith(accountAvatar({}, nameText));
+      }, { once: true });
+      return image;
+    }
+    var fallback = document.createElement("span");
+    fallback.className = "account-avatar is-letter";
+    fallback.textContent = (nameText || "?").charAt(0).toUpperCase();
+    fallback.setAttribute("aria-hidden", "true");
+    return fallback;
   }
 
   function renderNav() {
@@ -436,16 +455,20 @@
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-label", nameText + (roleText ? ", " + roleText : "") + ", " + copy.menu);
 
+    button.appendChild(accountAvatar(profile, nameText));
+    var identity = document.createElement("span");
+    identity.className = "account-menu-identity";
     var name = document.createElement("span");
     name.className = "account-menu-name";
     name.textContent = nameText;
-    button.appendChild(name);
+    identity.appendChild(name);
     if (isAdmin) {
       var role = document.createElement("span");
       role.className = "account-role is-admin";
       role.textContent = roleText;
-      button.appendChild(role);
+      identity.appendChild(role);
     }
+    button.appendChild(identity);
 
     var panel = document.createElement("div");
     panel.className = "account-menu-panel";
@@ -624,8 +647,14 @@
     username.name = "username";
     username.autocomplete = "nickname";
     username.maxLength = 30;
+    var displayName = document.createElement("input");
+    displayName.type = "text";
+    displayName.name = "displayName";
+    displayName.autocomplete = "name";
+    displayName.maxLength = 80;
     extra.appendChild(fieldLabel(copy.authPasswordAgain, password2));
     extra.appendChild(fieldLabel(copy.authUsername, username));
+    extra.appendChild(fieldLabel(copy.authDisplayName, displayName));
     var stay = document.createElement("label");
     stay.className = "check-row";
     var stayBox = document.createElement("input");
@@ -694,9 +723,14 @@
         return;
       }
       var usernameValue = username.value.trim().toLowerCase();
+      var displayNameValue = displayName.value.trim();
       var utils = window.bundealUtils || {};
       if (mode === "register" && utils.usernameError && utils.usernameError(usernameValue)) {
         status.textContent = copy.authUsernameInvalid;
+        return;
+      }
+      if (mode === "register" && utils.displayNameError && utils.displayNameError(displayNameValue)) {
+        status.textContent = copy.authRegisterFailed;
         return;
       }
       var previous = "1";
@@ -722,10 +756,13 @@
           return null;
         }
         if (mode === "register") {
+          var metadata = {};
+          if (usernameValue) metadata.username = usernameValue;
+          if (displayNameValue) metadata.display_name = displayNameValue;
           return api.auth.signUp({
             email: resolved,
             password: passwordValue,
-            options: usernameValue ? { data: { username: usernameValue } } : {}
+            options: Object.keys(metadata).length ? { data: metadata } : {}
           });
         }
         return api.auth.signInWithPassword({ email: resolved, password: passwordValue });
@@ -922,7 +959,7 @@
       }
       settleInvite(api);
       return Promise.all([
-        api.from("profiles").select("username, display_name, referral_code").eq("id", session.user.id).maybeSingle(),
+        api.from("profiles").select("username, display_name, referral_code, avatar_url, updated_at").eq("id", session.user.id).maybeSingle(),
         api.from("user_roles").select("role").eq("user_id", session.user.id)
       ]).then(function (results) {
         var profile = results[0] && !results[0].error ? results[0].data || {} : {};

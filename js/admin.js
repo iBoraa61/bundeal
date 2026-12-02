@@ -17,6 +17,50 @@
 
   var advertiserAnswers = [];
 
+  function setMetric(name, value) {
+    var element = document.querySelector("[data-admin-metric='" + name + "']");
+    if (element) element.textContent = String(value == null ? 0 : value);
+  }
+
+  function confirmAction(title, message, confirmLabel) {
+    var dialog = document.querySelector("[data-admin-confirm]");
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return Promise.resolve(window.confirm(message));
+    }
+    dialog.querySelector("[data-confirm-title]").textContent = title;
+    dialog.querySelector("[data-confirm-message]").textContent = message;
+    dialog.querySelector("[data-confirm-submit]").textContent = confirmLabel || (lang === "en" ? "Confirm" : "Bestätigen");
+    return new Promise(function (resolve) {
+      function closed() {
+        dialog.removeEventListener("close", closed);
+        resolve(dialog.returnValue === "confirm");
+      }
+      dialog.addEventListener("close", closed);
+      dialog.showModal();
+    });
+  }
+
+  function filterContainer(input) {
+    var targetName = input.getAttribute("data-admin-filter");
+    var container = document.querySelector("[data-" + targetName + "]");
+    if (!container) return;
+    var query = input.value.trim().toLocaleLowerCase(lang === "en" ? "en" : "de");
+    Array.from(container.children).forEach(function (child) {
+      child.hidden = !!query && child.textContent.toLocaleLowerCase(lang === "en" ? "en" : "de").indexOf(query) === -1;
+    });
+  }
+
+  function bindAdminFilters() {
+    document.querySelectorAll("[data-admin-filter]").forEach(function (input) {
+      input.addEventListener("input", function () { filterContainer(input); });
+      var targetName = input.getAttribute("data-admin-filter");
+      var container = document.querySelector("[data-" + targetName + "]");
+      if (container) {
+        new MutationObserver(function () { filterContainer(input); }).observe(container, { childList: true });
+      }
+    });
+  }
+
   function requireAdmin() {
     if (!client()) {
       status(lang === "en" ? "Administration is not connected in this public preview." : "Die Verwaltung ist in dieser öffentlichen Vorschau nicht angebunden.", true);
@@ -46,6 +90,7 @@
     if (!select || !dealSelect) return;
     client().from("merchants").select("id,name,slug").order("name").then(function (result) {
       select.replaceChildren();
+      setMetric("merchants", (result.data || []).length);
       (result.data || []).forEach(function (merchant) {
         var option = document.createElement("option");
         option.value = merchant.id;
@@ -480,11 +525,18 @@
           button.className = "button button-secondary";
           button.textContent = lang === "en" ? "Confirm matrix" : "Matrix bestätigen";
           button.addEventListener("click", function () {
-            client().rpc("confirm_advertiser_answer", { p_merchant_id: row.merchant_id }).then(function (response) {
-              status(response.error
-                ? (lang === "en" ? "The matrix was not confirmed." : "Die Matrix wurde nicht bestätigt.")
-                : (lang === "en" ? "Matrix confirmed. Purchase is still not possible." : "Matrix bestätigt. Ein Kauf ist weiter nicht möglich."), !!response.error);
-              if (!response.error) loadAdvertiserAnswers();
+            confirmAction(
+              lang === "en" ? "Confirm partner matrix" : "Partner-Matrix bestätigen",
+              lang === "en" ? "Confirm the saved written answers for this merchant? This does not enable purchases or tracking." : "Die gespeicherten schriftlichen Antworten für diesen Händler bestätigen? Käufe und Tracking bleiben dadurch weiterhin aus.",
+              lang === "en" ? "Confirm matrix" : "Matrix bestätigen"
+            ).then(function (confirmed) {
+              if (!confirmed) return;
+              client().rpc("confirm_advertiser_answer", { p_merchant_id: row.merchant_id }).then(function (response) {
+                status(response.error
+                  ? (lang === "en" ? "The matrix was not confirmed." : "Die Matrix wurde nicht bestätigt.")
+                  : (lang === "en" ? "Matrix confirmed. Purchase is still not possible." : "Matrix bestätigt. Ein Kauf ist weiter nicht möglich."), !!response.error);
+                if (!response.error) loadAdvertiserAnswers();
+              });
             });
           });
           article.appendChild(button);
@@ -524,10 +576,18 @@
         button.className = "button button-secondary";
         button.textContent = lang === "en" ? "Save type" : "Art speichern";
         button.addEventListener("click", function () {
-          client().rpc("set_deal_offer_mode", {
-            p_deal_id: row.id,
-            p_offer_mode: select.value
+          confirmAction(
+            lang === "en" ? "Change offer type" : "Angebotsart ändern",
+            (lang === "en" ? "Change " : "") + row.title + (lang === "en" ? " to " : " auf ") + offerName(select.value) + "?",
+            lang === "en" ? "Save type" : "Art speichern"
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().rpc("set_deal_offer_mode", {
+              p_deal_id: row.id,
+              p_offer_mode: select.value
+            });
           }).then(function (response) {
+            if (!response) return;
             var reason = response.error && response.error.message;
             var message = !response.error
               ? (lang === "en" ? "Type saved." : "Art gespeichert.")
@@ -561,6 +621,7 @@
     if (!list) return;
     client().from("deal_submissions").select("id,proposed_title,proposed_url,proposed_price_cents,currency,submission_status").eq("submission_status", "pending").then(function (result) {
       list.replaceChildren();
+      setMetric("submissions", (result.data || []).length);
       (result.data || []).forEach(function (row) {
         var article = document.createElement("article");
         article.className = "card";
@@ -580,16 +641,24 @@
           var slug = window.prompt(lang === "en" ? "Deal slug" : "Deal-Slug");
           var merchant = document.querySelector("[data-merchant-select]").value;
           if (!slug || !merchant) return;
-          client().rpc("review_deal_submission", {
-            p_submission_id: row.id,
-            p_decision: "approved",
-            p_comment: null,
-            p_merchant_id: merchant,
-            p_slug: slug,
-            p_price_cents: row.proposed_price_cents,
-            p_currency: row.currency || "EUR",
-            p_offer_mode: mode.value
+          confirmAction(
+            lang === "en" ? "Publish suggestion" : "Vorschlag veröffentlichen",
+            (lang === "en" ? "Publish this suggestion immediately as " : "Diesen Vorschlag jetzt als ") + offerName(mode.value) + (lang === "en" ? "?" : " veröffentlichen? Käufe bleiben gesperrt."),
+            lang === "en" ? "Publish" : "Veröffentlichen"
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().rpc("review_deal_submission", {
+              p_submission_id: row.id,
+              p_decision: "approved",
+              p_comment: null,
+              p_merchant_id: merchant,
+              p_slug: slug,
+              p_price_cents: row.proposed_price_cents,
+              p_currency: row.currency || "EUR",
+              p_offer_mode: mode.value
+            });
           }).then(function (response) {
+            if (!response) return;
             status(response.error ? (lang === "en" ? "Review failed." : "Die Prüfung ist fehlgeschlagen.") : (lang === "en" ? "Suggestion published." : "Vorschlag veröffentlicht."), !!response.error);
             if (!response.error) {
               loadSubmissions();
@@ -603,12 +672,19 @@
         reject.className = "button button-secondary";
         reject.textContent = lang === "en" ? "Reject" : "Ablehnen";
         reject.addEventListener("click", function () {
-          client().rpc("review_deal_submission", {
-            p_submission_id: row.id,
-            p_decision: "rejected",
-            p_comment: null
-          }).then(function () {
-            loadSubmissions();
+          confirmAction(
+            lang === "en" ? "Reject suggestion" : "Vorschlag ablehnen",
+            lang === "en" ? "Reject this suggestion? It will leave the open queue." : "Diesen Vorschlag ablehnen? Er verschwindet danach aus der offenen Liste.",
+            lang === "en" ? "Reject" : "Ablehnen"
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().rpc("review_deal_submission", {
+              p_submission_id: row.id,
+              p_decision: "rejected",
+              p_comment: null
+            });
+          }).then(function (response) {
+            if (response) loadSubmissions();
           });
         });
         article.appendChild(title);
@@ -680,6 +756,7 @@
       list.replaceChildren();
       if (result.error || !Array.isArray(result.data)) return;
       var pending = result.data.filter(function (row) { return row.status === "pending"; });
+      setMetric("creators", pending.length);
       if (!pending.length) {
         var empty = document.createElement("p");
         empty.textContent = lang === "en" ? "No open creator request." : "Kein offener Creator-Antrag.";
@@ -704,10 +781,20 @@
         reject.className = "button button-secondary";
         reject.textContent = lang === "en" ? "Reject" : "Ablehnen";
         function review(enabled) {
-          client().rpc("review_creator_application", {
-            p_application_id: row.id,
-            p_approve: enabled
+          confirmAction(
+            enabled ? (lang === "en" ? "Confirm creator role" : "Creator-Rolle bestätigen") : (lang === "en" ? "Reject creator request" : "Creator-Antrag ablehnen"),
+            enabled
+              ? (lang === "en" ? "Grant the creator role to this account?" : "Diesem Konto die Creator-Rolle geben?")
+              : (lang === "en" ? "Reject this creator request?" : "Diesen Creator-Antrag ablehnen?"),
+            enabled ? (lang === "en" ? "Grant role" : "Rolle geben") : (lang === "en" ? "Reject" : "Ablehnen")
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().rpc("review_creator_application", {
+              p_application_id: row.id,
+              p_approve: enabled
+            });
           }).then(function (reviewResult) {
+            if (!reviewResult) return;
             status(reviewResult.error
               ? (lang === "en" ? "The request was not reviewed." : "Der Antrag wurde nicht geprüft.")
               : (enabled
@@ -751,8 +838,15 @@
           end.className = "button button-secondary";
           end.textContent = lang === "en" ? "End campaign" : "Kampagne beenden";
           end.addEventListener("click", function () {
-            client().rpc("end_creator_campaign", { p_public_code: row.public_code }).then(function () {
-              loadCreatorAdmin();
+            confirmAction(
+              lang === "en" ? "End campaign" : "Kampagne beenden",
+              (lang === "en" ? "End campaign " : "Kampagne ") + row.public_code + (lang === "en" ? "?" : " beenden?"),
+              lang === "en" ? "End campaign" : "Kampagne beenden"
+            ).then(function (confirmed) {
+              if (!confirmed) return;
+              return client().rpc("end_creator_campaign", { p_public_code: row.public_code });
+            }).then(function (response) {
+              if (response) loadCreatorAdmin();
             });
           });
           article.appendChild(end);
@@ -837,6 +931,7 @@
     if (!list || !client()) return;
     client().rpc("community_queue").then(function (result) {
       var rows = result.data || [];
+      setMetric("comments", rows.length);
       list.replaceChildren();
       if (!rows.length) {
         var empty = document.createElement("p");
@@ -883,6 +978,8 @@
         return;
       }
       var data = result.data;
+      setMetric("rounds", (data.rounds || []).length);
+      setMetric("risks", (data.risks || []).filter(function (row) { return row.status === "open"; }).length);
       fillCards("[data-admin-rounds]", data.rounds || [], function (row) {
         var article = document.createElement("article");
         article.className = "card";
@@ -895,11 +992,17 @@
         button.className = "button button-secondary";
         button.textContent = lang === "en" ? "Close round" : "Runde schließen";
         button.addEventListener("click", function () {
-          var confirmed = window.confirm(lang === "en"
-            ? "Close this month? New purchases in this month can no longer be assigned."
-            : "Diese Monatsrunde schließen? Neue Käufe in diesem Monat können danach nicht mehr zugeordnet werden.");
-          if (!confirmed) return;
-          client().rpc("close_deal_round", { p_round_id: row.id }).then(function (response) {
+          confirmAction(
+            lang === "en" ? "Close monthly round" : "Monatsrunde schließen",
+            lang === "en"
+              ? "Close this month? New purchases in this month can no longer be assigned. No payout is sent."
+              : "Diese Monatsrunde schließen? Neue Käufe können diesem Monat danach nicht mehr zugeordnet werden. Eine Auszahlung wird nicht ausgelöst.",
+            lang === "en" ? "Close round" : "Runde schließen"
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().rpc("close_deal_round", { p_round_id: row.id });
+          }).then(function (response) {
+            if (!response) return;
             status(response.error ? (lang === "en" ? "The round was not closed." : "Die Runde wurde nicht geschlossen.") : (lang === "en" ? "Round closed." : "Runde geschlossen."), !!response.error);
             if (!response.error) loadOperations();
           });
@@ -948,7 +1051,15 @@
           button.className = "button button-secondary";
           button.textContent = lang === "en" ? "Close" : "Schließen";
           button.addEventListener("click", function () {
-            client().rpc("close_risk_event", { p_event_id: row.id }).then(function (response) {
+            confirmAction(
+              lang === "en" ? "Close risk" : "Risiko schließen",
+              lang === "en" ? "Mark this risk as closed?" : "Dieses Risiko als geschlossen markieren?",
+              lang === "en" ? "Close" : "Schließen"
+            ).then(function (confirmed) {
+              if (!confirmed) return;
+              return client().rpc("close_risk_event", { p_event_id: row.id });
+            }).then(function (response) {
+              if (!response) return;
               status(response.error ? (lang === "en" ? "The risk was not closed." : "Das Risiko wurde nicht geschlossen.") : (lang === "en" ? "Risk closed." : "Risiko geschlossen."), !!response.error);
               if (!response.error) loadOperations();
             });
@@ -1017,7 +1128,7 @@
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     if (!found) {
-      name = "merchants";
+      name = "overview";
       tabs.forEach(function (tab) {
         tab.setAttribute("aria-selected", tab.getAttribute("data-admin-tab") === name ? "true" : "false");
       });
@@ -1073,10 +1184,16 @@
       showAdminTab(tab.getAttribute("data-admin-tab"));
     });
   });
-  showAdminTab((window.location.hash || "#merchants").slice(1));
+  document.querySelectorAll("[data-overview-link]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      showAdminTab(button.getAttribute("data-overview-link"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  bindAdminFilters();
+  showAdminTab((window.location.hash || "#overview").slice(1));
 
-  requireAdmin().then(function (allowed) {
-    if (!allowed) return;
+  function loadAdminData() {
     loadMerchants();
     loadMerchantCapabilities();
     loadMerchantCommission();
@@ -1088,6 +1205,17 @@
     loadCreatorAdmin();
     loadCreatorApplications();
     loadOperations();
+  }
+
+  requireAdmin().then(function (allowed) {
+    if (!allowed) return;
+    loadAdminData();
+    var refresh = document.querySelector("[data-admin-refresh]");
+    if (refresh) refresh.addEventListener("click", function () {
+      status(lang === "en" ? "Refreshing administration." : "Verwaltung wird aktualisiert.", false);
+      loadAdminData();
+      window.setTimeout(function () { status("", false); }, 600);
+    });
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
@@ -1124,18 +1252,26 @@
         status(lang === "en" ? "The previous shop price must be at least the current price." : "Der vorherige Shop-Preis muss mindestens der aktuelle Preis sein.", true);
         return;
       }
-      client().rpc("create_published_deal", {
-        p_merchant_id: form.merchant_id.value,
-        p_category_slug: form.category_slug.value,
-        p_slug: form.slug.value.trim(),
-        p_title: form.title.value.trim(),
-        p_description: form.description.value.trim(),
-        p_price_cents: price,
-        p_currency: "EUR",
-        p_image_url: image || null,
-        p_offer_mode: form.offer_mode.value,
-        p_original_price_cents: original
+      confirmAction(
+        lang === "en" ? "Publish deal" : "Deal veröffentlichen",
+        (lang === "en" ? "Publish " : "") + form.title.value.trim() + (lang === "en" ? " now? Purchases remain disabled." : " jetzt veröffentlichen? Käufe bleiben gesperrt."),
+        lang === "en" ? "Publish" : "Veröffentlichen"
+      ).then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("create_published_deal", {
+          p_merchant_id: form.merchant_id.value,
+          p_category_slug: form.category_slug.value,
+          p_slug: form.slug.value.trim(),
+          p_title: form.title.value.trim(),
+          p_description: form.description.value.trim(),
+          p_price_cents: price,
+          p_currency: "EUR",
+          p_image_url: image || null,
+          p_offer_mode: form.offer_mode.value,
+          p_original_price_cents: original
+        });
       }).then(function (result) {
+        if (!result) return;
         var reason = result.error && result.error.message;
         var saved = !result.error;
         var message = saved
@@ -1161,14 +1297,25 @@
     document.querySelector("[data-link-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
-      client().rpc("attach_affiliate_link", {
-        p_deal_id: form.deal_id.value,
-        p_network: form.network.value.trim(),
-        p_account_reference: form.account.value.trim(),
-        p_environment: form.environment.value,
-        p_affiliate_url: form.url.value.trim(),
-        p_parameter: form.parameter.value.trim()
+      var confirmation = form.environment.value === "live"
+        ? confirmAction(
+          lang === "en" ? "Save live tracking link" : "Live-Tracking-Link speichern",
+          lang === "en" ? "Save this link in the live environment? This does not enable purchases or live imports." : "Diesen Link in der Live-Umgebung speichern? Käufe und Live-Importe bleiben weiterhin aus.",
+          lang === "en" ? "Save live link" : "Live-Link speichern"
+        )
+        : Promise.resolve(true);
+      confirmation.then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("attach_affiliate_link", {
+          p_deal_id: form.deal_id.value,
+          p_network: form.network.value.trim(),
+          p_account_reference: form.account.value.trim(),
+          p_environment: form.environment.value,
+          p_affiliate_url: form.url.value.trim(),
+          p_parameter: form.parameter.value.trim()
+        });
       }).then(function (result) {
+        if (!result) return;
         status(result.error ? (lang === "en" ? "Link was not saved." : "Der Link wurde nicht gespeichert.") : (lang === "en" ? "Tracking link saved." : "Tracking-Link gespeichert."), !!result.error);
       });
     });
@@ -1225,13 +1372,21 @@
         status(lang === "en" ? "The shares must add up to 10000." : "Die Anteile müssen zusammen 10000 ergeben.", true);
         return;
       }
-      client().rpc("publish_commission_rule", {
-        p_version: form.version.value.trim(),
-        p_basic_points: basic,
-        p_referral_points: referral,
-        p_platform_points: platform,
-        p_creator_points: creatorPoints
+      confirmAction(
+        lang === "en" ? "Publish commission rule" : "Provisionsregel veröffentlichen",
+        (lang === "en" ? "Publish allocation " : "Verteilung veröffentlichen: ") + basic + " / " + referral + " / " + creatorPoints + " / " + platform + (lang === "en" ? " basis points?" : " Basispunkte?"),
+        lang === "en" ? "Publish rule" : "Regel veröffentlichen"
+      ).then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("publish_commission_rule", {
+          p_version: form.version.value.trim(),
+          p_basic_points: basic,
+          p_referral_points: referral,
+          p_platform_points: platform,
+          p_creator_points: creatorPoints
+        });
       }).then(function (result) {
+        if (!result) return;
         status(result.error ? (lang === "en" ? "The rule was not published." : "Die Regel wurde nicht veröffentlicht.") : (lang === "en" ? "Rule published." : "Regel veröffentlicht."), !!result.error);
         if (!result.error) loadCashback();
       });
@@ -1239,10 +1394,18 @@
     document.querySelector("[data-policy-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
-      client().rpc("publish_cashback_policy", {
-        p_version: form.version.value.trim(),
-        p_release_delay_days: Number(form.delay.value)
+      confirmAction(
+        lang === "en" ? "Save release policy" : "Freigaberegel speichern",
+        (lang === "en" ? "Set the release delay to " : "Freigabefrist auf ") + Number(form.delay.value) + (lang === "en" ? " days?" : " Tage setzen?"),
+        lang === "en" ? "Save policy" : "Regelwerk speichern"
+      ).then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("publish_cashback_policy", {
+          p_version: form.version.value.trim(),
+          p_release_delay_days: Number(form.delay.value)
+        });
       }).then(function (result) {
+        if (!result) return;
         status(result.error ? (lang === "en" ? "The policy was not saved." : "Das Regelwerk wurde nicht gespeichert.") : (lang === "en" ? "Policy saved." : "Regelwerk gespeichert."), !!result.error);
         if (!result.error) loadCashback();
       });
@@ -1251,10 +1414,20 @@
       event.preventDefault();
       var form = event.currentTarget;
       var enabled = event.submitter && event.submitter.value === "true";
-      client().rpc("set_creator_role", {
-        p_username: form.username.value.trim(),
-        p_enabled: enabled
+      confirmAction(
+        enabled ? (lang === "en" ? "Grant creator role" : "Creator-Rolle geben") : (lang === "en" ? "Remove creator role" : "Creator-Rolle entziehen"),
+        (enabled
+          ? (lang === "en" ? "Grant the creator role to " : "Creator-Rolle geben an ")
+          : (lang === "en" ? "Remove the creator role from " : "Creator-Rolle entziehen von ")) + form.username.value.trim() + "?",
+        enabled ? (lang === "en" ? "Grant role" : "Rolle geben") : (lang === "en" ? "Remove role" : "Rolle entziehen")
+      ).then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("set_creator_role", {
+          p_username: form.username.value.trim(),
+          p_enabled: enabled
+        });
       }).then(function (result) {
+        if (!result) return;
         status(result.error
           ? (lang === "en" ? "The creator role was not changed." : "Die Creator-Rolle wurde nicht geändert.")
           : (enabled
@@ -1263,7 +1436,15 @@
       });
     });
     document.querySelector("[data-release-due]").addEventListener("click", function () {
-      client().rpc("release_due_cashback", { p_environment: "simulation" }).then(function (result) {
+      confirmAction(
+        lang === "en" ? "Release due simulation entries" : "Fällige Simulation freigeben",
+        lang === "en" ? "Release all due simulation entries? Live balances and payouts are not affected." : "Alle fälligen Simulationsposten freigeben? Live-Guthaben und Auszahlungen sind davon nicht betroffen.",
+        lang === "en" ? "Release simulation" : "Simulation freigeben"
+      ).then(function (confirmed) {
+        if (!confirmed) return;
+        return client().rpc("release_due_cashback", { p_environment: "simulation" });
+      }).then(function (result) {
+        if (!result) return;
         status(result.error ? (lang === "en" ? "Release failed." : "Die Freigabe ist fehlgeschlagen.") : (lang === "en" ? "Released entries: " : "Freigegebene Posten: ") + result.data, !!result.error);
         if (!result.error) loadCashback();
       });
