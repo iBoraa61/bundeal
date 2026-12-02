@@ -1147,6 +1147,12 @@
 
   function showFiltered() {
     renderFilters();
+    if (window.bundealBreadcrumb && window.bundealBreadcrumb.setCatalog) {
+      window.bundealBreadcrumb.setCatalog(
+        filters.category ? categoryLabel(filters.category) : "",
+        filters.category
+      );
+    }
     var rows = filteredRows();
     var narrowed = !!(filters.q.trim() || filters.category || filters.mode || filters.merchant);
     renderList(rows, rows.length ? "" : (narrowed ? "filter" : "catalog"));
@@ -1238,6 +1244,9 @@
 
   function renderDetail(deal) {
     document.querySelector("[data-deal-title]").textContent = deal.title;
+    if (window.bundealBreadcrumb && window.bundealBreadcrumb.setDeal) {
+      window.bundealBreadcrumb.setDeal(deal.title, deal.category_name, deal.category_slug);
+    }
     var eyebrow = document.querySelector("[data-deal-merchant]");
     if (eyebrow) eyebrow.hidden = true;
     document.querySelector("[data-deal-description]").textContent = deal.description;
@@ -1320,9 +1329,9 @@
       setStatus(t("missing"), true);
       return;
     }
-    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis").eq("slug", slug).maybeSingle().then(function (result) {
+    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis").eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
-        return client().from("public_deals").select("slug,title,description,merchant_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
+        return client().from("public_deals").select("slug,title,description,merchant_name,category_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
       }
       return result;
     }).then(function (result) {
