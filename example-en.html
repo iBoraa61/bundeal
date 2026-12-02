@@ -7,7 +7,7 @@
   <title>Example: Headphones – BunDeal</title>
   <meta name="description" content="BunDeal calculation example with base cashback, a direct referral bonus and monthly settlement rounds.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=49">
+  <link rel="stylesheet" href="css/styles.css?v=50">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -52,9 +52,12 @@
           <ul class="tier-list">
             <li><span>35% base cashback</span><b>€3.50</b></li>
             <li><span>15% direct referral bonus</span><b>€1.50</b></li>
-            <li><span>50% BunDeal</span><b>€5.00</b></li>
           </ul>
-          <p class="fine">This allocation is a concept example, not an active offer.</p>
+          <aside class="invite-aside">
+            <p><b>Separate, and only when the conditions fit.</b> The inviter receives 10% of the friend's cashback. Here that is €0.35. The friend's cashback stays €3.50.</p>
+            <p class="fine">Only on selected offers, and only when that purchase is not already matched through a deal link.</p>
+          </aside>
+          <p class="fine">These amounts are a concept example, not an active offer.</p>
           <div class="actions">
             <button class="button" type="button" disabled>Log in and visit merchant</button>
             <button class="button button-secondary" type="button" data-copy-link>Copy example link</button>
@@ -86,14 +89,25 @@
       <div class="wrap">
         <h2>Calculation after confirmation</h2>
         <p class="section-intro">Assumption: each retained purchase generates €10 confirmed commission. Payment is released only after the affiliate network confirms the relevant purchase.</p>
+        <div class="share-flow" aria-label="One link, three confirmed purchases">
+          <div class="flow-you">
+            <span class="flow-avatar">You</span>
+            <span class="flow-link">One link</span>
+          </div>
+          <div class="flow-buyers">
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">1</span><span>Purchase</span><b>€1.50</b></span>
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">2</span><span>Purchase</span><b>€1.50</b></span>
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">3</span><span>Purchase</span><b>€1.50</b></span>
+          </div>
+        </div>
         <div class="grid-2">
           <article class="outcome">
             <h3>Your own confirmed purchase</h3>
             <p>35% of €10 produces €3.50 base cashback.</p>
           </article>
           <article class="outcome">
-            <h3>Three direct referrals</h3>
-            <p>3 × 15% of €10 produces an additional €4.50 referral bonus.</p>
+            <h3>The same link, three purchases</h3>
+            <p>Each confirmed purchase pays €1.50. Three purchases produce €4.50. The link stays the same.</p>
           </article>
           <article class="outcome">
             <h3>Your payment in this example</h3>
@@ -116,7 +130,7 @@
           <li>After an attributed purchase, the user may receive a personal referral link. Only direct referrals are rewarded.</li>
           <li>A full return or rejection reduces the confirmed commission for that purchase to zero. It therefore generates neither base cashback nor a referral bonus.</li>
           <li>The bonus is a possible payment from BunDeal, not a merchant discount or price reduction.</li>
-          <li>The example allocation of 35% / 15% / 50% must be reviewed contractually, commercially and for tax purposes before a pilot.</li>
+          <li>In this example 35% is buyer cashback and 15% is the direct referrer's bonus. The inviter's 10% sits beside that and applies only when the shop allows the invite.</li>
         </ul>
       </div>
     </section>
