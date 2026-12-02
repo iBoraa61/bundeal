@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=64">
+  <link rel="stylesheet" href="css/styles.css?v=65">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -53,6 +53,7 @@
           <button type="button" data-admin-tab="cashback"><span aria-hidden="true">€</span>Cashback &amp; Regeln</button>
           <button type="button" data-admin-tab="operations"><span aria-hidden="true">◎</span>Betrieb &amp; Kontrolle</button>
           <button type="button" data-admin-tab="creators"><span aria-hidden="true">☆</span>Creator</button>
+          <button type="button" data-admin-tab="users" data-superadmin-only hidden><span aria-hidden="true">☺</span>Nutzer</button>
         </nav>
         <div class="admin-workspace">
           <section class="admin-panel is-active" data-admin-panel="overview">
@@ -93,30 +94,35 @@
             <div class="admin-section-head">
               <div><p class="eyebrow">Partner verwalten</p><h2>Händler &amp; Freigaben</h2><p>Neue Partner anlegen und schriftliche Freigaben, Provisionen und Funktionen pflegen.</p></div>
             </div>
-            <form class="suggestion-form admin-form-card" data-merchant-form>
+            <form class="suggestion-form admin-form-card merchant-create" data-merchant-form>
               <h3>Neuen Händler anlegen</h3>
               <label>Name <input name="name" required></label>
               <label>Slug <input name="slug" required></label>
               <label>Website <input name="website" type="url" required></label>
               <button class="button button-primary" type="submit">Händler speichern</button>
             </form>
-            <div class="admin-block">
-              <h2>Freigaben</h2>
-              <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
-              <label class="admin-filter">Händler durchsuchen <input type="search" data-admin-filter="merchant-capabilities" placeholder="Name oder Freigabe"></label>
-              <div class="grid-2" data-merchant-capabilities></div>
-            </div>
-            <div class="admin-block">
-              <h2>Provision</h2>
-              <p class="fine">Der Satz ist der Affiliate-Anteil vom Warenwert. Cashback, Deal-Empfehlung und BunDeal sind Anteile dieser Provision und zusammen höchstens 100 %. Die Deal-Karte zeigt daraus eine Schätzung. Eine Auszahlung entsteht nur aus einer bestätigten Provision. Kunden- und Gutscheinregeln gelten nicht für die Karte, solange der Kauf sie nicht ausweist. Bei mehreren passenden Regeln gilt die höchste Priorität.</p>
-              <label class="admin-filter">Händler durchsuchen <input type="search" data-admin-filter="merchant-commission" placeholder="Name oder Netzwerk"></label>
-              <div class="grid-2" data-merchant-commission></div>
-            </div>
-            <div class="admin-block">
-              <h2>Schriftliche Antworten</h2>
-              <p class="fine">Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Die Matrix veröffentlicht nichts, solange du sie nicht bestätigst. Tracking und ein Kauf bleiben aus.</p>
-              <label class="admin-filter">Händler durchsuchen <input type="search" data-admin-filter="advertiser-answers" placeholder="Name oder Status"></label>
-              <div class="grid-2" data-advertiser-answers></div>
+            <div class="merchant-hub">
+              <aside class="merchant-directory">
+                <label class="admin-filter">Händler suchen <input type="search" data-merchant-query placeholder="Name"></label>
+                <div data-merchant-directory></div>
+              </aside>
+              <div class="merchant-detail">
+                <div class="admin-block">
+                  <h2>Freigaben</h2>
+                  <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
+                  <div data-merchant-capabilities></div>
+                </div>
+                <div class="admin-block">
+                  <h2>Schriftliche Antworten</h2>
+                  <p class="fine">Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Die Matrix veröffentlicht nichts, solange du sie nicht bestätigst. Tracking und ein Kauf bleiben aus.</p>
+                  <div data-advertiser-answers></div>
+                </div>
+                <div class="admin-block">
+                  <h2>Provision</h2>
+                  <p class="fine">Der Satz ist der Affiliate-Anteil vom Warenwert. Cashback, Deal-Empfehlung und BunDeal sind Anteile dieser Provision und zusammen höchstens 100 %. Die Deal-Karte zeigt daraus eine Schätzung. Eine Auszahlung entsteht nur aus einer bestätigten Provision.</p>
+                  <div data-merchant-commission></div>
+                </div>
+              </div>
             </div>
           </section>
           <section class="admin-panel" data-admin-panel="deals">
@@ -296,6 +302,21 @@
               <div class="grid-2" data-creator-admin></div>
             </div>
           </section>
+          <section class="admin-panel" data-admin-panel="users" data-superadmin-only hidden>
+            <div class="admin-section-head">
+              <div><p class="eyebrow">Nur Superadmin</p><h2>Nutzer</h2><p>Namen, Adminrechte und Passwort-Reset. Ein Passwort wird hier nie angezeigt.</p></div>
+            </div>
+            <form class="suggestion-form admin-form-card" data-user-invite-form>
+              <h3>Nutzer einladen</h3>
+              <label>E-Mail <input name="email" type="email" required></label>
+              <label>Anzeigename <input name="display_name" maxlength="80"></label>
+              <button class="button button-primary" type="submit">Einladung senden</button>
+            </form>
+            <div class="admin-block">
+              <label class="admin-filter">Nutzer suchen <input type="search" data-admin-filter="managed-users" placeholder="Name oder E-Mail"></label>
+              <div class="grid-2" data-managed-users></div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -329,9 +350,9 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/admin.js?v=15"></script>
+  <script src="js/admin.js?v=16"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=20"></script>
+  <script src="js/account-menu.js?v=21"></script>
   <script src="js/site.js?v=7"></script>
 </body>
 </html>

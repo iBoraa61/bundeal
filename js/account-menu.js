@@ -4,7 +4,7 @@
   var lang = document.documentElement.lang === "en" || params.get("lang") === "en" ? "en" : "de";
   var copy = lang === "en"
     ? {
-      account: "Account", logout: "Log out", admin: "Admin", user: "User", creator: "Creator",
+      account: "Account", logout: "Log out", admin: "Admin", superadmin: "Superadmin", user: "User", creator: "Creator",
       menu: "Account menu", signIn: "Log in/Register", manage: "Admin",
       nav: "Main navigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menu", create: "+ Create", search: "Search", searchPlaceholder: "Search deals",
@@ -31,7 +31,7 @@
       inviteMail: "Email", inviteWhatsapp: "WhatsApp"
     }
     : {
-      account: "Konto", logout: "Abmelden", admin: "Admin", user: "Nutzer", creator: "Creator",
+      account: "Konto", logout: "Abmelden", admin: "Admin", superadmin: "Superadmin", user: "Nutzer", creator: "Creator",
       menu: "Kontomenü", signIn: "Einloggen/Registrieren", manage: "Verwaltung",
       nav: "Hauptnavigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menü", create: "+ Erstellen", search: "Suche", searchPlaceholder: "Deals suchen",
@@ -437,13 +437,13 @@
     renderNavAccount(false);
   }
 
-  function renderSignedIn(session, profile, isAdmin, isCreator) {
+  function renderSignedIn(session, profile, isAdmin, isCreator, isSuperadmin) {
     var target = slot();
     if (!target) return;
     target.replaceChildren();
 
     var nameText = accountName(profile, session);
-    var roleText = isAdmin ? copy.admin : "";
+    var roleText = isSuperadmin ? copy.superadmin : (isAdmin ? copy.admin : "");
     var root = document.createElement("div");
     root.className = "account-menu";
     root.setAttribute("data-account-menu", "");
@@ -462,7 +462,7 @@
     name.className = "account-menu-name";
     name.textContent = nameText;
     identity.appendChild(name);
-    if (isAdmin) {
+    if (roleText) {
       var role = document.createElement("span");
       role.className = "account-role is-admin";
       role.textContent = roleText;
@@ -969,9 +969,10 @@
           openInvite();
         }
         var roles = results[1] && !results[1].error ? results[1].data || [] : [];
-        var isAdmin = roles.some(function (entry) { return entry.role === "admin"; });
+        var isSuperadmin = roles.some(function (entry) { return entry.role === "superadmin"; });
+        var isAdmin = isSuperadmin || roles.some(function (entry) { return entry.role === "admin"; });
         var isCreator = roles.some(function (entry) { return entry.role === "creator"; });
-        renderSignedIn(session, profile, isAdmin, isCreator);
+        renderSignedIn(session, profile, isAdmin, isCreator, isSuperadmin);
       });
     }).catch(function () {
       openInviteAfterRefresh = false;
