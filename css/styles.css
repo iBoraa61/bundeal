@@ -958,16 +958,38 @@ h1 { font-size: 56px; margin: 0; }
 
 .share-flow {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 16px;
+  grid-template-columns: 148px 1fr;
+  gap: 18px;
   align-items: center;
   margin: 16px 0 18px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid #e3e7f4;
+  border-radius: 24px;
+  box-shadow: 0 14px 32px rgba(16, 28, 68, 0.06);
   background:
-    radial-gradient(circle at 0 50%, rgba(71, 58, 246, 0.12), transparent 46%),
+    linear-gradient(100deg, rgba(71, 58, 246, 0.14), transparent 34%),
     var(--white);
+}
+
+.invite-flow {
+  display: grid;
+  grid-template-columns: 132px 132px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 16px;
+  border: 2px solid #e86a12;
+  border-radius: 24px;
+  background:
+    linear-gradient(100deg, rgba(232, 106, 18, 0.1), transparent 32%),
+    #fff;
+}
+
+.invite-flow.is-compact {
+  grid-template-columns: 112px 1fr;
+  margin-top: 12px;
+  padding: 12px;
+  box-shadow: none;
 }
 
 .flow-you, .flow-buyer {
@@ -980,22 +1002,36 @@ h1 { font-size: 56px; margin: 0; }
 }
 
 .flow-avatar {
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--navy);
   color: #fff;
+  box-shadow: 0 0 0 6px #ecebff;
   font: 800 14px/1 Nunito, sans-serif;
 }
 
-.flow-avatar.is-buyer { background: var(--deal); }
+.flow-avatar.is-buyer { background: var(--deal); box-shadow: 0 0 0 6px #ecebff; }
+.flow-avatar.is-invite {
+  background: #fff;
+  color: #e86a12;
+  border: 2px solid #e86a12;
+  box-shadow: 0 0 0 6px #fff1e6;
+}
+.flow-avatar.is-friend {
+  background: #fff7f1;
+  color: #9a5b00;
+  box-shadow: 0 0 0 6px #fff1e6;
+}
 
 .flow-link {
   font: 800 13px/1.2 Nunito, sans-serif;
   color: var(--deal);
 }
+
+.flow-link.is-invite { color: #e86a12; }
 
 .flow-buyers {
   display: grid;
@@ -1004,15 +1040,27 @@ h1 { font-size: 56px; margin: 0; }
 }
 
 .flow-buyer {
-  padding: 12px 8px;
-  border-radius: 16px;
-  background: var(--soft);
+  padding: 14px 8px;
+  border: 1px solid #e6ebf5;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff, #f5f7fb);
+  box-shadow: 0 8px 18px rgba(16, 28, 68, 0.05);
 }
 
 .flow-buyer b {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e7f7f1;
   font-family: Nunito, sans-serif;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--green);
+}
+
+.invite-flow .flow-buyer b {
+  background: #fff1e6;
+  color: #cf5c0b;
 }
 
 .card.is-side {
@@ -2408,7 +2456,7 @@ button.offer-pill {
   .deal-grid .deal-media { min-height: 168px; border-radius: 21px 21px 0 0; }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
-  .share-flow, .flow-buyers { grid-template-columns: 1fr; }
+  .share-flow, .flow-buyers, .invite-flow, .invite-flow.is-compact { grid-template-columns: 1fr; }
   .deal-top { grid-template-columns: auto minmax(0, 1fr); }
   .deal-when { grid-column: 1 / -1; }
   .deal-benefit { max-width: none; text-align: left; }
