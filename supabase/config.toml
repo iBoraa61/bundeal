@@ -412,6 +412,9 @@ verify_jwt = true
 [functions.reverse-commission]
 verify_jwt = true
 
+[functions.admin-users]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327

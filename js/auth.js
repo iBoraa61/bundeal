@@ -66,6 +66,7 @@
       roleLabel: "Rolle",
       roleUser: "Nutzer",
       roleAdmin: "Admin",
+      roleSuperadmin: "Superadmin",
       referralLabel: "Empfehlungscode",
       referralHint: "Der Code bleibt fest und wird auf dem Server erzeugt.",
       saveProfile: "Angaben speichern",
@@ -155,6 +156,7 @@
       roleLabel: "Role",
       roleUser: "User",
       roleAdmin: "Admin",
+      roleSuperadmin: "Superadmin",
       referralLabel: "Referral code",
       referralHint: "The code stays fixed and is created on the server.",
       saveProfile: "Save details",
@@ -688,9 +690,10 @@
       renderDashboardAvatar(profileResult.data, session);
       if (referral) referral.value = profileResult.data.referral_code || "";
       var roles = roleResult.data || [];
-      var isAdmin = roles.some(function (entry) { return entry.role === "admin"; });
+      var isSuperadmin = roles.some(function (entry) { return entry.role === "superadmin"; });
+      var isAdmin = isSuperadmin || roles.some(function (entry) { return entry.role === "admin"; });
       var isCreator = roles.some(function (entry) { return entry.role === "creator"; });
-      if (role) role.textContent = isAdmin ? t("roleAdmin") : (isCreator ? t("roleCreator") : t("roleUser"));
+      if (role) role.textContent = isSuperadmin ? t("roleSuperadmin") : (isAdmin ? t("roleAdmin") : (isCreator ? t("roleCreator") : t("roleUser")));
       setStatus(statusElement, "", false);
     });
   }

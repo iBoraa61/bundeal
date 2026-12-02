@@ -16,6 +16,9 @@
   }
 
   var advertiserAnswers = [];
+  var selectedMerchantId = "";
+  var currentIsSuperadmin = false;
+  var merchantRows = [];
 
   function setMetric(name, value) {
     var element = document.querySelector("[data-admin-metric='" + name + "']");
@@ -75,13 +78,84 @@
       return client().from("user_roles").select("role").eq("user_id", session.user.id);
     }).then(function (result) {
       if (result === false) return false;
-      var isAdmin = result && result.data && result.data.some(function (row) { return row.role === "admin"; });
+      var roles = result && result.data ? result.data : [];
+      currentIsSuperadmin = roles.some(function (row) { return row.role === "superadmin"; });
+      var isAdmin = currentIsSuperadmin || roles.some(function (row) { return row.role === "admin"; });
+      document.querySelectorAll("[data-superadmin-only]").forEach(function (element) {
+        element.hidden = !currentIsSuperadmin;
+      });
       if (!isAdmin) {
         status(lang === "en" ? "This account is not an admin." : "Dieses Konto ist kein Admin.", true);
         return false;
       }
       return true;
     });
+  }
+
+  function merchantQuery() {
+    var input = document.querySelector("[data-merchant-query]");
+    return input ? input.value.trim().toLocaleLowerCase(lang === "en" ? "en" : "de") : "";
+  }
+
+  function showSelectedMerchant() {
+    ["merchant-capabilities", "merchant-commission", "advertiser-answers"].forEach(function (name) {
+      var container = document.querySelector("[data-" + name + "]");
+      if (!container) return;
+      Array.from(container.children).forEach(function (child) {
+        child.hidden = !selectedMerchantId || child.getAttribute("data-merchant-id") !== selectedMerchantId;
+      });
+    });
+    document.querySelectorAll("[data-merchant-pick]").forEach(function (button) {
+      button.setAttribute("aria-current", button.getAttribute("data-merchant-pick") === selectedMerchantId ? "true" : "false");
+    });
+  }
+
+  function renderMerchantDirectory(merchants) {
+    var directory = document.querySelector("[data-merchant-directory]");
+    if (!directory) return;
+    var query = merchantQuery();
+    var visible = (merchants || []).filter(function (merchant) {
+      return !query || String(merchant.name || "").toLocaleLowerCase(lang === "en" ? "en" : "de").indexOf(query) !== -1;
+    });
+    if (!visible.some(function (merchant) { return merchant.id === selectedMerchantId; })) {
+      selectedMerchantId = visible.length ? visible[0].id : "";
+    }
+    directory.replaceChildren();
+    if (!visible.length) {
+      var empty = document.createElement("p");
+      empty.className = "fine";
+      empty.textContent = lang === "en" ? "No merchant matches." : "Kein Händler passt.";
+      directory.appendChild(empty);
+      showSelectedMerchant();
+      return;
+    }
+    visible.forEach(function (merchant) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-merchant-pick", merchant.id);
+      var title = document.createElement("strong");
+      title.textContent = merchant.name;
+      var chips = document.createElement("span");
+      chips.className = "merchant-chips";
+      [
+        [merchant.cashback_allowed, "Cashback"],
+        [merchant.deal_referral_status === "approved", lang === "en" ? "Referral" : "Empfehlung"],
+        [merchant.creator_campaign_allowed, "Creator"]
+      ].forEach(function (item) {
+        var chip = document.createElement("i");
+        chip.className = item[0] ? "is-on" : "";
+        chip.textContent = item[1];
+        chips.appendChild(chip);
+      });
+      button.appendChild(title);
+      button.appendChild(chips);
+      button.addEventListener("click", function () {
+        selectedMerchantId = merchant.id;
+        showSelectedMerchant();
+      });
+      directory.appendChild(button);
+    });
+    showSelectedMerchant();
   }
 
   function loadMerchants() {
@@ -140,9 +214,11 @@
     if (!list) return;
     client().from("merchants").select("id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes").order("name").then(function (result) {
       list.replaceChildren();
-      (result.data || []).forEach(function (merchant) {
+      merchantRows = result.data || [];
+      merchantRows.forEach(function (merchant) {
         var article = document.createElement("article");
         article.className = "card";
+        article.setAttribute("data-merchant-id", merchant.id);
         var title = document.createElement("h3");
         title.textContent = merchant.name;
         var notes = document.createElement("textarea");
@@ -226,6 +302,7 @@
         article.appendChild(button);
         list.appendChild(article);
       });
+      renderMerchantDirectory(merchantRows);
     });
   }
 
@@ -263,6 +340,7 @@
         var saved = terms[merchant.id] || {};
         var article = document.createElement("article");
         article.className = "card";
+        article.setAttribute("data-merchant-id", merchant.id);
         var title = document.createElement("h3");
         title.textContent = merchant.name;
         article.appendChild(title);
@@ -426,6 +504,7 @@
         article.appendChild(add);
         list.appendChild(article);
       });
+      showSelectedMerchant();
     });
   }
 
@@ -502,6 +581,7 @@
       }).forEach(function (row) {
         var article = document.createElement("article");
         article.className = "card";
+        article.setAttribute("data-merchant-id", row.merchant_id);
         var title = document.createElement("h3");
         title.textContent = names[row.merchant_id] || "";
         var cashback = document.createElement("p");
@@ -543,6 +623,7 @@
         }
         list.appendChild(article);
       });
+      showSelectedMerchant();
       renderPublishChecklist();
     });
   }
@@ -1193,6 +1274,116 @@
   bindAdminFilters();
   showAdminTab((window.location.hash || "#overview").slice(1));
 
+  function loadManagedUsers() {
+    var list = document.querySelector("[data-managed-users]");
+    if (!list || !currentIsSuperadmin) return;
+    client().rpc("list_managed_users").then(function (result) {
+      list.replaceChildren();
+      if (result.error) {
+        var failed = document.createElement("p");
+        failed.textContent = lang === "en" ? "Users could not be loaded." : "Die Nutzer konnten nicht geladen werden.";
+        list.appendChild(failed);
+        return;
+      }
+      (result.data || []).forEach(function (row) {
+        var roles = row.roles || [];
+        var isSuper = roles.indexOf("superadmin") !== -1;
+        var isAdmin = isSuper || roles.indexOf("admin") !== -1;
+        var article = document.createElement("article");
+        article.className = "card";
+        var title = document.createElement("h3");
+        title.textContent = row.display_name || row.username || row.email;
+        var mail = document.createElement("p");
+        mail.textContent = row.email || "";
+        var badge = document.createElement("p");
+        badge.className = "fine";
+        badge.textContent = isSuper
+          ? "Superadmin"
+          : (isAdmin ? (lang === "en" ? "Admin" : "Admin") : (lang === "en" ? "User" : "Nutzer"));
+        var name = document.createElement("input");
+        name.value = row.display_name || "";
+        name.maxLength = 80;
+        name.setAttribute("aria-label", lang === "en" ? "Display name" : "Anzeigename");
+        var username = document.createElement("input");
+        username.value = row.username || "";
+        username.maxLength = 30;
+        username.spellcheck = false;
+        username.setAttribute("aria-label", lang === "en" ? "Username" : "Nutzername");
+        var save = document.createElement("button");
+        save.type = "button";
+        save.className = "button button-secondary";
+        save.textContent = lang === "en" ? "Save name" : "Namen speichern";
+        save.addEventListener("click", function () {
+          client().rpc("update_managed_user", {
+            p_user_id: row.user_id,
+            p_username: username.value.trim(),
+            p_display_name: name.value.trim()
+          }).then(function (response) {
+            status(response.error ? (lang === "en" ? "The name was not saved." : "Der Name wurde nicht gespeichert.") : (lang === "en" ? "Name saved." : "Name gespeichert."), !!response.error);
+            if (!response.error) loadManagedUsers();
+          });
+        });
+        article.appendChild(title);
+        article.appendChild(mail);
+        article.appendChild(badge);
+        article.appendChild(name);
+        article.appendChild(username);
+        article.appendChild(save);
+        if (!isSuper) {
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "button button-secondary";
+          toggle.textContent = isAdmin
+            ? (lang === "en" ? "Remove admin" : "Admin entfernen")
+            : (lang === "en" ? "Make admin" : "Zum Admin machen");
+          toggle.addEventListener("click", function () {
+            confirmAction(
+              lang === "en" ? "Change admin role" : "Adminrolle ändern",
+              (isAdmin
+                ? (lang === "en" ? "Remove admin rights from " : "Adminrechte entfernen von ")
+                : (lang === "en" ? "Grant admin rights to " : "Adminrechte geben an ")) + (row.email || row.username) + "?",
+              lang === "en" ? "Save role" : "Rolle speichern"
+            ).then(function (confirmed) {
+              if (!confirmed) return;
+              return client().rpc("set_managed_admin", { p_user_id: row.user_id, p_enabled: !isAdmin });
+            }).then(function (response) {
+              if (!response) return;
+              status(response.error ? (lang === "en" ? "The role was not saved." : "Die Rolle wurde nicht gespeichert.") : (lang === "en" ? "Role saved." : "Rolle gespeichert."), !!response.error);
+              if (!response.error) loadManagedUsers();
+            });
+          });
+          article.appendChild(toggle);
+        }
+        var reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "button button-secondary";
+        reset.textContent = lang === "en" ? "Send password reset" : "Passwort-Reset senden";
+        reset.addEventListener("click", function () {
+          var redirectTo = window.bundealUtils && window.bundealUtils.callbackUrl
+            ? window.bundealUtils.callbackUrl(window.location.origin, "reset-password.html")
+            : "";
+          if (!redirectTo || !row.email) {
+            status(lang === "en" ? "The reset link was not sent." : "Der Reset-Link wurde nicht gesendet.", true);
+            return;
+          }
+          confirmAction(
+            lang === "en" ? "Send password reset" : "Passwort-Reset senden",
+            (lang === "en" ? "Send a reset email to " : "Reset-E-Mail senden an ") + row.email + "?",
+            lang === "en" ? "Send email" : "E-Mail senden"
+          ).then(function (confirmed) {
+            if (!confirmed) return;
+            return client().auth.resetPasswordForEmail(row.email, { redirectTo: redirectTo });
+          }).then(function (response) {
+            if (!response) return;
+            status(response.error ? (lang === "en" ? "The reset link was not sent." : "Der Reset-Link wurde nicht gesendet.") : (lang === "en" ? "Reset email sent. The password stays hidden." : "Reset-E-Mail gesendet. Das Passwort bleibt verborgen."), !!response.error);
+          });
+        });
+        article.appendChild(reset);
+        list.appendChild(article);
+      });
+    });
+  }
+
   function loadAdminData() {
     loadMerchants();
     loadMerchantCapabilities();
@@ -1205,6 +1396,7 @@
     loadCreatorAdmin();
     loadCreatorApplications();
     loadOperations();
+    loadManagedUsers();
   }
 
   requireAdmin().then(function (allowed) {
@@ -1216,6 +1408,30 @@
       loadAdminData();
       window.setTimeout(function () { status("", false); }, 600);
     });
+    var merchantQueryInput = document.querySelector("[data-merchant-query]");
+    if (merchantQueryInput) {
+      merchantQueryInput.addEventListener("input", function () {
+        renderMerchantDirectory(merchantRows);
+      });
+    }
+    var inviteForm = document.querySelector("[data-user-invite-form]");
+    if (inviteForm) {
+      inviteForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!currentIsSuperadmin) return;
+        client().functions.invoke("admin-users", {
+          body: {
+            action: "invite",
+            email: inviteForm.email.value.trim(),
+            display_name: inviteForm.display_name.value.trim()
+          }
+        }).then(function (result) {
+          var failed = !result || result.error;
+          status(failed ? (lang === "en" ? "The invitation was not sent." : "Die Einladung wurde nicht gesendet.") : (lang === "en" ? "Invitation sent." : "Einladung gesendet."), failed);
+          if (!failed) inviteForm.reset();
+        });
+      });
+    }
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
