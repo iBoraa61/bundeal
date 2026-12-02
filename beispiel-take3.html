@@ -7,7 +7,7 @@
   <title>Beispiel: Kopfhörer – BunDeal</title>
   <meta name="description" content="BunDeal-Rechenbeispiel mit Grund-Cashback, direktem Empfehlungsbonus und Abrechnung in Monatsrunden.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=52">
+  <link rel="stylesheet" href="css/styles.css?v=54">
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -56,17 +56,24 @@
           <aside class="invite-aside">
             <p><b>Gesondert, nur wenn alles passt.</b> Der Einladende bekommt 10 % vom Cashback des Freundes. Hier sind das 0,35 € je Kauf. Das Cashback des Freundes bleibt 3,50 €.</p>
             <p class="fine">Nur bei ausgewählten Angeboten, und nur wenn dieser Kauf nicht schon über einen Deal-Link läuft.</p>
-            <div class="invite-flow is-compact" aria-label="Drei Käufe, jedes Mal 0,35 Euro für den Einladenden">
-              <div class="flow-you">
-                <span class="flow-avatar is-invite">Du</span>
-                <span class="flow-link is-invite">Einladung</span>
+            <figure class="bond">
+              <div class="bond-people">
+                <div class="bond-person">
+                  <span class="flow-avatar is-invite">Du</span>
+                  <strong class="flow-link is-invite">lädst einmal ein</strong>
+                </div>
+                <div class="bond-forever"><span>bleibt für immer</span><i class="bond-line"></i></div>
+                <div class="bond-person">
+                  <span class="flow-avatar is-friend">Freund</span>
+                  <strong class="flow-link is-invite">kauft selbst</strong>
+                </div>
               </div>
-              <div class="flow-buyers">
-                <span class="flow-buyer"><span>Kauf 1</span><b>0,35 €</b></span>
-                <span class="flow-buyer"><span>Kauf 2</span><b>0,35 €</b></span>
-                <span class="flow-buyer"><span>Kauf 3</span><b>0,35 €</b></span>
-              </div>
-            </div>
+              <ul class="bond-buys">
+                <li><span class="story-arrow is-orange" aria-hidden="true"></span><span>Kauf 1, Cashback bleibt 3,50 €</span><b>du 0,35 €</b></li>
+                <li><span class="story-arrow is-orange" aria-hidden="true"></span><span>Kauf 2, Cashback bleibt 3,50 €</span><b>du 0,35 €</b></li>
+                <li><span class="story-arrow is-orange" aria-hidden="true"></span><span>jeder weitere Kauf</span><b>du 0,35 €</b></li>
+              </ul>
+            </figure>
           </aside>
           <p class="fine">Die Beträge sind ein Konzeptbeispiel, noch kein freigeschaltetes Angebot.</p>
           <div class="actions">
@@ -100,16 +107,16 @@
       <div class="wrap">
         <h2>Rechenbeispiel nach Bestätigung</h2>
         <p class="section-intro">Annahme: Jeder behaltene Kauf erzeugt 10 € bestätigte Provision. Ausgezahlt wird erst, nachdem das Affiliate-Netzwerk den jeweiligen Kauf bestätigt hat.</p>
-        <div class="share-flow" aria-label="Ein Link, drei bestätigte Käufe">
-          <div class="flow-you">
+        <div class="share-story" aria-label="Ein Link, drei Käufe, jedes Mal 1,50 Euro">
+          <div class="story-source">
             <span class="flow-avatar">Du</span>
-            <span class="flow-link">Ein Link</span>
+            <strong class="flow-link">Ein Link</strong>
           </div>
-          <div class="flow-buyers">
-            <span class="flow-buyer"><span class="flow-avatar is-buyer">1</span><span>Kauf</span><b>1,50 €</b></span>
-            <span class="flow-buyer"><span class="flow-avatar is-buyer">2</span><span>Kauf</span><b>1,50 €</b></span>
-            <span class="flow-buyer"><span class="flow-avatar is-buyer">3</span><span>Kauf</span><b>1,50 €</b></span>
-          </div>
+          <ul class="story-list">
+            <li><span class="story-arrow" aria-hidden="true"></span><span>Anna kauft</span><b>1,50 €</b></li>
+            <li><span class="story-arrow" aria-hidden="true"></span><span>Ben kauft</span><b>1,50 €</b></li>
+            <li><span class="story-arrow" aria-hidden="true"></span><span>Cem kauft</span><b>1,50 €</b></li>
+          </ul>
         </div>
         <div class="grid-2">
           <article class="outcome">
