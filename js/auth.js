@@ -71,6 +71,15 @@
       saveProfile: "Angaben speichern",
       profileSaved: "Die Angaben sind gespeichert.",
       profileFailed: "Die Angaben konnten nicht gespeichert werden.",
+      avatarTitle: "Profilbild",
+      avatarHint: "JPEG, PNG oder WebP, maximal 2 MB. Das Bild ist auch bei deinen veröffentlichten Deals sichtbar.",
+      avatarChoose: "Bild auswählen",
+      avatarRemove: "Bild entfernen",
+      avatarUploading: "Profilbild wird hochgeladen.",
+      avatarSaved: "Das Profilbild ist gespeichert.",
+      avatarRemoved: "Das Profilbild wurde entfernt.",
+      avatarInvalid: "Wähle ein JPEG-, PNG- oder WebP-Bild mit maximal 2 MB.",
+      avatarFailed: "Das Profilbild konnte nicht gespeichert werden.",
       logout: "Abmelden",
       noUsername: "noch nicht gewählt",
       laterTitle: "Noch nicht in dieser Phase",
@@ -151,6 +160,15 @@
       saveProfile: "Save details",
       profileSaved: "The details are saved.",
       profileFailed: "The details could not be saved.",
+      avatarTitle: "Profile picture",
+      avatarHint: "JPEG, PNG or WebP, up to 2 MB. The picture is also visible beside deals you publish.",
+      avatarChoose: "Choose picture",
+      avatarRemove: "Remove picture",
+      avatarUploading: "Uploading profile picture.",
+      avatarSaved: "The profile picture is saved.",
+      avatarRemoved: "The profile picture was removed.",
+      avatarInvalid: "Choose a JPEG, PNG or WebP image up to 2 MB.",
+      avatarFailed: "The profile picture could not be saved.",
       logout: "Log out",
       noUsername: "not chosen yet",
       laterTitle: "Not in this phase",
@@ -516,6 +534,78 @@
       });
     });
 
+    var avatarInput = document.querySelector("[data-avatar-input]");
+    if (avatarInput) {
+      avatarInput.addEventListener("change", function () {
+        var file = avatarInput.files && avatarInput.files[0];
+        var allowed = ["image/jpeg", "image/png", "image/webp"];
+        if (!file || allowed.indexOf(file.type) === -1 || file.size > 2097152) {
+          setAvatarStatus(t("avatarInvalid"), true);
+          avatarInput.value = "";
+          return;
+        }
+        setAvatarStatus(t("avatarUploading"), false);
+        avatarInput.disabled = true;
+        var activeSession;
+        var objectPath;
+        client().auth.getSession().then(function (result) {
+          activeSession = result.data.session;
+          if (!activeSession) throw new Error("session");
+          objectPath = activeSession.user.id + "/avatar";
+          return client().storage.from("profile-avatars").upload(objectPath, file, {
+            upsert: true,
+            cacheControl: "3600",
+            contentType: file.type
+          });
+        }).then(function (uploadResult) {
+          if (uploadResult.error) throw uploadResult.error;
+          var publicResult = client().storage.from("profile-avatars").getPublicUrl(objectPath);
+          var publicUrl = publicResult && publicResult.data && publicResult.data.publicUrl;
+          if (!publicUrl) throw new Error("url");
+          return client().from("profiles").update({ avatar_url: publicUrl }).eq("id", activeSession.user.id);
+        }).then(function (updateResult) {
+          if (updateResult.error) throw updateResult.error;
+          setAvatarStatus(t("avatarSaved"), false);
+          return loadDashboard(activeSession);
+        }).then(function () {
+          if (window.bundealRefreshAccountMenu) window.bundealRefreshAccountMenu();
+        }).catch(function () {
+          setAvatarStatus(t("avatarFailed"), true);
+        }).finally(function () {
+          avatarInput.disabled = false;
+          avatarInput.value = "";
+        });
+      });
+    }
+
+    var avatarRemove = document.querySelector("[data-avatar-remove]");
+    if (avatarRemove) {
+      avatarRemove.addEventListener("click", function () {
+        avatarRemove.disabled = true;
+        var activeSession;
+        var objectPath;
+        client().auth.getSession().then(function (result) {
+          activeSession = result.data.session;
+          if (!activeSession) throw new Error("session");
+          objectPath = activeSession.user.id + "/avatar";
+          return client().storage.from("profile-avatars").remove([objectPath]);
+        }).then(function (removeResult) {
+          if (removeResult.error) throw removeResult.error;
+          return client().from("profiles").update({ avatar_url: null }).eq("id", activeSession.user.id);
+        }).then(function (updateResult) {
+          if (updateResult.error) throw updateResult.error;
+          setAvatarStatus(t("avatarRemoved"), false);
+          return loadDashboard(activeSession);
+        }).then(function () {
+          if (window.bundealRefreshAccountMenu) window.bundealRefreshAccountMenu();
+        }).catch(function () {
+          setAvatarStatus(t("avatarFailed"), true);
+        }).finally(function () {
+          avatarRemove.disabled = false;
+        });
+      });
+    }
+
     var logout = document.querySelector("[data-logout]");
     if (logout) {
       logout.addEventListener("click", function () {
@@ -538,6 +628,37 @@
     }
   }
 
+  function setAvatarStatus(message, isError) {
+    var element = document.querySelector("[data-avatar-status]");
+    if (!element) return;
+    element.textContent = message || "";
+    element.className = isError ? "form-error" : "status";
+  }
+
+  function renderDashboardAvatar(profile, session) {
+    var image = document.querySelector("[data-avatar-preview]");
+    var fallback = document.querySelector("[data-avatar-fallback]");
+    var remove = document.querySelector("[data-avatar-remove]");
+    if (!image || !fallback) return;
+    var displayName = (profile.display_name || profile.username || (session.user.email || "").split("@")[0] || "?").trim();
+    fallback.textContent = displayName.charAt(0).toUpperCase() || "?";
+    var avatarUrl = typeof profile.avatar_url === "string" ? profile.avatar_url.trim() : "";
+    if (avatarUrl) {
+      image.src = avatarUrl + (avatarUrl.indexOf("profile-avatars") !== -1 ? "?v=" + encodeURIComponent(profile.updated_at || Date.now()) : "");
+      image.hidden = false;
+      fallback.hidden = true;
+      image.onerror = function () {
+        image.hidden = true;
+        fallback.hidden = false;
+      };
+    } else {
+      image.removeAttribute("src");
+      image.hidden = true;
+      fallback.hidden = false;
+    }
+    if (remove) remove.hidden = !avatarUrl;
+  }
+
   function loadDashboard(session) {
     var statusElement = document.querySelector("[data-auth-status]");
     var form = document.querySelector("[data-auth-form='profile']");
@@ -553,7 +674,7 @@
     }
 
     return Promise.all([
-      client().from("profiles").select("username, display_name, referral_code").eq("id", session.user.id).maybeSingle(),
+      client().from("profiles").select("username, display_name, referral_code, avatar_url, updated_at").eq("id", session.user.id).maybeSingle(),
       client().from("user_roles").select("role").eq("user_id", session.user.id)
     ]).then(function (results) {
       var profileResult = results[0];
@@ -564,6 +685,7 @@
       }
       form.username.value = profileResult.data.username || "";
       form.displayName.value = profileResult.data.display_name || "";
+      renderDashboardAvatar(profileResult.data, session);
       if (referral) referral.value = profileResult.data.referral_code || "";
       var roles = roleResult.data || [];
       var isAdmin = roles.some(function (entry) { return entry.role === "admin"; });
