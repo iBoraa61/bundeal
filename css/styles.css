@@ -1459,10 +1459,10 @@ section.admin-panel.is-active {
   gap: 8px;
   min-height: 42px;
   padding: 0 14px;
-  border: 0;
+  border: 2px solid #e86a12;
   border-radius: 999px;
-  background: #e86a12;
-  color: #fff;
+  background: transparent;
+  color: #e86a12;
   font: 800 15px/1 Nunito, sans-serif;
   cursor: pointer;
   flex: none;
@@ -1470,7 +1470,7 @@ section.admin-panel.is-active {
 
 .shelf-inner > .create-button { margin-left: auto; }
 
-.invite-friends:hover { background: #cf5c0b; }
+.invite-friends:hover { background: transparent; border-color: #cf5c0b; color: #cf5c0b; }
 
 .hint-pop {
   position: fixed;
