@@ -2373,6 +2373,160 @@ body[data-page="admin"] .admin-panel > .card {
 
 .merchant-detail .card[hidden] { display: none !important; }
 
+.permission-board,
+.commission-board {
+  display: grid;
+  gap: 16px;
+  padding: 6px 2px 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.switch-grid,
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field-grid.is-shares { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.switch-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 74px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e3e8f2;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.switch-card:hover { transform: translateY(-1px); }
+
+.switch-card:has(input:checked) {
+  border-color: #c9c6ff;
+  background: linear-gradient(180deg, #f8f7ff, #fff);
+  box-shadow: inset 0 0 0 1px #d9d6ff;
+}
+
+.switch-card input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--deal);
+}
+
+.switch-card span { display: grid; gap: 3px; min-width: 0; }
+.switch-card strong { color: var(--navy); font: 800 14px/1.25 Nunito, sans-serif; }
+.switch-card small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+.field-card {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e3e8f2;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.field-card > span {
+  color: #66758c;
+  font: 800 11px/1.2 Nunito, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.field-card input,
+.field-card select,
+.field-card textarea,
+.rule-composer input,
+.rule-composer select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #d8deea;
+  border-radius: 12px;
+  background: #f7f8fc;
+  padding: 8px 11px;
+  color: var(--ink);
+  font: 600 15px/1.3 "Source Sans 3", sans-serif;
+}
+
+.field-card textarea { min-height: 84px; resize: vertical; }
+.field-card input:focus,
+.field-card select:focus,
+.field-card textarea:focus,
+.rule-composer input:focus,
+.rule-composer select:focus {
+  border-color: var(--deal);
+  outline: 3px solid rgba(71, 58, 246, 0.12);
+  background: #fff;
+}
+
+.share-meter {
+  display: flex;
+  overflow: hidden;
+  height: 16px;
+  border-radius: 999px;
+  background: #eef1f6;
+}
+
+.share-meter i { display: block; height: 100%; }
+.share-meter .is-buyer { background: #473af6; }
+.share-meter .is-referral { background: #8b84ff; }
+.share-meter .is-platform { background: #172033; }
+
+.share-summary {
+  margin: -6px 0 0;
+  color: #52627a;
+  font-size: 14px;
+}
+
+.share-summary.is-over { color: #9b2c2c; font-weight: 700; }
+
+.commission-board h4 {
+  margin: 8px 0 0;
+  color: var(--navy);
+  font-size: 18px;
+}
+
+.rule-list { display: grid; gap: 8px; }
+
+.rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f7f8fc;
+}
+
+.rule-row span { color: var(--navy); font-weight: 700; }
+
+.rule-composer {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.5fr) 96px minmax(110px, 1fr) 88px max-content;
+  gap: 8px;
+  align-items: center;
+}
+
+.rule-composer .button {
+  min-height: 42px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.permission-board > .button,
+.commission-board > .button { justify-self: start; }
+
 .merchant-create {
   margin-bottom: 18px;
 }
@@ -3626,6 +3780,10 @@ button.offer-pill {
   body[data-page="admin"] .admin-shell { grid-template-columns: 1fr; }
   .merchant-hub { grid-template-columns: 1fr; }
   .merchant-directory { position: static; }
+  .switch-grid,
+  .field-grid,
+  .field-grid.is-shares,
+  .rule-composer { grid-template-columns: 1fr; }
   body[data-page="admin"] .admin-nav {
     display: flex;
     position: sticky;
