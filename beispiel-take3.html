@@ -7,7 +7,7 @@
   <title>Beispiel: Kopfhörer – BunDeal</title>
   <meta name="description" content="BunDeal-Rechenbeispiel mit Grund-Cashback, direktem Empfehlungsbonus und Abrechnung in Monatsrunden.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=49">
+  <link rel="stylesheet" href="css/styles.css?v=50">
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -52,9 +52,12 @@
           <ul class="tier-list">
             <li><span>35 % Grund-Cashback</span><b>3,50 €</b></li>
             <li><span>15 % direkter Empfehlungsbonus</span><b>1,50 €</b></li>
-            <li><span>50 % BunDeal</span><b>5,00 €</b></li>
           </ul>
-          <p class="fine">Die Aufteilung ist ein Konzeptbeispiel, noch kein freigeschaltetes Angebot.</p>
+          <aside class="invite-aside">
+            <p><b>Gesondert, nur wenn alles passt.</b> Der Einladende bekommt 10 % vom Cashback des Freundes. Hier sind das 0,35 €. Das Cashback des Freundes bleibt 3,50 €.</p>
+            <p class="fine">Nur bei ausgewählten Angeboten, und nur wenn dieser Kauf nicht schon über einen Deal-Link läuft.</p>
+          </aside>
+          <p class="fine">Die Beträge sind ein Konzeptbeispiel, noch kein freigeschaltetes Angebot.</p>
           <div class="actions">
             <button class="button" type="button" disabled>Einloggen und zum Händler</button>
             <button class="button button-secondary" type="button" data-copy-link>Beispiel-Link kopieren</button>
@@ -86,14 +89,25 @@
       <div class="wrap">
         <h2>Rechenbeispiel nach Bestätigung</h2>
         <p class="section-intro">Annahme: Jeder behaltene Kauf erzeugt 10 € bestätigte Provision. Ausgezahlt wird erst, nachdem das Affiliate-Netzwerk den jeweiligen Kauf bestätigt hat.</p>
+        <div class="share-flow" aria-label="Ein Link, drei bestätigte Käufe">
+          <div class="flow-you">
+            <span class="flow-avatar">Du</span>
+            <span class="flow-link">Ein Link</span>
+          </div>
+          <div class="flow-buyers">
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">1</span><span>Kauf</span><b>1,50 €</b></span>
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">2</span><span>Kauf</span><b>1,50 €</b></span>
+            <span class="flow-buyer"><span class="flow-avatar is-buyer">3</span><span>Kauf</span><b>1,50 €</b></span>
+          </div>
+        </div>
         <div class="grid-2">
           <article class="outcome">
             <h3>Dein eigener bestätigter Kauf</h3>
             <p>35 % von 10 € ergeben 3,50 € Grund-Cashback.</p>
           </article>
           <article class="outcome">
-            <h3>Drei direkte Empfehlungen</h3>
-            <p>3 × 15 % von 10 € ergeben zusätzlich 4,50 € Empfehlungsbonus.</p>
+            <h3>Derselbe Link, drei Käufe</h3>
+            <p>Jeder bestätigte Kauf bringt 1,50 €. Drei Käufe ergeben 4,50 €. Der Link bleibt derselbe.</p>
           </article>
           <article class="outcome">
             <h3>Deine Auszahlung im Beispiel</h3>
@@ -116,7 +130,7 @@
           <li>Nach einem zugeordneten Kauf kann der Nutzer einen persönlichen Referral-Link erhalten. Belohnt werden nur direkte Empfehlungen.</li>
           <li>Eine volle Retoure oder Ablehnung setzt die bestätigte Provision dieses Kaufs auf null. Dann entstehen weder Grund-Cashback noch Empfehlungsbonus.</li>
           <li>Der Bonus ist eine mögliche Zahlung von BunDeal, kein Rabatt und keine Preissenkung des Händlers.</li>
-          <li>Die beispielhafte Aufteilung von 35 % / 15 % / 50 % muss vor einem Pilot vertraglich, steuerlich und wirtschaftlich geprüft werden.</li>
+          <li>35 % gehen in diesem Beispiel als Cashback an den Käufer, 15 % als Bonus an den direkten Empfehler. Die 10 % für den Einladenden stehen daneben und gelten nur, wenn der Händler die Einladung erlaubt.</li>
         </ul>
       </div>
     </section>

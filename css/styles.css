@@ -945,6 +945,80 @@ h1 { font-size: 56px; margin: 0; }
 
 .tier-list li:last-child { border-bottom: 0; }
 
+.invite-aside {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px dashed #c5cedd;
+  border-radius: 16px;
+  background: #f8f9fc;
+}
+
+.invite-aside p { margin: 0 0 6px; }
+.invite-aside p:last-child { margin: 0; }
+
+.share-flow {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 0 50%, rgba(71, 58, 246, 0.12), transparent 46%),
+    var(--white);
+}
+
+.flow-you, .flow-buyer {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.flow-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: #fff;
+  font: 800 14px/1 Nunito, sans-serif;
+}
+
+.flow-avatar.is-buyer { background: var(--deal); }
+
+.flow-link {
+  font: 800 13px/1.2 Nunito, sans-serif;
+  color: var(--deal);
+}
+
+.flow-buyers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.flow-buyer {
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.flow-buyer b {
+  font-family: Nunito, sans-serif;
+  font-size: 16px;
+  color: var(--green);
+}
+
+.card.is-side {
+  background: #f8f9fc;
+}
+
 section { padding: 28px 0; }
 
 h2 { font-size: 32px; margin: 0 0 8px; }
@@ -2334,6 +2408,7 @@ button.offer-pill {
   .deal-grid .deal-media { min-height: 168px; border-radius: 21px 21px 0 0; }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
+  .share-flow, .flow-buyers { grid-template-columns: 1fr; }
   .deal-top { grid-template-columns: auto minmax(0, 1fr); }
   .deal-when { grid-column: 1 / -1; }
   .deal-benefit { max-width: none; text-align: left; }
