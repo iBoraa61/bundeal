@@ -45,7 +45,8 @@
       var url = window.location.href;
 
       function show(message) {
-        if (status) status.textContent = message;
+        if (window.bundealHint) window.bundealHint(copyButton, message);
+        else if (status) status.textContent = message;
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {

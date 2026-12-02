@@ -1380,11 +1380,10 @@ section.admin-panel.is-active {
 }
 
 .invite-friends {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
@@ -1395,7 +1394,22 @@ section.admin-panel.is-active {
   flex: none;
 }
 
+.shelf-inner > .create-button { margin-left: auto; }
+
 .invite-friends:hover { background: #cf5c0b; }
+
+.hint-pop {
+  position: fixed;
+  z-index: 90;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #eceff3;
+  color: #5c6675;
+  font: 700 13px/1.3 Nunito, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
 
 .invite-friends svg { display: block; }
 

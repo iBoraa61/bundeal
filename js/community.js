@@ -205,8 +205,8 @@
       ? navigator.clipboard.writeText(url).then(function () { return true; }).catch(function () { return legacy(); })
       : Promise.resolve(legacy());
     copy.then(function (ok) {
-      if (ok) status(text.shared, false);
-      else if (navigator.share) navigator.share({ url: url }).catch(function () {});
+      if (ok && window.bundealHint) window.bundealHint(share, text.shared);
+      else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
     });
   });
   var favorite = document.querySelector("[data-favorite]");

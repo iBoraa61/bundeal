@@ -39,10 +39,6 @@
       postedHour: "vor {n} Std.",
       postedDay: "vor {n} Tagen",
       postedOn: "Gepostet",
-      cardListing: "Nur das Angebot. Kein Cashback und kein Empfehlungslink.",
-      cardCashback: "Nur der Käufer, aus bestätigter Provision.",
-      cardReferral: "Käufer und ein direkter Empfehler.",
-      cardCreator: "Zusätzlich eine freigegebene Kampagne.",
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
@@ -137,10 +133,6 @@
       postedHour: "{n} h ago",
       postedDay: "{n} d ago",
       postedOn: "Posted",
-      cardListing: "The offer only. No cashback and no referral link.",
-      cardCashback: "Buyer only, from confirmed commission.",
-      cardReferral: "Buyer and one direct referrer.",
-      cardCreator: "Plus an approved campaign.",
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
@@ -275,14 +267,6 @@
     if (mode === "cashback") return t("modeCashback");
     if (mode === "creator") return t("modeCreator");
     return t("modeReferral");
-  }
-
-  function cardNote(value) {
-    var mode = offerMode(value);
-    if (mode === "listing") return t("cardListing");
-    if (mode === "cashback") return t("cardCashback");
-    if (mode === "creator") return t("cardCreator");
-    return t("cardReferral");
   }
 
   function offerNote(value) {
@@ -717,11 +701,11 @@
     });
   }
 
-  function shareDeal(href) {
+  function shareDeal(href, button) {
     var url = new URL(href, window.location.href).href;
     copyLink(url).then(function (ok) {
-      if (ok) setStatus(t("shared"), false);
-      else if (navigator.share) navigator.share({ url: url }).catch(function () {});
+      if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
+      else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
     });
   }
 
@@ -816,7 +800,7 @@
         api.rpc("cast_deal_vote", { p_slug: deal.slug, p_direction: on ? 0 : 1 }).then(function (result) {
           if (result.error) {
             var message = result.error.message || "";
-            setStatus(message.indexOf("sign in required") !== -1 ? t("likeNeed") : t("saveFailed"), true);
+            if (window.bundealHint) window.bundealHint(reco, message.indexOf("sign in required") !== -1 ? t("likeNeed") : t("saveFailed"));
             return;
           }
           var count = Number(recoValue.textContent) || 0;
@@ -833,9 +817,6 @@
       tags.className = "deal-tags";
       tags.appendChild(offerBadge(mode, deal));
       kind.appendChild(tags);
-      var note = document.createElement("p");
-      note.textContent = cardNote(mode);
-      kind.appendChild(note);
       var when = document.createElement("p");
       when.className = "deal-when";
       when.textContent = postedLabel(deal.published_at);
@@ -878,7 +859,7 @@
       share.className = "icon-button";
       share.innerHTML = iconMarkup.share;
       share.setAttribute("aria-label", t("share"));
-      share.addEventListener("click", function () { shareDeal(href); });
+      share.addEventListener("click", function () { shareDeal(href, share); });
       var like = document.createElement("button");
       like.type = "button";
       like.className = "icon-button";
@@ -891,7 +872,7 @@
         var next = like.getAttribute("aria-pressed") !== "true";
         api.rpc("set_deal_favorite", { p_slug: deal.slug, p_saved: next }).then(function (result) {
           if (result.error) {
-            setStatus(result.error.message === "sign in required" ? t("likeSignIn") : t("saveFailed"), true);
+            if (window.bundealHint) window.bundealHint(like, result.error.message === "sign in required" ? t("likeSignIn") : t("saveFailed"));
             return;
           }
           like.classList.toggle("is-on", next);
@@ -1413,7 +1394,8 @@
       }).then(function (result) {
         if (!result) return;
         if (result.error) {
-          setStatus(t("saveFailed"), true);
+          var submit = form.querySelector("button[type=submit]");
+          if (submit && window.bundealHint) window.bundealHint(submit, t("saveFailed"));
           return;
         }
         form.reset();
