@@ -9,12 +9,15 @@
       nav: "Main navigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menu", create: "+ Create", search: "Search", searchPlaceholder: "Search deals",
       authTitle: "Log in or register", authLead: "Join the BunDeal community.",
+      authLeadInvite: "Join the BunDeal community and invite your friends.",
+      authLeadCreate: "Join the BunDeal community and create your own deals.",
       authIdentifier: "Username or email",
       authEmail: "Email", authPassword: "Password", authPasswordAgain: "Repeat password",
       authUsername: "Username, optional", authStay: "Stay signed in", authNext: "Continue",
       authRegister: "Create account", authSwitchRegister: "No account yet? Register",
       authSwitchLogin: "Already registered? Log in", authClose: "Close",
       authFailed: "Username, email or password is not correct.",
+      authOffline: "Sign-in is not connected on this public preview yet.",
       authRegisterFailed: "The account could not be created.",
       authConfirm: "Check your inbox and confirm the email. Then you can sign in.",
       authPasswordShort: "The password needs at least 8 characters.",
@@ -33,12 +36,15 @@
       nav: "Hauptnavigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menü", create: "+ Erstellen", search: "Suche", searchPlaceholder: "Deals suchen",
       authTitle: "Einloggen oder Registrieren", authLead: "Werde Teil der BunDeal-Community.",
+      authLeadInvite: "Werde Teil der BunDeal-Community und lade deine Freunde ein.",
+      authLeadCreate: "Werde Teil der BunDeal-Community und erstelle deine eigenen Deals.",
       authIdentifier: "Benutzername oder E-Mail",
       authEmail: "E-Mail", authPassword: "Passwort", authPasswordAgain: "Passwort wiederholen",
       authUsername: "Nutzername, optional", authStay: "Angemeldet bleiben", authNext: "Weiter",
       authRegister: "Konto anlegen", authSwitchRegister: "Noch kein Konto? Registrieren",
       authSwitchLogin: "Schon ein Konto? Einloggen", authClose: "Schließen",
       authFailed: "Benutzername, E-Mail oder Passwort ist nicht richtig.",
+      authOffline: "Anmeldung ist in dieser öffentlichen Vorschau noch nicht angebunden.",
       authRegisterFailed: "Das Konto konnte nicht angelegt werden.",
       authConfirm: "Prüfe dein Postfach und bestätige die E-Mail. Danach kannst du dich anmelden.",
       authPasswordShort: "Das Passwort braucht mindestens 8 Zeichen.",
@@ -588,6 +594,7 @@
     title.textContent = copy.authTitle;
     var lead = document.createElement("p");
     lead.className = "lead";
+    lead.setAttribute("data-auth-lead", "");
     lead.textContent = copy.authLead;
     var form = document.createElement("form");
     var email = document.createElement("input");
@@ -671,7 +678,7 @@
       var api = client();
       status.className = "form-error";
       if (!api) {
-        status.textContent = copy.authFailed;
+        status.textContent = copy.authOffline;
         return;
       }
       var mode = form.getAttribute("data-mode") === "register" ? "register" : "login";
@@ -747,7 +754,7 @@
       }).catch(function () {
         submit.disabled = false;
         restoreStay();
-        status.textContent = copy.authFailed;
+        status.textContent = mode === "register" ? copy.authRegisterFailed : copy.authFailed;
       });
     });
     return dialog;
@@ -757,7 +764,16 @@
     authIntent = intent || "";
     var dialog = ensureAuthDialog();
     var form = dialog.querySelector("form");
-    if (form) setAuthMode(form, "login");
+    var joining = authIntent === "invite" || authIntent === "create";
+    if (form) setAuthMode(form, joining ? "register" : "login");
+    var title = dialog.querySelector("#auth-dialog-title");
+    var lead = dialog.querySelector("[data-auth-lead]");
+    if (title) title.textContent = copy.authTitle;
+    if (lead) {
+      lead.textContent = authIntent === "invite" ? copy.authLeadInvite
+        : authIntent === "create" ? copy.authLeadCreate
+        : copy.authLead;
+    }
     var status = dialog.querySelector("[data-auth-modal-status]");
     if (status) status.textContent = "";
     dialog.hidden = false;
