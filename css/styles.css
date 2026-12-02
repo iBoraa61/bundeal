@@ -1129,7 +1129,11 @@ h1 { font-size: 56px; margin: 0; }
   color: var(--deal);
 }
 
-.flow-link.is-invite { color: #e86a12; }
+.flow-link.is-invite {
+  max-width: 240px;
+  color: #e86a12;
+  font-size: 15px;
+}
 
 .card.is-side {
   background: #f8f9fc;
