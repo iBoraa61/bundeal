@@ -114,6 +114,34 @@ a:hover { color: #2f28c9; }
   font-weight: 600;
 }
 
+.breadcrumb-bar {
+  border-top: 1px solid rgba(228, 233, 242, 0.75);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  overflow-x: auto;
+  color: #6b788d;
+  font-size: 14px;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.breadcrumb::-webkit-scrollbar { display: none; }
+.breadcrumb a {
+  color: #53627a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.breadcrumb a:hover { color: var(--deal); }
+.breadcrumb-separator { color: #a3adbd; font-size: 19px; line-height: 1; }
+.breadcrumb-current { color: var(--navy); font-weight: 700; }
+
 .publish-checklist {
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1123,10 +1151,10 @@ h1 { font-size: 56px; margin: 0; }
   background-size: contain;
 }
 .flow-avatar.is-you {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 58'%3E%3Ccircle fill='%239c48d8' cx='48' cy='11' r='9'/%3E%3Cellipse fill='%23f09018' cx='48' cy='40' rx='40' ry='15'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68'%3E%3Ccircle fill='%239c48d8' cx='48' cy='12' r='10'/%3E%3Cpath fill='%23f09018' d='M15 61v-6c0-17 14.8-29 33-29s33 12 33 29v6H15Z'/%3E%3C/svg%3E");
 }
 .flow-avatar.is-friend {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 58'%3E%3Ccircle fill='%235454f0' cx='48' cy='11' r='9'/%3E%3Cellipse fill='%239048d8' cx='48' cy='40' rx='40' ry='15'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68'%3E%3Ccircle fill='%235454f0' cx='48' cy='12' r='10'/%3E%3Cpath fill='%239048d8' d='M15 61v-6c0-17 14.8-29 33-29s33 12 33 29v6H15Z'/%3E%3C/svg%3E");
 }
 .flow-tag {
   position: relative;
@@ -1156,6 +1184,336 @@ h1 { font-size: 56px; margin: 0; }
 .card.is-side {
   background: #f8f9fc;
 }
+
+.concept-hero {
+  grid-template-columns: minmax(0, 1.05fr) minmax(390px, 0.95fr);
+  gap: 54px;
+  padding-bottom: 44px;
+}
+
+.concept-hero-copy .lead { max-width: 680px; }
+
+.community-benefits {
+  position: relative;
+  min-height: 390px;
+  padding: 28px;
+  border: 1px solid rgba(71, 58, 246, 0.14);
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(71, 58, 246, 0.16), transparent 38%),
+    linear-gradient(145deg, #fff 12%, #f3f1ff 56%, #fff8f1);
+  box-shadow: 0 28px 70px rgba(28, 27, 90, 0.12);
+  overflow: hidden;
+}
+
+.community-benefits::before,
+.community-benefits::after {
+  content: "";
+  position: absolute;
+  border: 1px dashed rgba(71, 58, 246, 0.24);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.community-benefits::before { inset: 54px 82px; }
+.community-benefits::after { inset: 88px 116px; }
+
+.benefit-center {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 172px;
+  padding: 18px 16px 15px;
+  border: 1px solid #e6e3ff;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 34px rgba(45, 37, 169, 0.13);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.benefit-center img { width: 52px; height: 52px; margin: 0 auto 8px; }
+.benefit-center strong { display: block; color: var(--navy); font: 800 16px/1.15 Nunito, sans-serif; }
+.benefit-center span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+.benefit-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 215px;
+  padding: 12px 14px;
+  border: 1px solid #e3e8f3;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 12px 28px rgba(16, 28, 68, 0.09);
+}
+
+.benefit-card.is-cashback { left: 18px; top: 25px; }
+.benefit-card.is-share { right: 16px; top: 76px; }
+.benefit-card.is-invite { left: 40px; bottom: 26px; width: 245px; }
+.benefit-symbol {
+  flex: 0 0 38px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 13px;
+  background: #eceaff;
+  color: var(--deal);
+  font: 800 20px/1 Nunito, sans-serif;
+}
+.benefit-card.is-cashback .benefit-symbol { background: #e3f7ef; color: #087957; }
+.benefit-card.is-invite .benefit-symbol { background: #fff0e4; color: #d65e09; }
+.benefit-card strong, .benefit-card small { display: block; }
+.benefit-card strong { color: var(--navy); font: 800 14px/1.2 Nunito, sans-serif; }
+.benefit-card small { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.25; }
+
+.concept-share,
+.concept-invite {
+  padding: 0;
+  overflow: hidden;
+}
+
+.concept-share { display: block; }
+
+.concept-graphic-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e7eafb;
+  background: linear-gradient(90deg, #eeecff, #fff);
+}
+
+.concept-graphic-head > span {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--deal);
+  color: #fff;
+  font: 800 12px/1 Nunito, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.concept-graphic-head strong,
+.concept-graphic-head small { display: block; }
+.concept-graphic-head strong { color: var(--navy); font: 800 19px/1.2 Nunito, sans-serif; }
+.concept-graphic-head small { margin-top: 2px; color: var(--muted); font-size: 14px; }
+.concept-graphic-head.is-orange { border-bottom-color: #f3dfd0; background: linear-gradient(90deg, #fff0e5, #fff); }
+.concept-graphic-head.is-orange > span { background: #e86a12; }
+
+.referral-map {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 70px minmax(310px, 1.2fr);
+  align-items: center;
+  padding: 24px;
+}
+
+.referral-source {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 20px 12px;
+  border: 1px solid #dfdcff;
+  border-radius: 22px;
+  background: #f7f6ff;
+  text-align: center;
+}
+
+.referral-source > div strong,
+.referral-source > div span { display: block; }
+.referral-source > div strong { color: var(--navy); font: 800 15px/1.2 Nunito, sans-serif; }
+.referral-source > div span { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.link-chip {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(71, 58, 246, 0.12);
+  font-size: 15px;
+}
+
+.branch-lines {
+  position: relative;
+  height: 168px;
+}
+
+.branch-lines::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 22px;
+  top: 50%;
+  height: 2px;
+  background: #aaa4fb;
+}
+
+.branch-lines::after {
+  content: "";
+  position: absolute;
+  right: 21px;
+  top: 17px;
+  bottom: 17px;
+  width: 2px;
+  background: #aaa4fb;
+}
+
+.branch-lines i {
+  position: absolute;
+  right: 0;
+  width: 22px;
+  height: 2px;
+  background: #aaa4fb;
+}
+.branch-lines i::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--deal);
+  border-right: 2px solid var(--deal);
+  transform: rotate(45deg);
+}
+.branch-lines i:nth-child(1) { top: 17px; }
+.branch-lines i:nth-child(2) { top: 83px; }
+.branch-lines i:nth-child(3) { bottom: 17px; }
+
+.referral-buyers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.referral-buyers li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 56px;
+  padding: 9px 12px;
+  border: 1px solid #e5e9f3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 18px rgba(16, 28, 68, 0.05);
+}
+.mini-person {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eceaff;
+  color: var(--deal);
+  font: 800 14px/1 Nunito, sans-serif;
+}
+.referral-buyers strong, .referral-buyers small { display: block; }
+.referral-buyers strong { color: var(--navy); font: 800 14px/1.2 Nunito, sans-serif; }
+.referral-buyers small { color: var(--muted); font-size: 12px; }
+.referral-buyers b {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e7f7f1;
+  color: var(--green);
+  font: 800 12px/1 Nunito, sans-serif;
+  white-space: nowrap;
+}
+
+.concept-invite { border-width: 1px; border-color: #efd6c3; box-shadow: 0 16px 38px rgba(112, 54, 10, 0.08); }
+.invite-relationship {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 180px) 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 25px 24px 20px;
+}
+.invite-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 94px;
+  padding: 13px 16px;
+  border: 1px solid #eedfd4;
+  border-radius: 20px;
+  background: #fff;
+}
+.invite-person .flow-avatar { flex: 0 0 78px; width: 78px; height: 62px; }
+.invite-person strong, .invite-person small { display: block; }
+.invite-person strong { color: var(--navy); font: 800 15px/1.2 Nunito, sans-serif; }
+.invite-person small { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.forever-connection { display: grid; justify-items: center; gap: 5px; color: #cf5c0b; }
+.forever-connection span { font: 800 12px/1 Nunito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
+.forever-connection i {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 36px;
+  place-items: center;
+  color: #e86a12;
+  font: 800 25px/1 Nunito, sans-serif;
+  font-style: normal;
+}
+.forever-connection i::before,
+.forever-connection i::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  width: calc(50% - 23px);
+  height: 2px;
+  background: #ed9a60;
+}
+.forever-connection i::before { left: 0; }
+.forever-connection i::after { right: 0; }
+
+.invite-purchases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0 24px 22px;
+}
+.invite-purchases article {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #f0dfd2;
+  border-radius: 18px;
+  background: #fffaf6;
+}
+.invite-purchases article > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  background: #ffe6d2;
+  color: #c95505;
+  font: 800 14px/1 Nunito, sans-serif;
+}
+.invite-purchases strong, .invite-purchases small { display: block; }
+.invite-purchases strong { color: var(--navy); font: 800 14px/1.2 Nunito, sans-serif; }
+.invite-purchases small { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.invite-purchases b {
+  grid-column: 1 / -1;
+  padding-top: 9px;
+  border-top: 1px solid #f0dfd2;
+  color: #c95505;
+  font: 800 13px/1.2 Nunito, sans-serif;
+  text-align: center;
+}
+.concept-invite figcaption { margin: 0; padding: 14px 24px 17px; border-top: 1px solid #f0dfd2; background: #fff; }
 
 section { padding: 28px 0; }
 
@@ -2547,6 +2905,19 @@ button.offer-pill {
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
+  .concept-hero { grid-template-columns: 1fr; gap: 28px; }
+  .community-benefits { min-height: 430px; }
+  .benefit-card.is-cashback { left: 14px; top: 22px; }
+  .benefit-card.is-share { right: 14px; top: 89px; }
+  .benefit-card.is-invite { left: 24px; bottom: 22px; }
+  .referral-map { grid-template-columns: 1fr; gap: 12px; }
+  .branch-lines { width: 2px; height: 44px; margin: 0 auto; background: #aaa4fb; }
+  .branch-lines::before,
+  .branch-lines::after,
+  .branch-lines i { display: none; }
+  .invite-relationship { grid-template-columns: 1fr; }
+  .forever-connection i { width: 120px; }
+  .invite-purchases { grid-template-columns: 1fr; }
   .bond-line { width: 14px; height: 36px; }
   .bond-line::before {
     left: 6px;
@@ -2593,4 +2964,31 @@ button.offer-pill {
     overflow-x: auto;
   }
   .admin-nav button { flex: 0 0 auto; }
+}
+
+@media (max-width: 560px) {
+  .concept-hero { padding-top: 30px; }
+  .community-benefits { min-height: auto; padding: 18px; }
+  .community-benefits::before,
+  .community-benefits::after { display: none; }
+  .benefit-center,
+  .benefit-card,
+  .benefit-card.is-cashback,
+  .benefit-card.is-share,
+  .benefit-card.is-invite {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    transform: none;
+  }
+  .benefit-center { margin-bottom: 12px; }
+  .benefit-card + .benefit-card { margin-top: 9px; }
+  .concept-graphic-head { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .referral-map { padding: 16px; }
+  .referral-buyers li { grid-template-columns: auto 1fr; }
+  .referral-buyers b { grid-column: 2; justify-self: start; }
+  .invite-relationship,
+  .invite-purchases { padding-left: 16px; padding-right: 16px; }
+  .invite-person { align-items: flex-start; }
+  .concept-invite figcaption { padding-left: 16px; padding-right: 16px; }
 }
