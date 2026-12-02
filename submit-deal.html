@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Deal vorschlagen – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=61">
+  <link rel="stylesheet" href="css/styles.css?v=62">
 </head>
 <body data-page="submit">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -29,19 +29,37 @@
       </div>
     </div>
   </header>
-  <main id="inhalt">
-    <div class="wrap auth-card">
-      <h1 data-i18n="suggest">Deal vorschlagen</h1>
-      <p class="lead" data-i18n="submitLead">BunDeal prüft den Vorschlag. Er wird nicht automatisch veröffentlicht.</p>
-      <form class="suggestion-form" data-suggestion-form>
-        <label><span data-i18n="fieldTitle">Titel</span> <input name="title" required maxlength="140"></label>
-        <label><span data-i18n="fieldDescription">Beschreibung</span> <textarea name="description" required minlength="10" rows="4"></textarea></label>
-        <label><span data-i18n="fieldUrl">https-Link</span> <input name="url" type="url" required></label>
-        <label><span data-i18n="fieldPrice">Preis in Cent, optional</span> <input name="price" inputmode="numeric"></label>
-        <button class="button button-primary" type="submit" data-i18n="submitButton">Vorschlag speichern</button>
-      </form>
-      <div data-own-submissions></div>
-      <p class="status" data-deal-status role="status"></p>
+  <main id="inhalt" class="suggestion-page">
+    <div class="wrap suggestion-layout">
+      <section class="suggestion-intro">
+        <p class="eyebrow" data-i18n="submitEyebrow">Aus der Community</p>
+        <h1 data-i18n="suggest">Deal vorschlagen</h1>
+        <p class="lead" data-i18n="submitLead">BunDeal prüft den Vorschlag. Er wird nicht automatisch veröffentlicht.</p>
+        <div class="suggestion-process" aria-label="So wird dein Vorschlag bearbeitet">
+          <article><span>1</span><div><strong data-i18n="submitStepOne">Du sendest den Fund</strong><small data-i18n="submitStepOneBody">Titel, Link und eine kurze Beschreibung reichen aus.</small></div></article>
+          <article><span>2</span><div><strong data-i18n="submitStepTwo">BunDeal prüft ihn</strong><small data-i18n="submitStepTwoBody">Preis, Händler und Bedingungen werden kontrolliert.</small></div></article>
+          <article><span>3</span><div><strong data-i18n="submitStepThree">Der Deal kann online gehen</strong><small data-i18n="submitStepThreeBody">Veröffentlicht wird erst nach der Prüfung.</small></div></article>
+        </div>
+        <div class="suggestion-note">
+          <span aria-hidden="true">✓</span>
+          <p><strong data-i18n="submitNoteTitle">Du brauchst noch keinen perfekten Text.</strong><small data-i18n="submitNoteBody">Wichtig sind ein funktionierender https-Link und genug Informationen, um das Angebot zu prüfen.</small></p>
+        </div>
+      </section>
+      <section class="suggestion-card">
+        <div class="suggestion-card-head">
+          <span class="suggestion-card-icon" aria-hidden="true">＋</span>
+          <div><h2 data-i18n="submitFormTitle">Dein Vorschlag</h2><p data-i18n="submitFormLead">Fülle die wichtigsten Angaben aus.</p></div>
+        </div>
+        <form class="suggestion-form" data-suggestion-form>
+          <label><span data-i18n="fieldTitle">Titel</span><small data-i18n="fieldTitleHint">Kurz und eindeutig</small><input name="title" required maxlength="140"></label>
+          <label><span data-i18n="fieldDescription">Beschreibung</span><small data-i18n="fieldDescriptionHint">Was ist das Angebot und warum lohnt es sich?</small><textarea name="description" required minlength="10" rows="5"></textarea></label>
+          <label><span data-i18n="fieldUrl">https-Link</span><small data-i18n="fieldUrlHint">Direkter Link zum Angebot beim Händler</small><input name="url" type="url" required placeholder="https://"></label>
+          <label><span data-i18n="fieldPrice">Preis in Cent, optional</span><small data-i18n="fieldPriceHint">Beispiel: 2499 für 24,99 €</small><input name="price" inputmode="numeric"></label>
+          <button class="button button-primary" type="submit" data-i18n="submitButton">Vorschlag speichern</button>
+        </form>
+        <p class="status" data-deal-status role="status"></p>
+      </section>
+      <section class="own-submissions" data-own-submissions></section>
     </div>
   </main>
   <footer class="site-footer">
@@ -62,9 +80,9 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/deals.js?v=38"></script>
+  <script src="js/deals.js?v=39"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=18"></script>
+  <script src="js/account-menu.js?v=19"></script>
   <script src="js/site.js?v=7"></script>
 </body>
 </html>

@@ -424,7 +424,7 @@
     target.replaceChildren();
 
     var nameText = accountName(profile, session);
-    var roleText = isAdmin ? copy.admin : (isCreator ? copy.creator : copy.user);
+    var roleText = isAdmin ? copy.admin : "";
     var root = document.createElement("div");
     root.className = "account-menu";
     root.setAttribute("data-account-menu", "");
@@ -434,16 +434,18 @@
     button.className = "account-menu-button";
     button.setAttribute("aria-haspopup", "menu");
     button.setAttribute("aria-expanded", "false");
-    button.setAttribute("aria-label", nameText + ", " + roleText + ", " + copy.menu);
+    button.setAttribute("aria-label", nameText + (roleText ? ", " + roleText : "") + ", " + copy.menu);
 
     var name = document.createElement("span");
     name.className = "account-menu-name";
     name.textContent = nameText;
-    var role = document.createElement("span");
-    role.className = isAdmin ? "account-role is-admin" : (isCreator ? "account-role is-creator" : "account-role");
-    role.textContent = roleText;
     button.appendChild(name);
-    button.appendChild(role);
+    if (isAdmin) {
+      var role = document.createElement("span");
+      role.className = "account-role is-admin";
+      role.textContent = roleText;
+      button.appendChild(role);
+    }
 
     var panel = document.createElement("div");
     panel.className = "account-menu-panel";
