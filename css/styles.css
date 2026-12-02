@@ -1002,10 +1002,21 @@ h1 { font-size: 56px; margin: 0; }
 
 .story-arrow {
   position: relative;
-  flex: 0 0 14px;
-  width: 14px;
+  flex: 0 0 42px;
+  width: 42px;
   height: 14px;
   background: transparent;
+}
+
+.story-arrow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 9px;
+  top: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--deal);
 }
 
 .story-arrow::after {
@@ -1017,9 +1028,7 @@ h1 { font-size: 56px; margin: 0; }
   border-left: 9px solid var(--deal);
 }
 
-.story-arrow.is-orange,
-.bond-line { background: transparent; }
-
+.story-arrow.is-orange::before { background: #e86a12; }
 .story-arrow.is-orange::after { border-left-color: #e86a12; }
 
 .story-list b, .bond-buys b {
@@ -1056,9 +1065,20 @@ h1 { font-size: 56px; margin: 0; }
 
 .bond-line {
   position: relative;
-  width: 14px;
+  width: 56px;
   height: 14px;
-  border-radius: 0;
+  background: transparent;
+}
+
+.bond-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 9px;
+  top: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e86a12;
 }
 
 .bond-line::after {
@@ -1091,11 +1111,9 @@ h1 { font-size: 56px; margin: 0; }
 .flow-avatar.is-you,
 .flow-avatar.is-friend {
   align-self: center;
-  align-items: end;
-  justify-items: center;
-  width: 72px;
-  height: 80px;
-  padding-bottom: 7px;
+  width: 96px;
+  height: 58px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background-color: transparent;
@@ -1105,10 +1123,10 @@ h1 { font-size: 56px; margin: 0; }
   background-size: contain;
 }
 .flow-avatar.is-you {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 74'%3E%3Ccircle fill='%239c48d8' cx='32' cy='13' r='11'/%3E%3Cpath fill='%23f09018' d='M8 74C8 46 18 34 32 34C46 34 56 46 56 74z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 58'%3E%3Ccircle fill='%239c48d8' cx='48' cy='11' r='9'/%3E%3Cellipse fill='%23f09018' cx='48' cy='40' rx='40' ry='15'/%3E%3C/svg%3E");
 }
 .flow-avatar.is-friend {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 74'%3E%3Ccircle fill='%235454f0' cx='32' cy='13' r='11'/%3E%3Cpath fill='%239048d8' d='M8 74C8 46 18 34 32 34C46 34 56 46 56 74z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 58'%3E%3Ccircle fill='%235454f0' cx='48' cy='11' r='9'/%3E%3Cellipse fill='%239048d8' cx='48' cy='40' rx='40' ry='15'/%3E%3C/svg%3E");
 }
 .flow-tag {
   position: relative;
@@ -2529,12 +2547,19 @@ button.offer-pill {
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
-  .bond-line { width: 14px; height: 14px; }
+  .bond-line { width: 14px; height: 36px; }
+  .bond-line::before {
+    left: 6px;
+    right: auto;
+    top: 0;
+    width: 2px;
+    height: 24px;
+  }
   .bond-line::after {
     right: auto;
     left: 50%;
-    top: 0;
-    bottom: auto;
+    top: auto;
+    bottom: 0;
     margin-left: -6px;
     border: 6px solid transparent;
     border-top: 9px solid #e86a12;
