@@ -97,6 +97,20 @@
     return input ? input.value.trim().toLocaleLowerCase(lang === "en" ? "en" : "de") : "";
   }
 
+  function showMerchantArea(name) {
+    var tabs = document.querySelectorAll("[data-merchant-tab]");
+    var found = false;
+    tabs.forEach(function (tab) {
+      var selected = tab.getAttribute("data-merchant-tab") === name;
+      if (selected) found = true;
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+    if (!found) name = "list";
+    document.querySelectorAll("[data-merchant-panel]").forEach(function (panel) {
+      panel.classList.toggle("is-active", panel.getAttribute("data-merchant-panel") === name);
+    });
+  }
+
   function showSelectedMerchant() {
     ["merchant-capabilities", "merchant-commission", "advertiser-answers"].forEach(function (name) {
       var container = document.querySelector("[data-" + name + "]");
@@ -1345,6 +1359,13 @@
     });
   });
   showOpsTab("rounds");
+
+  document.querySelectorAll("[data-merchant-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      showMerchantArea(tab.getAttribute("data-merchant-tab"));
+    });
+  });
+  showMerchantArea("list");
 
   document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
     tab.addEventListener("click", function () {

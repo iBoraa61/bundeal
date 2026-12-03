@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=69">
+  <link rel="stylesheet" href="css/styles.css?v=70">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -94,33 +94,47 @@
             <div class="admin-section-head">
               <div><p class="eyebrow">Partner verwalten</p><h2>Händler &amp; Freigaben</h2><p>Neue Partner anlegen und schriftliche Freigaben, Provisionen und Funktionen pflegen.</p></div>
             </div>
-            <form class="suggestion-form admin-form-card merchant-create" data-merchant-form>
-              <h3>Neuen Händler anlegen</h3>
-              <label>Name <input name="name" required></label>
-              <label>Slug <input name="slug" required></label>
-              <label>Website <input name="website" type="url" required></label>
-              <button class="button button-primary" type="submit">Händler speichern</button>
-            </form>
+            <nav class="admin-subnav merchant-switch" aria-label="Händlerbereiche">
+              <button type="button" data-merchant-tab="list" aria-selected="true">Händler</button>
+              <button type="button" data-merchant-tab="permissions">Freigaben</button>
+              <button type="button" data-merchant-tab="answers">Antworten</button>
+              <button type="button" data-merchant-tab="commission">Provision</button>
+            </nav>
             <div class="merchant-hub">
               <aside class="merchant-directory">
                 <label class="admin-filter">Händler suchen <input type="search" data-merchant-query placeholder="Name"></label>
                 <div data-merchant-directory></div>
               </aside>
               <div class="merchant-detail">
-                <div class="admin-block">
-                  <h2>Freigaben</h2>
-                  <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
-                  <div data-merchant-capabilities></div>
+                <div class="merchant-section is-active" data-merchant-panel="list">
+                  <form class="suggestion-form admin-form-card merchant-create" data-merchant-form>
+                    <h3>Neuen Händler anlegen</h3>
+                    <label>Name <input name="name" required></label>
+                    <label>Slug <input name="slug" required></label>
+                    <label>Website <input name="website" type="url" required></label>
+                    <button class="button button-primary" type="submit">Händler speichern</button>
+                  </form>
                 </div>
-                <div class="admin-block">
-                  <h2>Schriftliche Antworten</h2>
-                  <p class="fine">Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Die Matrix veröffentlicht nichts, solange du sie nicht bestätigst. Tracking und ein Kauf bleiben aus.</p>
-                  <div data-advertiser-answers></div>
+                <div class="merchant-section" data-merchant-panel="permissions">
+                  <div class="admin-block">
+                    <h2>Freigaben</h2>
+                    <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
+                    <div data-merchant-capabilities></div>
+                  </div>
                 </div>
-                <div class="admin-block">
-                  <h2>Provision</h2>
-                  <p class="fine">Der Satz ist der Affiliate-Anteil vom Warenwert. Cashback, Deal-Empfehlung und BunDeal sind Anteile dieser Provision und zusammen höchstens 100 %. Die Deal-Karte zeigt daraus eine Schätzung. Eine Auszahlung entsteht nur aus einer bestätigten Provision.</p>
-                  <div data-merchant-commission></div>
+                <div class="merchant-section" data-merchant-panel="answers">
+                  <div class="admin-block">
+                    <h2>Schriftliche Antworten</h2>
+                    <p class="fine">Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Die Matrix veröffentlicht nichts, solange du sie nicht bestätigst. Tracking und ein Kauf bleiben aus.</p>
+                    <div data-advertiser-answers></div>
+                  </div>
+                </div>
+                <div class="merchant-section" data-merchant-panel="commission">
+                  <div class="admin-block">
+                    <h2>Provision</h2>
+                    <p class="fine">Der Satz ist der Affiliate-Anteil vom Warenwert. Cashback, Deal-Empfehlung und BunDeal sind Anteile dieser Provision und zusammen höchstens 100 %. Eine Auszahlung entsteht nur aus einer bestätigten Provision.</p>
+                    <div data-merchant-commission></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -350,7 +364,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=4"></script>
-  <script src="js/admin.js?v=18"></script>
+  <script src="js/admin.js?v=20"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>

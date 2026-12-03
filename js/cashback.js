@@ -179,30 +179,25 @@
     target.appendChild(deal);
   }
 
+  function setMetric(name, value) {
+    var element = document.querySelector("[data-account-metric='" + name + "']");
+    if (element) element.textContent = value;
+  }
+
   function renderBalances(data, isCreator) {
-    var target = document.querySelector("[data-cashback-balances]");
-    if (!target) return;
-    target.replaceChildren();
-    ["simulation", "live"].forEach(function (environment) {
-      var card = document.createElement("article");
-      card.className = "card";
-      var title = document.createElement("h3");
-      title.textContent = text[environment];
-      var pending = document.createElement("p");
-      pending.textContent = text.pendingLabel + " " + euros(balanceAmount(data.balances, environment, "pending_cents"));
-      var available = document.createElement("p");
-      available.textContent = text.availableLabel + " " + euros(balanceAmount(data.balances, environment, "available_cents"));
-      var split = document.createElement("p");
-      split.className = "fine";
-      split.textContent = text.buyer + " " + euros(shareAmount(data.shares, environment, "basic_cashback", "pending_cents") + shareAmount(data.shares, environment, "basic_cashback", "available_cents"))
-        + " · " + text.referralShare + " " + euros(shareAmount(data.shares, environment, "referral_bonus", "pending_cents") + shareAmount(data.shares, environment, "referral_bonus", "available_cents"))
-        + (isCreator ? " · " + text.creatorShare + " " + euros(shareAmount(data.shares, environment, "creator_share", "pending_cents") + shareAmount(data.shares, environment, "creator_share", "available_cents")) : "");
-      card.appendChild(title);
-      card.appendChild(pending);
-      card.appendChild(available);
-      card.appendChild(split);
-      target.appendChild(card);
-    });
+    var pending = balanceAmount(data.balances, "live", "pending_cents");
+    var available = balanceAmount(data.balances, "live", "available_cents");
+    var purchases = (data.history || []).filter(function (row) {
+      return row.kind === "purchase" && row.environment !== "simulation";
+    }).length;
+    setMetric("pending", euros(pending));
+    setMetric("available", euros(available));
+    setMetric("purchases", String(purchases));
+    var split = document.querySelector("[data-cashback-split]");
+    if (!split) return;
+    split.textContent = text.buyer + " " + euros(shareAmount(data.shares, "live", "basic_cashback", "pending_cents") + shareAmount(data.shares, "live", "basic_cashback", "available_cents"))
+      + " · " + text.referralShare + " " + euros(shareAmount(data.shares, "live", "referral_bonus", "pending_cents") + shareAmount(data.shares, "live", "referral_bonus", "available_cents"))
+      + (isCreator ? " · " + text.creatorShare + " " + euros(shareAmount(data.shares, "live", "creator_share", "pending_cents") + shareAmount(data.shares, "live", "creator_share", "available_cents")) : "");
   }
 
   function renderHistory(rows, kinds) {
@@ -212,7 +207,9 @@
     if (kinds.indexOf("creator") !== -1 && kinds.length === 1) list = document.querySelector("[data-creator-history]");
     if (!list) return;
     list.replaceChildren();
-    var visible = (rows || []).filter(function (row) { return kinds.indexOf(row.kind) !== -1; });
+    var visible = (rows || []).filter(function (row) {
+      return kinds.indexOf(row.kind) !== -1 && row.environment !== "simulation";
+    });
     if (!visible.length) {
       var empty = document.createElement("p");
       empty.textContent = text.empty;
@@ -223,7 +220,7 @@
       var article = document.createElement("article");
       article.className = "card";
       var title = document.createElement("h3");
-      title.textContent = (row.deal_title || text[row.kind] || "") + " · " + text[row.environment];
+      title.textContent = row.deal_title || text[row.kind] || "";
       var body = document.createElement("p");
       var label = text[row.cashback_status] || text.none;
       body.textContent = (row.amount_cents == null ? "" : euros(row.amount_cents) + " · ") + label;
@@ -235,7 +232,9 @@
 
   function renderReferrals(data) {
     var target = document.querySelector("[data-referral-count]");
-    if (target) target.textContent = text.referrals + ": " + Number(data.referral_count || 0);
+    var count = Number(data.referral_count || 0);
+    setMetric("referrals", String(count));
+    if (target) target.textContent = text.referrals + ": " + count;
   }
 
   function renderSaved(rows) {
@@ -388,7 +387,7 @@
     window.bundealSupabase.from("payout_markers").select("environment,amount_cents,reference_note,created_at").order("created_at", { ascending: false }).then(function (payouts) {
       var list = document.querySelector("[data-payout-history]");
       if (!list) return;
-      var rows = payouts.data || [];
+      var rows = (payouts.data || []).filter(function (row) { return row.environment !== "simulation"; });
       list.replaceChildren();
       if (!rows.length) {
         var empty = document.createElement("p");
@@ -400,7 +399,7 @@
         var article = document.createElement("article");
         article.className = "card";
         var title = document.createElement("h3");
-        title.textContent = (row.environment === "live" ? text.live : text.simulation) + " · " + (row.amount_cents / 100).toLocaleString(lang === "en" ? "en-GB" : "de-DE", { style: "currency", currency: "EUR" });
+        title.textContent = (row.amount_cents / 100).toLocaleString(lang === "en" ? "en-GB" : "de-DE", { style: "currency", currency: "EUR" });
         var body = document.createElement("p");
         body.textContent = row.reference_note;
         article.appendChild(title);

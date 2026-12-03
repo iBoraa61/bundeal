@@ -7,7 +7,7 @@
   <title>Dein Konto – BunDeal</title>
   <meta name="description" content="Das eigene BunDeal-Konto.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=69">
+  <link rel="stylesheet" href="css/styles.css?v=70">
 </head>
 <body data-auth-page="dashboard">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -38,7 +38,7 @@
       <p class="notice" data-dev-notice data-i18n="devNotice" hidden>Entwicklungsumgebung. Es werden keine echten Auszahlungen ausgeführt.</p>
       <p class="eyebrow" data-i18n="dashboardEyebrow">Konto</p>
       <h1 data-i18n="dashboardTitle">Dein Konto</h1>
-      <p class="lead" data-i18n="dashboardLead">Dein Cashback, deine Empfehlungen und deine Vorschläge. Eine Auszahlung gibt es hier noch nicht. Ein Betrag auf der Dealseite ist eine Schätzung und kein Guthaben.</p>
+      <p class="lead" data-i18n="dashboardLead">Dein Cashback, deine Käufe und deine Empfehlungen. Eine Auszahlung wird hier nicht ausgeführt.</p>
       <p class="status" data-auth-status role="status"></p>
       <div class="admin-shell">
         <nav class="admin-nav" aria-label="Kontobereiche">
@@ -52,34 +52,38 @@
         </nav>
         <div>
           <section class="admin-panel is-active" data-dash-panel="overview">
-            <div>
-              <h2>Cashback</h2>
-              <p class="fine">Simulation und Live sind getrennt. Ausstehend wartet auf die Freigabefrist. Verfügbar ist noch keine Auszahlung. Eine Schätzung ist kein Kontostand.</p>
+            <div class="account-metrics">
+              <article><span data-i18n="metricPending">Ausstehend</span><strong data-account-metric="pending">–</strong><small data-i18n="metricPendingHint">Bestätigt, noch nicht freigegeben</small></article>
+              <article><span data-i18n="metricAvailable">Verfügbar</span><strong data-account-metric="available">–</strong><small data-i18n="metricAvailableHint">Freigegeben, noch nicht ausgezahlt</small></article>
+              <article><span data-i18n="metricPurchases">Käufe</span><strong data-account-metric="purchases">–</strong><small data-i18n="metricPurchasesHint">Erfasste Käufe</small></article>
+              <article><span data-i18n="metricReferrals">Empfehlungen</span><strong data-account-metric="referrals">–</strong><small data-i18n="metricReferralsHint">Aktive Empfehlungen</small></article>
             </div>
-            <div class="grid-2" data-cashback-balances></div>
-            <h2>Auszahlungen</h2>
-            <p class="fine">Eine Überweisung wird hier nicht ausgeführt.</p>
-            <div class="grid-2" data-payout-history></div>
+            <p class="fine" data-cashback-split></p>
+            <div class="admin-block">
+              <h2 data-i18n="payoutTitle">Auszahlungen</h2>
+              <p class="fine" data-i18n="payoutNote">Eine Überweisung wird hier nicht ausgeführt.</p>
+              <div class="account-list" data-payout-history></div>
+            </div>
           </section>
           <section class="admin-panel" data-dash-panel="purchases">
             <h2>Käufe</h2>
-            <div class="grid-2" data-purchase-history></div>
+            <div class="account-list" data-purchase-history></div>
           </section>
           <section class="admin-panel" data-dash-panel="referrals">
             <h2>Empfehlungen</h2>
             <div data-referral-programs></div>
             <p data-referral-count>Aktive Empfehlungen: 0</p>
             <p class="fine">Hier stehen nur deine eigenen Boni. Namen anderer Konten stehen hier nicht. Ein Kauf löst nur einen Empfehlungsbonus aus.</p>
-            <div class="grid-2" data-referral-history></div>
+            <div class="account-list" data-referral-history></div>
           </section>
           <section class="admin-panel" data-dash-panel="submissions">
             <h2>Vorschläge</h2>
-            <div class="grid-2" data-dashboard-submissions></div>
+            <div class="account-list" data-dashboard-submissions></div>
           </section>
           <section class="admin-panel" data-dash-panel="saved">
             <h2>Gespeichert</h2>
             <p class="fine">Deals, die du mit dem Lesezeichen gespeichert hast.</p>
-            <div class="grid-2" data-saved-deals></div>
+            <div class="account-list" data-saved-deals></div>
           </section>
           <section class="admin-panel" data-dash-panel="account">
             <div class="profile-avatar-editor" data-avatar-editor>
@@ -125,7 +129,7 @@
             <div data-creator-campaigns></div>
             <div>
               <h2>Creator-Beteiligung</h2>
-              <div class="grid-2" data-creator-history></div>
+              <div class="account-list" data-creator-history></div>
             </div>
           </section>
         </div>
@@ -151,9 +155,9 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=4"></script>
-  <script src="js/auth.js?v=5"></script>
-  <script src="js/cashback.js?v=6"></script>
-  <script src="js/creator.js?v=3"></script>
+  <script src="js/auth.js?v=6"></script>
+  <script src="js/cashback.js?v=7"></script>
+  <script src="js/creator.js?v=4"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>

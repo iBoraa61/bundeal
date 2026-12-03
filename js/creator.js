@@ -68,9 +68,7 @@
       var title = document.createElement("h3");
       title.textContent = row.deal_title + " · " + row.public_code;
       var body = document.createElement("p");
-      body.textContent = text.simulation + " " + euros(row.simulation_creator_cents)
-        + " · " + text.pending + " " + row.simulation_pending
-        + " · " + text.live + " " + euros(row.live_creator_cents)
+      body.textContent = text.confirmed + " " + euros(row.live_creator_cents)
         + " · " + text.pending + " " + row.live_pending;
       article.appendChild(title);
       article.appendChild(body);
