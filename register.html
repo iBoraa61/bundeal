@@ -7,7 +7,7 @@
   <title>Konto anlegen – BunDeal</title>
   <meta name="description" content="Ein BunDeal-Konto anlegen.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=67">
+  <link rel="stylesheet" href="css/styles.css?v=69">
 </head>
 <body data-auth-page="register">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -36,6 +36,10 @@
   <main id="inhalt">
     <div class="wrap auth-card">
       <p class="notice" data-dev-notice data-i18n="devNotice" hidden>Entwicklungsumgebung. Es werden keine echten Auszahlungen ausgeführt.</p>
+      <aside class="invite-banner" data-invite-banner hidden>
+        <strong data-i18n="inviteBannerTitle">Du bist eingeladen</strong>
+        <p data-i18n="inviteBannerBody">Nach der Registrierung bleibt diese Einladung deinem Konto zugeordnet.</p>
+      </aside>
       <p class="eyebrow" data-i18n="registerEyebrow">Konto</p>
       <h1 data-i18n="registerTitle">Konto anlegen</h1>
       <p class="lead" data-i18n="registerLead">Der Empfehlungscode entsteht auf dem Server. Eine Rolle kannst du hier nicht wählen.</p>
@@ -44,11 +48,8 @@
           <input type="email" name="email" autocomplete="email" required>
         </label>
         <label><span data-i18n="username">Nutzername</span>
-          <input type="text" name="username" autocomplete="nickname" maxlength="30" spellcheck="false">
-        </label>
-        <p class="section-intro" data-i18n="usernameHint">Optional. 3 bis 30 Zeichen: Kleinbuchstaben, Zahlen und Unterstrich.</p>
-        <label><span data-i18n="displayName">Anzeigename</span>
-          <input type="text" name="displayName" autocomplete="nickname" maxlength="80">
+          <input type="text" name="username" autocomplete="username" maxlength="30" minlength="3" spellcheck="false" required>
+          <small data-i18n="usernameHint">Pflicht. 3 bis 30 Zeichen: Buchstaben, Zahlen und Unterstrich. So erscheint der Name auf deinen Deals.</small>
         </label>
         <label><span data-i18n="password">Passwort</span>
           <input type="password" name="password" autocomplete="new-password" minlength="8" required>
@@ -56,19 +57,21 @@
         <label><span data-i18n="passwordAgain">Passwort wiederholen</span>
           <input type="password" name="password2" autocomplete="new-password" minlength="8" required>
         </label>
-        <label class="check-row">
-          <input type="checkbox" name="stay" checked>
-          <span data-i18n="staySignedIn">Angemeldet bleiben</span>
-        </label>
-        <label class="check-row">
-          <input type="checkbox" name="creatorRequest">
-          <span data-i18n="creatorApply">Ich möchte als Creator geprüft werden</span>
-        </label>
+        <div class="choice-stack">
+          <label class="choice-card">
+            <input type="checkbox" name="stay" checked>
+            <span><strong data-i18n="staySignedIn">Angemeldet bleiben</strong><small data-i18n="stayHint">Dieses Gerät merkt sich die Anmeldung.</small></span>
+          </label>
+          <label class="choice-card">
+            <input type="checkbox" name="creatorRequest">
+            <span><strong data-i18n="creatorApply">Ich möchte als Creator geprüft werden</strong><small data-i18n="creatorChoiceHint">Die Rolle gilt erst nach Prüfung.</small></span>
+          </label>
+        </div>
         <label data-creator-channel hidden>
           <span data-i18n="creatorChannel">Kanal</span>
           <textarea name="channel" minlength="8" maxlength="160"></textarea>
+          <small data-i18n="creatorHint">Zum Beispiel ein Kanalname. Eine E-Mail gehört hier nicht hin.</small>
         </label>
-        <p class="fine" data-i18n="creatorHint">Zum Beispiel ein Kanalname. Die Rolle gilt erst nach Prüfung in der Verwaltung. Eine E-Mail gehört hier nicht hin.</p>
         <button class="button button-primary" type="submit" data-i18n="registerSubmit">Konto anlegen</button>
         <p class="status" data-auth-status role="status"></p>
       </form>
@@ -95,10 +98,10 @@
   <script src="js/config.public.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/auth.js?v=4"></script>
+  <script src="js/utils.js?v=4"></script>
+  <script src="js/auth.js?v=5"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=21"></script>
+  <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
       authLeadCreate: "Join the BunDeal community and create your own deals.",
       authIdentifier: "Username or email",
       authEmail: "Email", authPassword: "Password", authPasswordAgain: "Repeat password",
-      authUsername: "Username, optional", authDisplayName: "Display name, optional", authStay: "Stay signed in", authNext: "Continue",
+      authUsername: "Username", authUsernameHint: "Required. 3 to 30 letters, digits or underscore. This name appears on your deals.", authStay: "Stay signed in", authNext: "Continue",
       authRegister: "Create account", authSwitchRegister: "No account yet? Register",
       authSwitchLogin: "Already registered? Log in", authClose: "Close",
       authFailed: "Username, email or password is not correct.",
@@ -22,7 +22,7 @@
       authConfirm: "Check your inbox and confirm the email. Then you can sign in.",
       authPasswordShort: "The password needs at least 8 characters.",
       authMismatch: "The passwords do not match.",
-      authUsernameInvalid: "The username needs 3 to 30 characters: lowercase letters, digits and underscore.",
+      authUsernameInvalid: "The username is required: 3 to 30 letters, digits or underscores.",
       navCategories: "Categories", navDealType: "Deal type", navAllCategories: "All categories", navAllDeals: "All deals",
       inviteTitle: "Invite friends to BunDeal",
       inviteLead: "Your personal link. Someone who registers through it stays linked to you. On selected offers you receive 10% of your friend's cashback. Their cashback stays the same.",
@@ -40,7 +40,7 @@
       authLeadCreate: "Werde Teil der BunDeal-Community und erstelle deine eigenen Deals.",
       authIdentifier: "Benutzername oder E-Mail",
       authEmail: "E-Mail", authPassword: "Passwort", authPasswordAgain: "Passwort wiederholen",
-      authUsername: "Nutzername, optional", authDisplayName: "Anzeigename, optional", authStay: "Angemeldet bleiben", authNext: "Weiter",
+      authUsername: "Nutzername", authUsernameHint: "Pflicht. 3 bis 30 Zeichen: Buchstaben, Zahlen und Unterstrich. So erscheint der Name auf deinen Deals.", authStay: "Angemeldet bleiben", authNext: "Weiter",
       authRegister: "Konto anlegen", authSwitchRegister: "Noch kein Konto? Registrieren",
       authSwitchLogin: "Schon ein Konto? Einloggen", authClose: "Schließen",
       authFailed: "Benutzername, E-Mail oder Passwort ist nicht richtig.",
@@ -49,7 +49,7 @@
       authConfirm: "Prüfe dein Postfach und bestätige die E-Mail. Danach kannst du dich anmelden.",
       authPasswordShort: "Das Passwort braucht mindestens 8 Zeichen.",
       authMismatch: "Die Passwörter stimmen nicht überein.",
-      authUsernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich.",
+      authUsernameInvalid: "Der Nutzername ist Pflicht: 3 bis 30 Zeichen aus Buchstaben, Zahlen und Unterstrich.",
       navCategories: "Kategorien", navDealType: "Deal-Art", navAllCategories: "Alle Kategorien", navAllDeals: "Alle Deals",
       inviteTitle: "Freunde zu BunDeal einladen",
       inviteLead: "Dein persönlicher Link. Wer sich darüber registriert, bleibt dir zugeordnet. Bei ausgewählten Angeboten erhältst du 10 % vom Cashback deines Freundes. Sein Cashback bleibt gleich.",
@@ -581,6 +581,8 @@
     var idLabel = form.querySelector("[data-auth-id-label]");
     var idInput = form.querySelector("[name='email']");
     if (extra) extra.hidden = mode !== "register";
+    var nameInput = form.querySelector("[name='username']");
+    if (nameInput) nameInput.required = mode === "register";
     if (submit) submit.textContent = mode === "register" ? copy.authRegister : copy.authNext;
     if (toggle) toggle.textContent = mode === "register" ? copy.authSwitchLogin : copy.authSwitchRegister;
     if (idLabel) idLabel.textContent = mode === "register" ? copy.authEmail : copy.authIdentifier;
@@ -645,16 +647,15 @@
     var username = document.createElement("input");
     username.type = "text";
     username.name = "username";
-    username.autocomplete = "nickname";
+    username.autocomplete = "username";
     username.maxLength = 30;
-    var displayName = document.createElement("input");
-    displayName.type = "text";
-    displayName.name = "displayName";
-    displayName.autocomplete = "name";
-    displayName.maxLength = 80;
+    username.spellcheck = false;
+    var usernameHint = document.createElement("small");
+    usernameHint.textContent = copy.authUsernameHint;
+    var usernameField = fieldLabel(copy.authUsername, username);
+    usernameField.appendChild(usernameHint);
     extra.appendChild(fieldLabel(copy.authPasswordAgain, password2));
-    extra.appendChild(fieldLabel(copy.authUsername, username));
-    extra.appendChild(fieldLabel(copy.authDisplayName, displayName));
+    extra.appendChild(usernameField);
     var stay = document.createElement("label");
     stay.className = "check-row";
     var stayBox = document.createElement("input");
@@ -722,15 +723,11 @@
         status.textContent = copy.authMismatch;
         return;
       }
-      var usernameValue = username.value.trim().toLowerCase();
-      var displayNameValue = displayName.value.trim();
-      var utils = window.bundealUtils || {};
-      if (mode === "register" && utils.usernameError && utils.usernameError(usernameValue)) {
+      var named = window.bundealUtils && window.bundealUtils.accountName
+        ? window.bundealUtils.accountName(username.value)
+        : null;
+      if (mode === "register" && !named) {
         status.textContent = copy.authUsernameInvalid;
-        return;
-      }
-      if (mode === "register" && utils.displayNameError && utils.displayNameError(displayNameValue)) {
-        status.textContent = copy.authRegisterFailed;
         return;
       }
       var previous = "1";
@@ -756,9 +753,10 @@
           return null;
         }
         if (mode === "register") {
-          var metadata = {};
-          if (usernameValue) metadata.username = usernameValue;
-          if (displayNameValue) metadata.display_name = displayNameValue;
+          var metadata = {
+            username: named.username,
+            display_name: named.display
+          };
           return api.auth.signUp({
             email: resolved,
             password: passwordValue,

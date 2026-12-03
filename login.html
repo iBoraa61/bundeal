@@ -7,7 +7,7 @@
   <title>Einloggen – BunDeal</title>
   <meta name="description" content="Bei BunDeal anmelden.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=67">
+  <link rel="stylesheet" href="css/styles.css?v=69">
 </head>
 <body data-auth-page="login">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -46,9 +46,9 @@
         <label><span data-i18n="password">Passwort</span>
           <input type="password" name="password" autocomplete="current-password" minlength="8" required>
         </label>
-        <label class="check-row">
+        <label class="choice-card">
           <input type="checkbox" name="stay" checked>
-          <span data-i18n="staySignedIn">Angemeldet bleiben</span>
+          <span><strong data-i18n="staySignedIn">Angemeldet bleiben</strong><small data-i18n="stayHint">Dieses Gerät merkt sich die Anmeldung.</small></span>
         </label>
         <button class="button button-primary" type="submit" data-i18n="loginSubmit">Einloggen</button>
         <p class="status" data-auth-status role="status"></p>
@@ -77,10 +77,10 @@
   <script src="js/config.public.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/auth.js?v=4"></script>
+  <script src="js/utils.js?v=4"></script>
+  <script src="js/auth.js?v=5"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=21"></script>
+  <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>
 </body>
 </html>

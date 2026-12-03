@@ -239,6 +239,9 @@
           input.type = "checkbox";
           input.checked = !!merchant[field[0]];
           boxes[field[0]] = input;
+          var toggle = document.createElement("i");
+          toggle.className = "switch-ui";
+          toggle.setAttribute("aria-hidden", "true");
           var text = document.createElement("span");
           var name = document.createElement("strong");
           name.textContent = field[1];
@@ -247,6 +250,7 @@
           text.appendChild(name);
           text.appendChild(hint);
           label.appendChild(input);
+          label.appendChild(toggle);
           label.appendChild(text);
           switches.appendChild(label);
         });
@@ -397,7 +401,7 @@
         sourceGrid.appendChild(basisLabel);
         article.appendChild(sourceGrid);
         var buyer = field(lang === "en" ? "Buyer %" : "Käufer %", bpsToPercent(saved.buyer_share_bps == null ? 3500 : saved.buyer_share_bps), shareGrid);
-        var referral = field(lang === "en" ? "Deal referral %" : "Deal-Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps), shareGrid);
+        var referral = field(lang === "en" ? "Referral %" : "Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps), shareGrid);
         var platform = field("BunDeal %", bpsToPercent(saved.platform_share_bps == null ? 5000 : saved.platform_share_bps), shareGrid);
         article.appendChild(shareGrid);
         var meter = document.createElement("div");
@@ -421,6 +425,9 @@
         var active = document.createElement("input");
         active.type = "checkbox";
         active.checked = !!saved.merchant_id && saved.active !== false;
+        var activeToggle = document.createElement("i");
+        activeToggle.className = "switch-ui";
+        activeToggle.setAttribute("aria-hidden", "true");
         var activeText = document.createElement("span");
         var activeName = document.createElement("strong");
         activeName.textContent = lang === "en" ? "Commission active" : "Provision aktiv";
@@ -429,6 +436,7 @@
         activeText.appendChild(activeName);
         activeText.appendChild(activeHint);
         activeLabel.appendChild(active);
+        activeLabel.appendChild(activeToggle);
         activeLabel.appendChild(activeText);
         article.appendChild(activeLabel);
         var noteField = document.createElement("label");
@@ -519,6 +527,15 @@
           ruleList.appendChild(line);
         });
         article.appendChild(ruleList);
+        function composerField(caption, control) {
+          var label = document.createElement("label");
+          label.className = "field-card";
+          var span = document.createElement("span");
+          span.textContent = caption;
+          label.appendChild(span);
+          label.appendChild(control);
+          return label;
+        }
         var kind = document.createElement("select");
         [
           ["existing_customer", lang === "en" ? "Existing customers" : "Bestandskunden"],
@@ -565,10 +582,10 @@
         });
         var composer = document.createElement("div");
         composer.className = "rule-composer";
-        composer.appendChild(kind);
-        composer.appendChild(priority);
-        composer.appendChild(category);
-        composer.appendChild(ruleRate);
+        composer.appendChild(composerField(lang === "en" ? "Kind" : "Art", kind));
+        composer.appendChild(composerField(lang === "en" ? "Priority" : "Priorität", priority));
+        composer.appendChild(composerField(lang === "en" ? "Category" : "Kategorie", category));
+        composer.appendChild(composerField(lang === "en" ? "Rate %" : "Satz %", ruleRate));
         composer.appendChild(add);
         article.appendChild(composer);
         list.appendChild(article);

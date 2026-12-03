@@ -7,7 +7,7 @@
   <title>Dein Konto – BunDeal</title>
   <meta name="description" content="Das eigene BunDeal-Konto.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=67">
+  <link rel="stylesheet" href="css/styles.css?v=69">
 </head>
 <body data-auth-page="dashboard">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -111,10 +111,8 @@
             </div>
             <form class="suggestion-form" data-auth-form="profile">
               <label><span data-i18n="username">Nutzername</span>
-                <input type="text" name="username" maxlength="30" spellcheck="false" autocomplete="nickname">
-              </label>
-              <label><span data-i18n="displayName">Anzeigename</span>
-                <input type="text" name="displayName" maxlength="80" autocomplete="nickname">
+                <input type="text" name="username" maxlength="30" minlength="3" spellcheck="false" autocomplete="username" required>
+                <small data-i18n="usernameHint">Pflicht. 3 bis 30 Zeichen: Buchstaben, Zahlen und Unterstrich. So erscheint der Name auf deinen Deals.</small>
               </label>
               <button class="button button-primary" type="submit" data-save-profile data-i18n="saveProfile">Angaben speichern</button>
             </form>
@@ -152,12 +150,12 @@
   <script src="js/config.public.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/auth.js?v=4"></script>
+  <script src="js/utils.js?v=4"></script>
+  <script src="js/auth.js?v=5"></script>
   <script src="js/cashback.js?v=6"></script>
   <script src="js/creator.js?v=3"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=21"></script>
+  <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>
 </body>
 </html>

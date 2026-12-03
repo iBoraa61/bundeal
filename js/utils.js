@@ -63,6 +63,12 @@
     return "";
   }
 
+  function accountName(value) {
+    var display = typeof value === "string" ? value.trim() : "";
+    if (!/^[A-Za-z0-9_]{3,30}$/.test(display)) return null;
+    return { display: display, username: display.toLowerCase() };
+  }
+
   function loginEmail(api, identifier) {
     var value = typeof identifier === "string" ? identifier.trim() : "";
     if (!api || !value) return Promise.resolve("");
@@ -103,6 +109,7 @@
     callbackUrl: callbackUrl,
     usernameError: usernameError,
     displayNameError: displayNameError,
+    accountName: accountName,
     loginEmail: loginEmail
   };
 })();
