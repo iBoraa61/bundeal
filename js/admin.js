@@ -217,33 +217,44 @@
       merchantRows = result.data || [];
       merchantRows.forEach(function (merchant) {
         var article = document.createElement("article");
-        article.className = "card";
+        article.className = "card permission-board";
         article.setAttribute("data-merchant-id", merchant.id);
-        var title = document.createElement("h3");
-        title.textContent = merchant.name;
         var notes = document.createElement("textarea");
         notes.value = merchant.approval_notes || "";
         notes.maxLength = 500;
         var fields = [
-          ["listing_allowed", lang === "en" ? "Normal deal" : "Normaler Deal"],
-          ["affiliate_tracking_allowed", "Tracking"],
-          ["cashback_allowed", "Cashback"],
-          ["creator_campaign_allowed", "Creator"],
-          ["deal_creator_reward_allowed", lang === "en" ? "Creator-of-deal note, not paid yet" : "Ersteller-Beteiligung merken, noch keine Auszahlung"]
+          ["listing_allowed", lang === "en" ? "Normal deal" : "Normaler Deal", lang === "en" ? "Shown as a regular offer" : "Erscheint als normales Angebot"],
+          ["affiliate_tracking_allowed", "Tracking", lang === "en" ? "Affiliate attribution" : "Affiliate-Zuordnung"],
+          ["cashback_allowed", "Cashback", lang === "en" ? "Buyer reward" : "Belohnung für den Käufer"],
+          ["creator_campaign_allowed", "Creator", lang === "en" ? "Campaigns allowed" : "Kampagnen möglich"],
+          ["deal_creator_reward_allowed", lang === "en" ? "Creator note" : "Ersteller-Beteiligung", lang === "en" ? "Remembered, not paid yet" : "Nur merken, noch keine Auszahlung"]
         ];
         var boxes = {};
-        article.appendChild(title);
+        var switches = document.createElement("div");
+        switches.className = "switch-grid";
         fields.forEach(function (field) {
           var label = document.createElement("label");
+          label.className = "switch-card";
           var input = document.createElement("input");
           input.type = "checkbox";
           input.checked = !!merchant[field[0]];
           boxes[field[0]] = input;
+          var toggle = document.createElement("i");
+          toggle.className = "switch-ui";
+          toggle.setAttribute("aria-hidden", "true");
+          var text = document.createElement("span");
+          var name = document.createElement("strong");
+          name.textContent = field[1];
+          var hint = document.createElement("small");
+          hint.textContent = field[2];
+          text.appendChild(name);
+          text.appendChild(hint);
           label.appendChild(input);
-          label.appendChild(document.createTextNode(" " + field[1]));
-          article.appendChild(label);
+          label.appendChild(toggle);
+          label.appendChild(text);
+          switches.appendChild(label);
         });
-        article.appendChild(notes);
+        article.appendChild(switches);
         var statuses = ["unchecked", "requested", "approved", "rejected", "disabled"];
         var statusLabel = {
           unchecked: lang === "en" ? "Not checked" : "Ungeprüft",
@@ -252,9 +263,13 @@
           rejected: lang === "en" ? "Rejected" : "Abgelehnt",
           disabled: lang === "en" ? "Disabled" : "Deaktiviert"
         };
+        var statusGrid = document.createElement("div");
+        statusGrid.className = "field-grid";
         function statusSelect(current, legend) {
           var label = document.createElement("label");
-          label.appendChild(document.createTextNode(legend + " "));
+          label.className = "field-card";
+          var caption = document.createElement("span");
+          caption.textContent = legend;
           var select = document.createElement("select");
           statuses.forEach(function (value) {
             var option = document.createElement("option");
@@ -263,15 +278,24 @@
             if (value === current) option.selected = true;
             select.appendChild(option);
           });
+          label.appendChild(caption);
           label.appendChild(select);
-          article.appendChild(label);
+          statusGrid.appendChild(label);
           return select;
         }
         var generalStatus = statusSelect(merchant.general_referral_status || "unchecked", lang === "en" ? "General invite" : "Allgemeine Einladung");
         var dealStatus = statusSelect(merchant.deal_referral_status || (merchant.referral_reward_allowed ? "approved" : "unchecked"), lang === "en" ? "Deal referral" : "Deal-Empfehlung");
+        article.appendChild(statusGrid);
+        var noteField = document.createElement("label");
+        noteField.className = "field-card";
+        var noteCaption = document.createElement("span");
+        noteCaption.textContent = lang === "en" ? "Internal note" : "Interne Notiz";
+        noteField.appendChild(noteCaption);
+        noteField.appendChild(notes);
+        article.appendChild(noteField);
         var button = document.createElement("button");
         button.type = "button";
-        button.className = "button button-secondary";
+        button.className = "button button-primary";
         button.textContent = lang === "en" ? "Save permissions" : "Freigaben speichern";
         button.addEventListener("click", function () {
           client().rpc("set_merchant_capabilities", {
@@ -339,25 +363,32 @@
       (results[0].data || []).forEach(function (merchant) {
         var saved = terms[merchant.id] || {};
         var article = document.createElement("article");
-        article.className = "card";
+        article.className = "card commission-board";
         article.setAttribute("data-merchant-id", merchant.id);
-        var title = document.createElement("h3");
-        title.textContent = merchant.name;
-        article.appendChild(title);
-        function field(labelText, value) {
+        var sourceGrid = document.createElement("div");
+        sourceGrid.className = "field-grid";
+        var shareGrid = document.createElement("div");
+        shareGrid.className = "field-grid is-shares";
+        function field(labelText, value, target) {
           var label = document.createElement("label");
-          label.appendChild(document.createTextNode(labelText + " "));
+          label.className = "field-card";
+          var caption = document.createElement("span");
+          caption.textContent = labelText;
           var input = document.createElement("input");
           input.value = value || "";
+          label.appendChild(caption);
           label.appendChild(input);
-          article.appendChild(label);
+          target.appendChild(label);
           return input;
         }
-        var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network);
-        var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id);
-        var rate = field(lang === "en" ? "Commission %" : "Provision %", saved.commission_rate_bps == null ? "" : bpsToPercent(saved.commission_rate_bps));
+        var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network, sourceGrid);
+        var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id, sourceGrid);
+        var rate = field(lang === "en" ? "Commission %" : "Provision %", saved.commission_rate_bps == null ? "" : bpsToPercent(saved.commission_rate_bps), sourceGrid);
         var basisLabel = document.createElement("label");
-        basisLabel.appendChild(document.createTextNode((lang === "en" ? "Basis" : "Grundlage") + " "));
+        basisLabel.className = "field-card";
+        var basisCaption = document.createElement("span");
+        basisCaption.textContent = lang === "en" ? "Basis" : "Grundlage";
+        basisLabel.appendChild(basisCaption);
         var basis = document.createElement("select");
         [["gross", lang === "en" ? "Gross" : "Brutto"], ["net", "Netto"]].forEach(function (choice) {
           var option = document.createElement("option");
@@ -367,24 +398,57 @@
           basis.appendChild(option);
         });
         basisLabel.appendChild(basis);
-        article.appendChild(basisLabel);
-        var buyer = field(lang === "en" ? "Buyer %" : "Käufer %", bpsToPercent(saved.buyer_share_bps == null ? 3500 : saved.buyer_share_bps));
-        var referral = field(lang === "en" ? "Deal referral %" : "Deal-Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps));
-        var platform = field("BunDeal %", bpsToPercent(saved.platform_share_bps == null ? 5000 : saved.platform_share_bps));
+        sourceGrid.appendChild(basisLabel);
+        article.appendChild(sourceGrid);
+        var buyer = field(lang === "en" ? "Buyer %" : "Käufer %", bpsToPercent(saved.buyer_share_bps == null ? 3500 : saved.buyer_share_bps), shareGrid);
+        var referral = field(lang === "en" ? "Referral %" : "Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps), shareGrid);
+        var platform = field("BunDeal %", bpsToPercent(saved.platform_share_bps == null ? 5000 : saved.platform_share_bps), shareGrid);
+        article.appendChild(shareGrid);
+        var meter = document.createElement("div");
+        meter.className = "share-meter";
+        meter.setAttribute("aria-hidden", "true");
+        var buyerBar = document.createElement("i");
+        buyerBar.className = "is-buyer";
+        var referralBar = document.createElement("i");
+        referralBar.className = "is-referral";
+        var platformBar = document.createElement("i");
+        platformBar.className = "is-platform";
+        meter.appendChild(buyerBar);
+        meter.appendChild(referralBar);
+        meter.appendChild(platformBar);
         var sum = document.createElement("p");
-        sum.className = "fine";
+        sum.className = "share-summary";
+        article.appendChild(meter);
         article.appendChild(sum);
         var activeLabel = document.createElement("label");
+        activeLabel.className = "switch-card";
         var active = document.createElement("input");
         active.type = "checkbox";
         active.checked = !!saved.merchant_id && saved.active !== false;
+        var activeToggle = document.createElement("i");
+        activeToggle.className = "switch-ui";
+        activeToggle.setAttribute("aria-hidden", "true");
+        var activeText = document.createElement("span");
+        var activeName = document.createElement("strong");
+        activeName.textContent = lang === "en" ? "Commission active" : "Provision aktiv";
+        var activeHint = document.createElement("small");
+        activeHint.textContent = lang === "en" ? "Used for future estimates" : "Gilt für spätere Schätzungen";
+        activeText.appendChild(activeName);
+        activeText.appendChild(activeHint);
         activeLabel.appendChild(active);
-        activeLabel.appendChild(document.createTextNode(lang === "en" ? " Active" : " Aktiv"));
+        activeLabel.appendChild(activeToggle);
+        activeLabel.appendChild(activeText);
         article.appendChild(activeLabel);
+        var noteField = document.createElement("label");
+        noteField.className = "field-card";
+        var noteCaption = document.createElement("span");
+        noteCaption.textContent = lang === "en" ? "Internal note" : "Interne Notiz";
         var notes = document.createElement("textarea");
         notes.maxLength = 500;
         notes.value = saved.notes || "";
-        article.appendChild(notes);
+        noteField.appendChild(noteCaption);
+        noteField.appendChild(notes);
+        article.appendChild(noteField);
         function showSum() {
           var parts = [percentToBps(buyer.value), percentToBps(referral.value), percentToBps(platform.value)];
           if (parts.some(function (part) { return part === null; })) {
@@ -393,9 +457,14 @@
           }
           var total = parts[0] + parts[1] + parts[2];
           var left = 10000 - total;
+          var scale = Math.max(total, 10000);
+          buyerBar.style.width = (parts[0] / scale * 100) + "%";
+          referralBar.style.width = (parts[1] / scale * 100) + "%";
+          platformBar.style.width = (parts[2] / scale * 100) + "%";
           sum.textContent = (lang === "en" ? "Together " : "Zusammen ") + bpsToPercent(total) + " %. " + (left < 0
             ? (lang === "en" ? "That is over 100%." : "Das liegt über 100 %.")
             : (lang === "en" ? "Unassigned " : "Nicht zugeordnet ") + bpsToPercent(left) + (lang === "en" ? "% stays with BunDeal." : " % bleiben bei BunDeal."));
+          sum.className = left < 0 ? "share-summary is-over" : "share-summary";
           return left >= 0;
         }
         [buyer, referral, platform].forEach(function (input) {
@@ -404,7 +473,7 @@
         showSum();
         var save = document.createElement("button");
         save.type = "button";
-        save.className = "button button-secondary";
+        save.className = "button button-primary";
         save.textContent = lang === "en" ? "Save commission" : "Provision speichern";
         save.addEventListener("click", function () {
           if (!showSum()) {
@@ -436,10 +505,13 @@
         var ruleTitle = document.createElement("h4");
         ruleTitle.textContent = lang === "en" ? "Extra rules" : "Abweichende Regeln";
         article.appendChild(ruleTitle);
+        var ruleList = document.createElement("div");
+        ruleList.className = "rule-list";
         overrides.filter(function (row) { return row.merchant_id === merchant.id; }).forEach(function (row) {
-          var line = document.createElement("p");
-          line.className = "fine";
-          line.textContent = row.priority + " · " + row.condition_kind + (row.category_slug ? " · " + row.category_slug : "") + " · " + bpsToPercent(row.commission_rate_bps) + " %";
+          var line = document.createElement("div");
+          line.className = "rule-row";
+          var text = document.createElement("span");
+          text.textContent = row.priority + " · " + row.condition_kind + (row.category_slug ? " · " + row.category_slug : "") + " · " + bpsToPercent(row.commission_rate_bps) + " %";
           var remove = document.createElement("button");
           remove.type = "button";
           remove.className = "button button-secondary";
@@ -450,9 +522,20 @@
               if (!response.error) loadMerchantCommission();
             });
           });
-          article.appendChild(line);
-          article.appendChild(remove);
+          line.appendChild(text);
+          line.appendChild(remove);
+          ruleList.appendChild(line);
         });
+        article.appendChild(ruleList);
+        function composerField(caption, control) {
+          var label = document.createElement("label");
+          label.className = "field-card";
+          var span = document.createElement("span");
+          span.textContent = caption;
+          label.appendChild(span);
+          label.appendChild(control);
+          return label;
+        }
         var kind = document.createElement("select");
         [
           ["existing_customer", lang === "en" ? "Existing customers" : "Bestandskunden"],
@@ -497,11 +580,14 @@
             if (!response.error) loadMerchantCommission();
           });
         });
-        article.appendChild(kind);
-        article.appendChild(priority);
-        article.appendChild(category);
-        article.appendChild(ruleRate);
-        article.appendChild(add);
+        var composer = document.createElement("div");
+        composer.className = "rule-composer";
+        composer.appendChild(composerField(lang === "en" ? "Kind" : "Art", kind));
+        composer.appendChild(composerField(lang === "en" ? "Priority" : "Priorität", priority));
+        composer.appendChild(composerField(lang === "en" ? "Category" : "Kategorie", category));
+        composer.appendChild(composerField(lang === "en" ? "Rate %" : "Satz %", ruleRate));
+        composer.appendChild(add);
+        article.appendChild(composer);
         list.appendChild(article);
       });
       showSelectedMerchant();

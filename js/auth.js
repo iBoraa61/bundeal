@@ -31,16 +31,18 @@
       registerLead: "Der Empfehlungscode entsteht auf dem Server. Eine Creator-Rolle gilt erst nach Prüfung.",
       creatorApply: "Ich möchte als Creator geprüft werden",
       creatorChannel: "Kanal",
-      creatorHint: "Zum Beispiel ein Kanalname. Die Rolle gilt erst nach Prüfung in der Verwaltung. Eine E-Mail gehört hier nicht hin.",
+      creatorHint: "Zum Beispiel ein Kanalname. Eine E-Mail gehört hier nicht hin.",
       username: "Nutzername",
-      usernameHint: "Optional. 3 bis 30 Zeichen: Kleinbuchstaben, Zahlen und Unterstrich.",
-      displayName: "Anzeigename",
-      displayNameHint: "Optional, höchstens 80 Zeichen.",
+      usernameHint: "Pflicht. 3 bis 30 Zeichen: Buchstaben, Zahlen und Unterstrich. So erscheint der Name auf deinen Deals.",
+      stayHint: "Dieses Gerät merkt sich die Anmeldung.",
+      creatorChoiceHint: "Die Rolle gilt erst nach Prüfung.",
+      inviteBannerTitle: "Du bist eingeladen",
+      inviteBannerBody: "Nach der Registrierung bleibt diese Einladung deinem Konto zugeordnet.",
       passwordAgain: "Passwort wiederholen",
       registerSubmit: "Konto anlegen",
       passwordShort: "Das Passwort braucht mindestens 8 Zeichen.",
       passwordMismatch: "Die Passwörter stimmen nicht überein.",
-      usernameInvalid: "Der Nutzername braucht 3 bis 30 Zeichen aus Kleinbuchstaben, Zahlen und Unterstrich.",
+      usernameInvalid: "Der Nutzername ist Pflicht: 3 bis 30 Zeichen aus Buchstaben, Zahlen und Unterstrich.",
       displayNameInvalid: "Der Anzeigename darf höchstens 80 Zeichen haben.",
       usernameTaken: "Dieser Nutzername ist ungültig oder schon vergeben.",
       alreadyRegistered: "Für diese E-Mail gibt es schon ein Konto.",
@@ -121,16 +123,20 @@
       registerLead: "The referral code is created on the server. A creator role starts only after review.",
       creatorApply: "I want to be reviewed as a creator",
       creatorChannel: "Channel",
-      creatorHint: "For example a channel name. The role starts only after review. Do not put an email here.",
+      creatorHint: "For example a channel name. Do not put an email here.",
       username: "Username",
-      usernameHint: "Optional. 3 to 30 characters: lowercase letters, digits and underscore.",
+      usernameHint: "Required. 3 to 30 characters: letters, digits and underscore. This name appears on your deals.",
+      stayHint: "This device remembers the sign-in.",
+      creatorChoiceHint: "The role starts only after review.",
+      inviteBannerTitle: "You are invited",
+      inviteBannerBody: "After registration this invite stays linked to your account.",
       displayName: "Display name",
       displayNameHint: "Optional, at most 80 characters.",
       passwordAgain: "Repeat password",
       registerSubmit: "Create account",
       passwordShort: "The password needs at least 8 characters.",
       passwordMismatch: "The passwords do not match.",
-      usernameInvalid: "The username needs 3 to 30 lowercase letters, digits or underscores.",
+      usernameInvalid: "The username is required: 3 to 30 letters, digits or underscores.",
       displayNameInvalid: "The display name can have at most 80 characters.",
       usernameTaken: "This username is invalid or already taken.",
       alreadyRegistered: "An account already exists for this email.",
@@ -210,14 +216,20 @@
     var languageSwitch = document.querySelector("[data-language-switch]");
     var currentPage = window.location.pathname.split("/").pop() || "login.html";
     if (languageSwitch) {
+      var kept = new URLSearchParams();
+      ["einladung", "ref"].forEach(function (key) {
+        var value = (params.get(key) || "").toLowerCase();
+        if (/^[a-z0-9]{10}$/.test(value)) kept.set(key, value);
+      });
       if (lang === "en") {
         languageSwitch.textContent = "DE";
-        languageSwitch.setAttribute("href", currentPage);
+        languageSwitch.setAttribute("href", currentPage + (kept.toString() ? "?" + kept.toString() : ""));
         languageSwitch.lang = "de";
         languageSwitch.setAttribute("aria-label", "Zur deutschen Sprache");
       } else {
+        kept.set("lang", "en");
         languageSwitch.textContent = "EN";
-        languageSwitch.setAttribute("href", currentPage + "?lang=en");
+        languageSwitch.setAttribute("href", currentPage + "?" + kept.toString());
         languageSwitch.lang = "en";
         languageSwitch.setAttribute("aria-label", "Switch to English");
       }
@@ -329,6 +341,9 @@
     var form = document.querySelector("[data-auth-form='register']");
     var statusElement = document.querySelector("[data-auth-status]");
     if (!form) return;
+    var inviteCode = (params.get("einladung") || params.get("ref") || "").toLowerCase();
+    var inviteBanner = document.querySelector("[data-invite-banner]");
+    if (inviteBanner && /^[a-z0-9]{10}$/.test(inviteCode)) inviteBanner.hidden = false;
     var creatorToggle = form.querySelector("[name='creatorRequest']");
     var creatorChannel = form.querySelector("[data-creator-channel]");
     if (creatorToggle && creatorChannel) {
@@ -345,25 +360,21 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!requireClient(statusElement)) return;
-      var username = form.username.value.trim().toLowerCase();
-      var displayName = form.displayName.value.trim();
+      var named = utils.accountName ? utils.accountName(form.username.value) : null;
       var passwordError = passwordChecks(form.password.value, form.password2.value);
       if (passwordError) {
         setStatus(statusElement, passwordError, true);
         return;
       }
-      if (utils.usernameError(username)) {
+      if (!named) {
         setStatus(statusElement, t("usernameInvalid"), true);
         return;
       }
-      if (utils.displayNameError(displayName)) {
-        setStatus(statusElement, t("displayNameInvalid"), true);
-        return;
-      }
 
-      var metadata = {};
-      if (username) metadata.username = username;
-      if (displayName) metadata.display_name = displayName;
+      var metadata = {
+        username: named.username,
+        display_name: named.display
+      };
       if (form.creatorRequest && form.creatorRequest.checked) {
         var channel = form.channel.value.trim();
         if (channel.length < 8 || channel.length > 160) {
@@ -497,14 +508,9 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var username = form.username.value.trim().toLowerCase();
-      var displayName = form.displayName.value.trim();
-      if (utils.usernameError(username)) {
+      var named = utils.accountName ? utils.accountName(form.username.value) : null;
+      if (!named) {
         setStatus(statusElement, t("usernameInvalid"), true);
-        return;
-      }
-      if (utils.displayNameError(displayName)) {
-        setStatus(statusElement, t("displayNameInvalid"), true);
         return;
       }
       var button = form.querySelector("[data-save-profile]");
@@ -516,8 +522,8 @@
           return null;
         }
         return client().from("profiles").update({
-          username: username || null,
-          display_name: displayName || null
+          username: named.username,
+          display_name: named.display
         }).eq("id", session.user.id);
       }).then(function (updateResult) {
         button.disabled = false;
@@ -685,8 +691,7 @@
         setStatus(statusElement, t("profileFailed"), true);
         return;
       }
-      form.username.value = profileResult.data.username || "";
-      form.displayName.value = profileResult.data.display_name || "";
+      form.username.value = profileResult.data.display_name || profileResult.data.username || "";
       renderDashboardAvatar(profileResult.data, session);
       if (referral) referral.value = profileResult.data.referral_code || "";
       var roles = roleResult.data || [];
