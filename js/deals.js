@@ -105,6 +105,7 @@
       infoExample: "Rechenbeispiel ansehen",
       clearMerchant: "Alle Händler",
       estimateNote: "Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.",
+      affiliateNote: "Anzeige. „Zum Deal“ führt über einen Affiliate-Link zum Händler. BunDeal kann dafür eine Provision erhalten. Der Preis im Shop steigt dadurch nicht. Cookies des Partnernetzwerks und des Shops werden nur nach deiner Einwilligung gesetzt.",
       loginToBuy: "Einloggen und zum Händler",
       buy: "Zum Händler",
       suggest: "Deal vorschlagen",
@@ -214,6 +215,7 @@
       infoExample: "See the worked example",
       clearMerchant: "All merchants",
       estimateNote: "Cashback comes only from confirmed commission. A shown estimate is not a promise.",
+      affiliateNote: "Advertisement. “To the deal” continues through an affiliate link. BunDeal can receive a commission. The shop price does not increase. Cookies of the partner network and the shop are set only after you consent.",
       loginToBuy: "Sign in and continue to the merchant",
       buy: "Continue to the merchant",
       suggest: "Suggest a deal",
@@ -701,6 +703,11 @@
     var campaign = query.get("c") || "";
     if (!/^[a-z0-9]{10}$/.test(referrer)) referrer = "";
     if (!/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
+    if (!window.bundealConsent || !window.bundealConsent.allowsAffiliate()) {
+      if (window.bundealConsent) window.bundealConsent.open();
+      setStatus(window.bundealConsent ? window.bundealConsent.message() : (lang === "en" ? "The shop link needs your consent to affiliate cookies." : "Für den Händler-Link brauchst du die Einwilligung zu Affiliate-Cookies."), true);
+      return;
+    }
     if (button) button.disabled = true;
     api.auth.getSession().then(function (result) {
       if (!result.data.session) {

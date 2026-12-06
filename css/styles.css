@@ -4127,3 +4127,60 @@ button.offer-pill {
   .invite-person { align-items: flex-start; }
   .concept-invite figcaption { padding-left: 16px; padding-right: 16px; }
 }
+
+.cookie-banner {
+  position: fixed;
+  z-index: 100;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(720px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgba(7, 20, 58, 0.16);
+}
+
+.cookie-banner p {
+  margin: 0 0 14px;
+}
+
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cookie-actions .button {
+  width: auto;
+}
+
+.footer-cookie {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.affiliate-note {
+  margin-top: 8px;
+}
+
+.legal ul {
+  margin: 8px 0 16px;
+  padding-left: 1.2em;
+}
+
+.legal li + li {
+  margin-top: 6px;
+}

@@ -15,6 +15,11 @@
       if (status) status.textContent = lang === "en" ? "This deal is not available." : "Dieser Deal ist nicht verfügbar.";
       return;
     }
+    if (!window.bundealConsent || !window.bundealConsent.allowsAffiliate()) {
+      if (window.bundealConsent) window.bundealConsent.open();
+      if (status) status.textContent = window.bundealConsent ? window.bundealConsent.message() : (lang === "en" ? "The shop link needs your consent to affiliate cookies." : "Für den Händler-Link brauchst du die Einwilligung zu Affiliate-Cookies.");
+      return;
+    }
     if (!/^[a-z0-9]{10}$/.test(referrer)) referrer = "";
     if (!/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
 
