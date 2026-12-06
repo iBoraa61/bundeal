@@ -18,6 +18,7 @@
   var advertiserAnswers = [];
   var selectedMerchantId = "";
   var currentIsSuperadmin = false;
+  var currentUserId = "";
   var merchantRows = [];
 
   function setMetric(name, value) {
@@ -75,6 +76,7 @@
         window.location.assign("login.html?next=admin.html" + (lang === "en" ? "&lang=en" : ""));
         return false;
       }
+      currentUserId = session.user.id;
       return client().from("user_roles").select("role").eq("user_id", session.user.id);
     }).then(function (result) {
       if (result === false) return false;
@@ -1397,45 +1399,61 @@
         var isSuper = roles.indexOf("superadmin") !== -1;
         var isAdmin = isSuper || roles.indexOf("admin") !== -1;
         var article = document.createElement("article");
-        article.className = "card";
-        var title = document.createElement("h3");
+        article.className = "user-card";
+        var header = document.createElement("header");
+        var title = document.createElement("strong");
         title.textContent = row.display_name || row.username || row.email;
-        var mail = document.createElement("p");
-        mail.textContent = row.email || "";
-        var badge = document.createElement("p");
-        badge.className = "fine";
+        var badge = document.createElement("span");
+        badge.className = "user-role" + (isSuper ? " is-super" : (isAdmin ? " is-admin" : ""));
         badge.textContent = isSuper
           ? "Superadmin"
-          : (isAdmin ? (lang === "en" ? "Admin" : "Admin") : (lang === "en" ? "User" : "Nutzer"));
+          : (isAdmin ? "Admin" : (lang === "en" ? "User" : "Nutzer"));
+        header.appendChild(title);
+        header.appendChild(badge);
+        var mail = document.createElement("p");
+        mail.className = "user-mail";
+        mail.textContent = row.email || "";
+        var nameField = document.createElement("label");
+        nameField.className = "field-card";
+        var nameCaption = document.createElement("span");
+        nameCaption.textContent = lang === "en" ? "Name" : "Name";
         var name = document.createElement("input");
-        name.value = row.display_name || "";
-        name.maxLength = 80;
-        name.setAttribute("aria-label", lang === "en" ? "Display name" : "Anzeigename");
-        var username = document.createElement("input");
-        username.value = row.username || "";
-        username.maxLength = 30;
-        username.spellcheck = false;
-        username.setAttribute("aria-label", lang === "en" ? "Username" : "Nutzername");
+        name.value = row.display_name || row.username || "";
+        name.maxLength = 30;
+        name.required = true;
+        name.spellcheck = false;
+        name.setAttribute("aria-label", lang === "en" ? "Name" : "Name");
+        nameField.appendChild(nameCaption);
+        nameField.appendChild(name);
+        var actions = document.createElement("div");
+        actions.className = "user-actions";
         var save = document.createElement("button");
         save.type = "button";
-        save.className = "button button-secondary";
+        save.className = "button button-primary";
         save.textContent = lang === "en" ? "Save name" : "Namen speichern";
         save.addEventListener("click", function () {
+          var named = window.bundealUtils && window.bundealUtils.accountName
+            ? window.bundealUtils.accountName(name.value)
+            : null;
+          if (!named) {
+            status(lang === "en"
+              ? "The name needs 3 to 30 letters, digits or underscores."
+              : "Der Name braucht 3 bis 30 Zeichen aus Buchstaben, Zahlen und Unterstrich.", true);
+            return;
+          }
           client().rpc("update_managed_user", {
             p_user_id: row.user_id,
-            p_username: username.value.trim(),
-            p_display_name: name.value.trim()
+            p_username: named.username,
+            p_display_name: named.display
           }).then(function (response) {
             status(response.error ? (lang === "en" ? "The name was not saved." : "Der Name wurde nicht gespeichert.") : (lang === "en" ? "Name saved." : "Name gespeichert."), !!response.error);
             if (!response.error) loadManagedUsers();
           });
         });
-        article.appendChild(title);
+        article.appendChild(header);
         article.appendChild(mail);
-        article.appendChild(badge);
-        article.appendChild(name);
-        article.appendChild(username);
-        article.appendChild(save);
+        article.appendChild(nameField);
+        actions.appendChild(save);
         if (!isSuper) {
           var toggle = document.createElement("button");
           toggle.type = "button";
@@ -1459,7 +1477,7 @@
               if (!response.error) loadManagedUsers();
             });
           });
-          article.appendChild(toggle);
+          actions.appendChild(toggle);
         }
         var reset = document.createElement("button");
         reset.type = "button";
@@ -1485,7 +1503,38 @@
             status(response.error ? (lang === "en" ? "The reset link was not sent." : "Der Reset-Link wurde nicht gesendet.") : (lang === "en" ? "Reset email sent. The password stays hidden." : "Reset-E-Mail gesendet. Das Passwort bleibt verborgen."), !!response.error);
           });
         });
-        article.appendChild(reset);
+        actions.appendChild(reset);
+        if (!isSuper && row.user_id !== currentUserId) {
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button button-secondary is-danger";
+          remove.textContent = lang === "en" ? "Delete account" : "Konto löschen";
+          remove.addEventListener("click", function () {
+            confirmAction(
+              lang === "en" ? "Delete account" : "Konto löschen",
+              (lang === "en" ? "Delete " : "Konto löschen: ") + (row.display_name || row.username || row.email) + (row.email ? " (" + row.email + ")" : "") + (lang === "en" ? "? This cannot be undone." : "? Das kann nicht rückgängig gemacht werden."),
+              lang === "en" ? "Delete account" : "Endgültig löschen"
+            ).then(function (confirmed) {
+              if (!confirmed) return null;
+              return client().functions.invoke("admin-users", {
+                body: { action: "delete", user_id: row.user_id }
+              });
+            }).then(function (result) {
+              if (!result) return;
+              var code = result.data && result.data.error;
+              var failed = !!(result.error || !result.data || result.data.ok !== true);
+              var message = lang === "en" ? "The account was not deleted." : "Das Konto wurde nicht gelöscht.";
+              if (!failed) message = lang === "en" ? "Account deleted." : "Konto gelöscht.";
+              else if (code === "superadmin") message = lang === "en" ? "A superadmin account stays." : "Ein Superadmin-Konto bleibt.";
+              else if (code === "self") message = lang === "en" ? "You cannot delete your own account here." : "Das eigene Konto löschst du hier nicht.";
+              else if (code === "blocked") message = lang === "en" ? "This account still has deals or purchases." : "Dieses Konto hängt noch an Deals oder Käufen.";
+              status(message, failed);
+              if (!failed) loadManagedUsers();
+            });
+          });
+          actions.appendChild(remove);
+        }
+        article.appendChild(actions);
         list.appendChild(article);
       });
     });
@@ -1526,11 +1575,20 @@
       inviteForm.addEventListener("submit", function (event) {
         event.preventDefault();
         if (!currentIsSuperadmin) return;
+        var invited = window.bundealUtils && window.bundealUtils.accountName
+          ? window.bundealUtils.accountName(inviteForm.name.value)
+          : null;
+        if (!invited) {
+          status(lang === "en"
+            ? "The name needs 3 to 30 letters, digits or underscores."
+            : "Der Name braucht 3 bis 30 Zeichen aus Buchstaben, Zahlen und Unterstrich.", true);
+          return;
+        }
         client().functions.invoke("admin-users", {
           body: {
             action: "invite",
             email: inviteForm.email.value.trim(),
-            display_name: inviteForm.display_name.value.trim()
+            name: invited.display
           }
         }).then(function (result) {
           var failed = !result || result.error;

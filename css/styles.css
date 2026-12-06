@@ -2295,6 +2295,67 @@ body[data-page="admin"] .admin-panel > .card {
 .admin-callout span { font-size: 14px; }
 .admin-callout.is-critical { border-color: #efc7c7; background: #fff4f4; color: #842c2c; }
 
+body[data-page="admin"] [data-managed-users] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-form-card label small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.user-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid #e3e8f2;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(16, 28, 68, 0.05);
+}
+
+.user-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.user-card header strong {
+  color: var(--navy);
+  font: 800 18px/1.3 Nunito, sans-serif;
+}
+
+.user-role {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef1f6;
+  color: #52627a;
+  font: 800 12px/1.2 Nunito, sans-serif;
+}
+
+.user-role.is-admin { background: #f3f1ff; color: #473af6; }
+.user-role.is-super { background: #172033; color: #fff; }
+
+.user-mail {
+  margin: -4px 0 0;
+  color: #52627a;
+  font-size: 14px;
+}
+
+.user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-actions .button { min-height: 40px; }
+.user-actions .is-danger { color: #9b2c2c; border-color: #f0d0d0; background: #fff8f8; }
+
 .merchant-switch {
   padding: 8px;
   border: 1px solid var(--line);
@@ -4020,6 +4081,7 @@ button.offer-pill {
   }
   body[data-auth-page="dashboard"] .admin-nav button { flex: 0 0 auto; }
   body[data-auth-page="dashboard"] .account-grid { grid-template-columns: 1fr; }
+  body[data-page="admin"] [data-managed-users] { grid-template-columns: 1fr; }
   .admin-overview-grid { grid-template-columns: 1fr; }
 }
 
