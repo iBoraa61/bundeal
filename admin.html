@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=70">
+  <link rel="stylesheet" href="css/styles.css?v=71">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -318,12 +318,15 @@
           </section>
           <section class="admin-panel" data-admin-panel="users" data-superadmin-only hidden>
             <div class="admin-section-head">
-              <div><p class="eyebrow">Nur Superadmin</p><h2>Nutzer</h2><p>Namen, Adminrechte und Passwort-Reset. Ein Passwort wird hier nie angezeigt.</p></div>
+              <div><p class="eyebrow">Nur Superadmin</p><h2>Nutzer</h2><p>Ein Name für Anmeldung und Deal-Karten, dazu Adminrechte, Passwort-Reset und Löschen. Ein Passwort wird hier nie angezeigt.</p></div>
             </div>
             <form class="suggestion-form admin-form-card" data-user-invite-form>
               <h3>Nutzer einladen</h3>
               <label>E-Mail <input name="email" type="email" required></label>
-              <label>Anzeigename <input name="display_name" maxlength="80"></label>
+              <label>Name
+                <input name="name" maxlength="30" minlength="3" spellcheck="false" required>
+                <small>Pflicht. 3 bis 30 Zeichen: Buchstaben, Zahlen und Unterstrich. So erscheint der Name auf den Deals.</small>
+              </label>
               <button class="button button-primary" type="submit">Einladung senden</button>
             </form>
             <div class="admin-block">
@@ -364,7 +367,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=4"></script>
-  <script src="js/admin.js?v=20"></script>
+  <script src="js/admin.js?v=21"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=22"></script>
   <script src="js/site.js?v=7"></script>
