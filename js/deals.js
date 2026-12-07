@@ -81,6 +81,7 @@
       loadFailed: "Die Deals konnten nicht geladen werden.",
       priceLabel: "Du zahlst beim Händler",
       availableAt: "Verfügbar bei",
+      shippingIncluded: "inkl. Versand",
       publishedBy: "Veröffentlicht von",
       team: "BunDeal-Team",
       member: "Mitglied",
@@ -196,6 +197,7 @@
       loadFailed: "The deals could not be loaded.",
       priceLabel: "You pay the merchant",
       availableAt: "Available at",
+      shippingIncluded: "incl. shipping",
       publishedBy: "Published by",
       team: "BunDeal team",
       member: "Member",
@@ -628,6 +630,36 @@
     return link;
   }
 
+  function hasShipping(deal) {
+    if (!deal || deal.shipping_cents === null || deal.shipping_cents === undefined || deal.shipping_cents === "") return false;
+    var cents = Number(deal.shipping_cents);
+    return Number.isFinite(cents) && cents >= 0;
+  }
+
+  function shippingLine(deal) {
+    var line = document.createElement("p");
+    line.className = "deal-shipping";
+    var icon = document.createElement("span");
+    icon.className = "ship-icon";
+    icon.setAttribute("aria-hidden", "true");
+    var label = document.createElement("span");
+    label.textContent = t("shippingIncluded");
+    var price = document.createElement("span");
+    price.textContent = formatMoney(deal.shipping_cents, deal.currency);
+    line.appendChild(icon);
+    line.appendChild(label);
+    line.appendChild(price);
+    return line;
+  }
+
+  function metaDot() {
+    var dot = document.createElement("span");
+    dot.className = "deal-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.textContent = "·";
+    return dot;
+  }
+
   function priceStack(deal) {
     var block = document.createElement("div");
     block.className = "deal-price-row";
@@ -647,6 +679,10 @@
       was.appendChild(old);
       was.appendChild(off);
       block.appendChild(was);
+    }
+    if (hasShipping(deal)) {
+      block.appendChild(shippingLine(deal));
+      block.appendChild(metaDot());
     }
     var shop = document.createElement("p");
     shop.className = "deal-shop";
@@ -1274,7 +1310,7 @@
     setStatus(t("loading"), false);
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
-    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis";
+    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
     client().from("public_deals").select(columns + extra).order("published_at", { ascending: false }).then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(columns + ",offer_mode").order("published_at", { ascending: false });
@@ -1310,6 +1346,13 @@
     if (formatted.html) description.innerHTML = formatted.html;
     else description.textContent = formatted.text;
     document.querySelector("[data-deal-price]").textContent = formatMoney(deal.current_price_cents, deal.currency);
+    var shipping = document.querySelector("[data-deal-shipping]");
+    var shippingPrice = document.querySelector("[data-deal-shipping-price]");
+    var shippingDot = document.querySelector("[data-deal-dot]");
+    var showShipping = hasShipping(deal);
+    if (shipping) shipping.hidden = !showShipping;
+    if (shippingDot) shippingDot.hidden = !showShipping;
+    if (shippingPrice && showShipping) shippingPrice.textContent = formatMoney(deal.shipping_cents, deal.currency);
     var pay = document.querySelector("[data-deal-pay]");
     if (pay) {
       pay.replaceChildren(document.createTextNode(t("availableAt") + " "), merchantLink(deal));
@@ -1388,7 +1431,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis").eq("slug", slug).maybeSingle().then(function (result) {
+    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents").eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select("slug,title,description,merchant_name,category_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
       }

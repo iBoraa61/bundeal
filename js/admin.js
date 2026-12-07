@@ -794,7 +794,7 @@
   }
 
   function openDealEditor(id) {
-    client().from("deals").select("id,slug,title,description,product_image_url,merchant_id,current_price_cents,original_price_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle().then(function (result) {
+    client().from("deals").select("id,slug,title,description,product_image_url,merchant_id,current_price_cents,original_price_cents,shipping_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle().then(function (result) {
       var row = result && result.data;
       var form = document.querySelector("[data-deal-form]");
       if (result.error || !row || !form) {
@@ -808,6 +808,7 @@
       form.slug.value = row.slug || "";
       form.title.value = row.title || "";
       form.price.value = row.current_price_cents == null ? "" : String(row.current_price_cents);
+      form.shipping.value = row.shipping_cents == null ? "" : String(row.shipping_cents);
       form.original_price.value = row.original_price_cents == null ? "" : String(row.original_price_cents);
       form.image.value = row.product_image_url || "";
       form.offer_mode.value = row.offer_mode || "listing";
@@ -1778,12 +1779,18 @@
       var price = Number(form.price.value);
       var originalText = form.original_price.value.trim();
       var original = originalText ? Number(originalText) : null;
+      var shippingText = form.shipping.value.trim();
+      var shipping = shippingText ? Number(shippingText) : null;
       if (image && (image.length < 12 || image.length > 1000 || !/^https:\/\/[^\s<>"'\\@#]+$/.test(image))) {
         status(lang === "en" ? "The image address must be https." : "Die Bildadresse muss https sein.", true);
         return;
       }
       if (originalText && (!Number.isInteger(original) || original < price)) {
         status(lang === "en" ? "The previous shop price must be at least the current price." : "Der vorherige Shop-Preis muss mindestens der aktuelle Preis sein.", true);
+        return;
+      }
+      if (shippingText && (!Number.isInteger(shipping) || shipping < 0)) {
+        status(lang === "en" ? "Shipping must be a whole number of cents." : "Die Versandkosten müssen eine ganze Cent-Zahl sein.", true);
         return;
       }
       var editingId = editingDealId;
@@ -1805,7 +1812,8 @@
           p_currency: "EUR",
           p_image_url: image || null,
           p_offer_mode: form.offer_mode.value,
-          p_original_price_cents: original
+          p_original_price_cents: original,
+          p_shipping_cents: shipping
         };
         if (editingId) payload.p_deal_id = editingId;
         return client().rpc(editingId ? "update_published_deal" : "create_published_deal", payload);

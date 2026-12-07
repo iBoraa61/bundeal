@@ -14,6 +14,7 @@ declare
   seen_title text;
   seen_price bigint;
   seen_slug text;
+  seen_shipping bigint;
 begin
   insert into auth.users (
     instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -50,18 +51,19 @@ begin
 
   perform public.update_published_deal(
     deal, merchant, 'elektronik-technik', 'edit-deal-neu', 'Neuer Titel',
-    'Ein geaenderter ausreichend langer Text.', 159900, 'EUR', 'https://example.com/bild.png', 'listing', 189900
+    'Ein geaenderter ausreichend langer Text.', 159900, 'EUR', 'https://example.com/bild.png', 'listing', 189900, 490
   );
 
   execute 'reset role';
-  select category_slug, title, current_price_cents, slug
-    into seen_category, seen_title, seen_price, seen_slug
+  select category_slug, title, current_price_cents, slug, shipping_cents
+    into seen_category, seen_title, seen_price, seen_slug, seen_shipping
   from public.public_deals
   where id = deal;
   if seen_category is distinct from 'elektronik-technik'
      or seen_title is distinct from 'Neuer Titel'
      or seen_price is distinct from 159900
-     or seen_slug is distinct from 'edit-deal-neu' then
+     or seen_slug is distinct from 'edit-deal-neu'
+     or seen_shipping is distinct from 490 then
     raise exception 'published deal was not updated';
   end if;
 
