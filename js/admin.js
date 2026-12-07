@@ -20,6 +20,7 @@
   var currentIsSuperadmin = false;
   var currentUserId = "";
   var merchantRows = [];
+  var editingDealId = null;
 
   function setMetric(name, value) {
     var element = document.querySelector("[data-admin-metric='" + name + "']");
@@ -190,17 +191,66 @@
     });
     var categorySelect = document.querySelector("[data-category-select]");
     if (categorySelect) {
-      client().from("deal_categories").select("name,slug").order("name").then(function (result) {
+      var expectedCategories = [
+        { name: "Elektronik & Technik", slug: "elektronik-technik" },
+        { name: "Gaming & Spiele", slug: "gaming-spiele" },
+        { name: "Software & Streaming", slug: "software-streaming" },
+        { name: "Medien & Unterhaltung", slug: "medien-unterhaltung" },
+        { name: "Fashion & Accessoires", slug: "fashion-accessoires" },
+        { name: "Wohnen, Haus & Garten", slug: "wohnen-haus-garten" },
+        { name: "Drogerie & Beauty", slug: "drogerie-beauty" },
+        { name: "Essen & Trinken", slug: "essen-trinken" },
+        { name: "Baumarkt & Werkzeug", slug: "baumarkt-werkzeug" },
+        { name: "Baby & Kind", slug: "baby-kind" },
+        { name: "Spielzeug & Hobby", slug: "spielzeug-hobby" },
+        { name: "Sport & Outdoor", slug: "sport-outdoor" },
+        { name: "Reisen & Urlaub", slug: "reisen-urlaub" },
+        { name: "Tierbedarf", slug: "tierbedarf" },
+        { name: "Auto & Motorrad", slug: "auto-motorrad" },
+        { name: "Handy & Internet", slug: "handy-internet" },
+        { name: "Finanzen & Versicherungen", slug: "finanzen-versicherungen" },
+        { name: "Verträge & Dienstleistungen", slug: "vertraege-dienstleistungen" },
+        { name: "Tickets & Events", slug: "tickets-events" },
+        { name: "Allgemein", slug: "allgemein" }
+      ];
+      client().from("deal_categories").upsert(expectedCategories, { onConflict: "slug" }).then(function () {
+        return client().from("deal_categories").select("name,slug");
+      }).then(function (result) {
         if (!result.data || !result.data.length) return;
         var current = categorySelect.value || "allgemein";
+        var bySlug = {};
+        result.data.forEach(function (category) { bySlug[category.slug] = category.name; });
+        var groups = [
+          ["Tech & Gaming", ["elektronik-technik", "gaming-spiele", "software-streaming", "medien-unterhaltung"]],
+          ["Lifestyle & Home", ["fashion-accessoires", "wohnen-haus-garten", "drogerie-beauty", "essen-trinken", "baumarkt-werkzeug"]],
+          ["Familie & Freizeit", ["baby-kind", "spielzeug-hobby", "sport-outdoor", "reisen-urlaub", "tierbedarf"]],
+          ["Auto, Finanzen & Specials", ["auto-motorrad", "handy-internet", "finanzen-versicherungen", "vertraege-dienstleistungen", "tickets-events", "allgemein"]]
+        ];
+        var used = {};
         categorySelect.replaceChildren();
-        result.data.forEach(function (category) {
+        groups.forEach(function (group) {
+          var box = document.createElement("optgroup");
+          box.label = group[0];
+          group[1].forEach(function (slug) {
+            if (!bySlug[slug]) return;
+            used[slug] = true;
+            var option = document.createElement("option");
+            option.value = slug;
+            option.textContent = bySlug[slug];
+            box.appendChild(option);
+          });
+          if (box.children.length) categorySelect.appendChild(box);
+        });
+        Object.keys(bySlug).forEach(function (slug) {
+          if (used[slug]) return;
           var option = document.createElement("option");
-          option.value = category.slug;
-          option.textContent = category.name;
+          option.value = slug;
+          option.textContent = bySlug[slug];
           categorySelect.appendChild(option);
         });
-        categorySelect.value = current;
+        if ([].some.call(categorySelect.options, function (option) { return option.value === current; })) {
+          categorySelect.value = current;
+        }
       });
     }
     client().from("deals").select("id,title,slug").eq("status", "published").order("title").then(function (result) {
@@ -730,6 +780,49 @@
     });
   }
 
+  function setDealEditorMode(id) {
+    editingDealId = id || null;
+    var form = document.querySelector("[data-deal-form]");
+    if (!form) return;
+    var title = form.querySelector("[data-deal-form-title]");
+    var submit = form.querySelector("[data-deal-submit]");
+    var cancel = form.querySelector("[data-deal-cancel]");
+    var editing = !!editingDealId;
+    if (title) title.textContent = editing ? (lang === "en" ? "Edit deal" : "Deal ändern") : (lang === "en" ? "Publish deal" : "Deal veröffentlichen");
+    if (submit) submit.textContent = editing ? (lang === "en" ? "Save changes" : "Änderungen speichern") : (lang === "en" ? "Publish" : "Veröffentlichen");
+    if (cancel) cancel.hidden = !editing;
+  }
+
+  function openDealEditor(id) {
+    client().from("deals").select("id,slug,title,description,product_image_url,merchant_id,current_price_cents,original_price_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle().then(function (result) {
+      var row = result && result.data;
+      var form = document.querySelector("[data-deal-form]");
+      if (result.error || !row || !form) {
+        status(lang === "en" ? "The deal could not be opened." : "Der Deal konnte nicht geöffnet werden.", true);
+        return;
+      }
+      var categoryRow = row.deal_categories;
+      var category = categoryRow && (categoryRow.slug || (categoryRow[0] && categoryRow[0].slug));
+      setDealEditorMode(row.id);
+      form.merchant_id.value = row.merchant_id;
+      form.slug.value = row.slug || "";
+      form.title.value = row.title || "";
+      form.price.value = row.current_price_cents == null ? "" : String(row.current_price_cents);
+      form.original_price.value = row.original_price_cents == null ? "" : String(row.original_price_cents);
+      form.image.value = row.product_image_url || "";
+      form.offer_mode.value = row.offer_mode || "listing";
+      if (category && [].some.call(form.category_slug.options, function (option) { return option.value === category; })) {
+        form.category_slug.value = category;
+      }
+      var editor = form.querySelector("[data-rich-text] .rich-editor");
+      if (editor && window.bundealUtils && window.bundealUtils.formatDescription) {
+        editor.innerHTML = window.bundealUtils.formatDescription(row.description || "").html;
+      }
+      renderPublishChecklist();
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function loadOfferModes() {
     var list = document.querySelector("[data-offer-modes]");
     if (!list) return;
@@ -788,6 +881,12 @@
           });
         });
         article.appendChild(title);
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "button button-secondary";
+        edit.textContent = lang === "en" ? "Edit" : "Bearbeiten";
+        edit.addEventListener("click", function () { openDealEditor(row.id); });
+        article.appendChild(edit);
         var current = document.createElement("p");
         current.className = "offer-pill is-" + (row.offer_mode || "referral");
         current.textContent = offerName(row.offer_mode);
@@ -1654,6 +1753,14 @@
     dealForm.offer_mode.addEventListener("change", renderPublishChecklist);
     renderPublishChecklist();
     bindRichText(dealForm);
+    var cancelEdit = dealForm.querySelector("[data-deal-cancel]");
+    if (cancelEdit) cancelEdit.addEventListener("click", function () {
+      editingDealId = null;
+      setDealEditorMode(null);
+      dealForm.reset();
+      clearRichText(dealForm);
+      renderPublishChecklist();
+    });
     dealForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
@@ -1679,13 +1786,16 @@
         status(lang === "en" ? "The previous shop price must be at least the current price." : "Der vorherige Shop-Preis muss mindestens der aktuelle Preis sein.", true);
         return;
       }
+      var editingId = editingDealId;
       confirmAction(
-        lang === "en" ? "Publish deal" : "Deal veröffentlichen",
-        (lang === "en" ? "Publish " : "") + form.title.value.trim() + (lang === "en" ? " now? Purchases remain disabled." : " jetzt veröffentlichen? Käufe bleiben gesperrt."),
-        lang === "en" ? "Publish" : "Veröffentlichen"
+        editingId ? (lang === "en" ? "Save deal" : "Deal speichern") : (lang === "en" ? "Publish deal" : "Deal veröffentlichen"),
+        editingId
+          ? form.title.value.trim() + (lang === "en" ? ": save these changes? Purchases remain disabled. A new slug changes the deal address." : ": diese Änderungen speichern? Käufe bleiben gesperrt. Ein neuer Slug ändert die Adresse des Deals.")
+          : (lang === "en" ? "Publish " : "") + form.title.value.trim() + (lang === "en" ? " now? Purchases remain disabled." : " jetzt veröffentlichen? Käufe bleiben gesperrt."),
+        editingId ? (lang === "en" ? "Save changes" : "Änderungen speichern") : (lang === "en" ? "Publish" : "Veröffentlichen")
       ).then(function (confirmed) {
         if (!confirmed) return;
-        return client().rpc("create_published_deal", {
+        var payload = {
           p_merchant_id: form.merchant_id.value,
           p_category_slug: form.category_slug.value,
           p_slug: form.slug.value.trim(),
@@ -1696,13 +1806,17 @@
           p_image_url: image || null,
           p_offer_mode: form.offer_mode.value,
           p_original_price_cents: original
-        });
+        };
+        if (editingId) payload.p_deal_id = editingId;
+        return client().rpc(editingId ? "update_published_deal" : "create_published_deal", payload);
       }).then(function (result) {
         if (!result) return;
         var reason = result.error && result.error.message;
         var saved = !result.error;
         var message = saved
-          ? (lang === "en" ? "Deal published. Purchase is still not possible." : "Deal veröffentlicht. Ein Kauf ist weiter nicht möglich.")
+          ? (editingId
+            ? (lang === "en" ? "Changes saved. Purchase is still not possible." : "Änderungen gespeichert. Ein Kauf ist weiter nicht möglich.")
+            : (lang === "en" ? "Deal published. Purchase is still not possible." : "Deal veröffentlicht. Ein Kauf ist weiter nicht möglich."))
           : reason === "partner matrix not confirmed"
             ? (lang === "en" ? "The partner matrix is not confirmed yet." : "Die Partner-Matrix ist noch nicht bestätigt.")
             : reason === "cashback not approved"
@@ -1711,9 +1825,19 @@
                 ? (lang === "en" ? "A referral is not approved in writing." : "Eine Empfehlung ist schriftlich nicht freigegeben.")
                 : reason === "offer mode not allowed"
                   ? (lang === "en" ? "This merchant does not allow that offer type." : "Dieser Händler hat diese Angebotsart nicht freigegeben.")
-                  : (lang === "en" ? "Deal was not published." : "Der Deal wurde nicht veröffentlicht.");
+                  : reason === "deal slug already used"
+                    ? (lang === "en" ? "That slug is already used." : "Diesen Slug gibt es schon.")
+                    : reason === "invalid deal slug"
+                      ? (lang === "en" ? "The slug may only use lowercase letters, digits and hyphens." : "Der Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten.")
+                      : reason === "category not available"
+                        ? (lang === "en" ? "That category is not available." : "Diese Kategorie gibt es nicht.")
+                        : (editingId
+                          ? (lang === "en" ? "The deal was not saved." : "Der Deal wurde nicht gespeichert.")
+                          : (lang === "en" ? "Deal was not published." : "Der Deal wurde nicht veröffentlicht."));
         status(message, !saved);
         if (!result.error) {
+          editingDealId = null;
+          setDealEditorMode(null);
           form.reset();
           clearRichText(form);
           loadMerchants();
