@@ -30,10 +30,19 @@
   }
 
   var banner = null;
+  var afterAllow = null;
 
   function open() {
     if (!banner) banner = build();
     banner.hidden = false;
+  }
+
+  function finish(choice) {
+    write(choice);
+    if (banner) banner.hidden = true;
+    var next = afterAllow;
+    afterAllow = null;
+    if (choice === "all" && typeof next === "function") next();
   }
 
   function build() {
@@ -50,16 +59,14 @@
     necessary.className = "button button-secondary";
     necessary.textContent = copy.necessary;
     necessary.addEventListener("click", function () {
-      write("necessary");
-      panel.hidden = true;
+      finish("necessary");
     });
     var all = document.createElement("button");
     all.type = "button";
     all.className = "button button-primary";
     all.textContent = copy.all;
     all.addEventListener("click", function () {
-      write("all");
-      panel.hidden = true;
+      finish("all");
     });
     var link = document.createElement("a");
     link.href = privacy + "#cookies";
@@ -97,7 +104,11 @@
   window.bundealConsent = {
     allowsAffiliate: function () { return read() === "all"; },
     open: open,
-    message: function () { return copy.need; }
+    message: function () { return copy.need; },
+    continueWith: function (fn) {
+      afterAllow = fn;
+      open();
+    }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountFooter);
