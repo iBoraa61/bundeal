@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=76">
+  <link rel="stylesheet" href="css/styles.css?v=77">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -114,6 +114,11 @@
                     <label>Website <input name="website" type="url" required></label>
                     <button class="button button-primary" type="submit">Händler speichern</button>
                   </form>
+                  <form class="suggestion-form admin-form-card" data-merchant-logo>
+                    <h3>Logo des gewählten Händlers</h3>
+                    <label>Logo-URL, nur https <input name="logo" type="url" data-merchant-logo-url placeholder="https://"></label>
+                    <button class="button button-secondary" type="submit">Logo speichern</button>
+                  </form>
                 </div>
                 <div class="merchant-section" data-merchant-panel="permissions">
                   <div class="admin-block">
@@ -169,7 +174,14 @@
               <label>Preis in Cent <input name="price" inputmode="numeric" required></label>
               <label>Versandkosten in Cent, optional <input name="shipping" inputmode="numeric"></label>
               <label>Vorheriger Shop-Preis in Cent, optional <input name="original_price" inputmode="numeric"></label>
-              <label>Bild-URL, optional, nur https <input name="image" type="url" inputmode="url"></label>
+              <fieldset class="gallery-fields">
+                <legend>Bilder, bis zu 5, nur https</legend>
+                <label>Bild 1 <input name="image" data-gallery-url type="url" inputmode="url"></label>
+                <label>Bild 2 <input data-gallery-url type="url" inputmode="url"></label>
+                <label>Bild 3 <input data-gallery-url type="url" inputmode="url"></label>
+                <label>Bild 4 <input data-gallery-url type="url" inputmode="url"></label>
+                <label>Bild 5 <input data-gallery-url type="url" inputmode="url"></label>
+              </fieldset>
               <label>Art
                 <select name="offer_mode" required>
                   <option value="listing" selected>Deal</option>
@@ -387,7 +399,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/admin.js?v=24"></script>
+  <script src="js/admin.js?v=25"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=24"></script>
   <script src="js/consent.js?v=2"></script>

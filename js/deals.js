@@ -93,6 +93,7 @@
       loadFailed: "Die Deals konnten nicht geladen werden.",
       priceLabel: "Du zahlst beim Händler",
       availableAt: "Verfügbar bei",
+      descriptionTitle: "Beschreibung",
       shippingIncluded: "inkl. Versand",
       publishedBy: "Veröffentlicht von",
       team: "BunDeal-Team",
@@ -220,6 +221,7 @@
       loadFailed: "The deals could not be loaded.",
       priceLabel: "You pay the merchant",
       availableAt: "Available at",
+      descriptionTitle: "Description",
       shippingIncluded: "incl. shipping",
       publishedBy: "Published by",
       team: "BunDeal team",
@@ -657,16 +659,28 @@
   function merchantLine(deal) {
     var name = deal.merchant_name || (lang === "en" ? "the shop" : "den Händler");
     var href = merchantHref(deal.merchant_slug);
-    var line = href ? document.createElement("a") : document.createElement("span");
-    if (href) {
-      line.className = "merchant-link";
-      line.href = href;
-    }
+    var line = document.createElement("span");
+    line.className = "merchant-line";
     line.appendChild(document.createTextNode(t("availableAt") + " "));
-    var strong = document.createElement("strong");
-    strong.textContent = name;
-    line.appendChild(strong);
+    if (href) {
+      var link = document.createElement("a");
+      link.className = "merchant-link";
+      link.href = href;
+      link.textContent = name;
+      line.appendChild(link);
+    } else {
+      var strong = document.createElement("strong");
+      strong.textContent = name;
+      line.appendChild(strong);
+    }
     return line;
+  }
+
+  function galleryUrls(deal) {
+    var source = deal && Array.isArray(deal.gallery_urls) && deal.gallery_urls.length
+      ? deal.gallery_urls
+      : (deal && deal.product_image_url ? [deal.product_image_url] : []);
+    return source.filter(function (url) { return safeImage(url); }).slice(0, 5);
   }
 
   function hasShipping(deal) {
@@ -791,10 +805,17 @@
     }).catch(function () { return ""; });
   }
 
-  function leaveForOffer(url) {
-    if (!safeHttps(url)) return false;
-    window.location.assign(url);
-    return true;
+  function leaveForOffer(url, popup) {
+    if (!safeHttps(url)) {
+      if (popup && !popup.closed) popup.close();
+      return false;
+    }
+    if (popup && !popup.closed) {
+      popup.location.href = url;
+      return true;
+    }
+    var opened = window.open(url, "_blank", "noopener,noreferrer");
+    return !!opened;
   }
 
   function offerFailed(button) {
@@ -820,6 +841,10 @@
     if (!/^[a-z0-9]{10}$/.test(referrer)) referrer = "";
     if (!/^[a-z0-9]{10}$/.test(campaign)) campaign = "";
     if (button) button.disabled = true;
+    var popup = window.open("", "_blank");
+    function release() {
+      if (button) button.disabled = false;
+    }
     api.auth.getSession().then(function (result) {
       if (!result.data.session) return null;
       return api.rpc("begin_affiliate_click", {
@@ -829,14 +854,19 @@
       });
     }).then(function (result) {
       var tracked = result && result.data && result.data.outbound_url;
-      if (result && !result.error && leaveForOffer(tracked)) return null;
+      if (result && !result.error && leaveForOffer(tracked, popup)) return null;
       return storedOfferUrl(slug);
     }).then(function (fallback) {
-      if (fallback === null || fallback === undefined) return;
-      if (!leaveForOffer(fallback)) offerFailed(button);
+      if (fallback === null || fallback === undefined) {
+        release();
+        return;
+      }
+      if (!leaveForOffer(fallback, popup)) offerFailed(button);
+      else release();
     }).catch(function () {
       storedOfferUrl(slug).then(function (fallback) {
-        if (!leaveForOffer(fallback)) offerFailed(button);
+        if (!leaveForOffer(fallback, popup)) offerFailed(button);
+        else release();
       });
     });
   }
@@ -1300,11 +1330,28 @@
   function paintMerchantTitle() {
     if (page !== "merchant") return;
     var heading = document.querySelector("[data-merchant-title]");
-    var match = catalog.filter(function (deal) { return deal.merchant_slug === filters.merchant; })[0];
+    var rows = catalog.filter(function (deal) { return deal.merchant_slug === filters.merchant; });
+    var match = rows[0];
     var name = match && match.merchant_name;
     var title = name || t("merchantTitle");
     if (heading) heading.textContent = title;
     document.title = title + " – BunDeal";
+    var count = document.querySelector("[data-merchant-count]");
+    if (count) count.textContent = rows.length + (lang === "en" ? (rows.length === 1 ? " offer" : " offers") : (rows.length === 1 ? " Angebot" : " Angebote"));
+    var logo = document.querySelector("[data-merchant-logo]");
+    var mark = document.querySelector("[data-merchant-mark]");
+    var src = match && safeImage(match.merchant_logo_url) ? match.merchant_logo_url : "";
+    if (logo) {
+      logo.hidden = !src;
+      if (src) {
+        logo.src = src;
+        logo.alt = title;
+      }
+    }
+    if (mark) {
+      mark.hidden = !!src;
+      mark.textContent = (name || title || "?").charAt(0).toUpperCase();
+    }
   }
 
   function showFiltered() {
@@ -1387,7 +1434,11 @@
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
     var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
-    client().from("public_deals").select(columns + extra).order("published_at", { ascending: false }).then(function (result) {
+    var visual = ",merchant_logo_url,gallery_urls";
+    client().from("public_deals").select(columns + extra + visual).order("published_at", { ascending: false }).then(function (result) {
+      if (result.error) return client().from("public_deals").select(columns + extra).order("published_at", { ascending: false });
+      return result;
+    }).then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(columns + ",offer_mode").order("published_at", { ascending: false });
       }
@@ -1483,16 +1534,66 @@
       estimate.hidden = false;
       estimate.textContent = offerNote(deal.offer_mode) + " " + t("estimateNote");
     }
+    var photos = galleryUrls(deal);
     var media = document.querySelector("[data-deal-media]");
-    if (media) media.className = "product-art deal-media is-" + offerMode(deal.offer_mode);
+    if (media) {
+      media.className = "product-art deal-media is-" + offerMode(deal.offer_mode);
+      media.classList.toggle("is-empty", !photos.length);
+      media.onclick = function () {
+        if (photos.length) openGallery(photos, 0, deal.title);
+      };
+    }
     var image = document.querySelector("[data-deal-image]");
-    if (image && safeImage(deal.product_image_url)) {
-      image.src = deal.product_image_url;
+    if (image && photos.length) {
+      image.src = photos[0];
       image.alt = deal.title;
       image.hidden = false;
-    } else if (media) {
-      media.classList.add("is-empty");
+    } else if (image) {
+      image.hidden = true;
     }
+    var thumbs = document.querySelector("[data-deal-thumbs]");
+    if (thumbs) {
+      thumbs.replaceChildren();
+      thumbs.hidden = photos.length < 2;
+      photos.forEach(function (url, index) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = index === 0 ? "is-on" : "";
+        var thumb = document.createElement("img");
+        thumb.src = url;
+        thumb.alt = "";
+        button.appendChild(thumb);
+        button.addEventListener("click", function (event) {
+          event.stopPropagation();
+          if (image) image.src = url;
+          thumbs.querySelectorAll("button").forEach(function (node) { node.classList.remove("is-on"); });
+          button.classList.add("is-on");
+          openGallery(photos, index, deal.title);
+        });
+        thumbs.appendChild(button);
+      });
+    }
+  }
+
+  function openGallery(urls, index, title) {
+    var dialog = document.querySelector("[data-gallery]");
+    var picture = document.querySelector("[data-gallery-image]");
+    if (!dialog || !picture || !urls.length) return;
+    var cursor = index || 0;
+    function show() {
+      picture.src = urls[cursor];
+      picture.alt = title || "";
+    }
+    dialog.querySelector("[data-gallery-prev]").onclick = function () {
+      cursor = (cursor + urls.length - 1) % urls.length;
+      show();
+    };
+    dialog.querySelector("[data-gallery-next]").onclick = function () {
+      cursor = (cursor + 1) % urls.length;
+      show();
+    };
+    show();
+    if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
   }
 
   function loadDetail() {
@@ -1505,8 +1606,14 @@
       setStatus(t("missing"), true);
       return;
     }
-    client().from("public_deals").select("slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents").eq("slug", slug).maybeSingle().then(function (result) {
+    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls";
+    client().from("public_deals").select(detailColumns).eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
+        return client().from("public_deals").select(detailColumns.replace(",merchant_logo_url,gallery_urls", "")).eq("slug", slug).maybeSingle();
+      }
+      return result;
+    }).then(function (result) {
+      if (result && result.error) {
         return client().from("public_deals").select("slug,title,description,merchant_name,category_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
       }
       return result;
@@ -1644,6 +1751,9 @@
     });
   }
 
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll(".zum-deal").forEach(function (button) { button.disabled = false; });
+  });
   applyI18n();
   window.bundealOpenMerchant = openMerchant;
   if (page === "deals" || page === "merchant") {
