@@ -125,6 +125,11 @@
     document.querySelectorAll("[data-merchant-pick]").forEach(function (button) {
       button.setAttribute("aria-current", button.getAttribute("data-merchant-pick") === selectedMerchantId ? "true" : "false");
     });
+    var logoInput = document.querySelector("[data-merchant-logo-url]");
+    if (logoInput) {
+      var picked = merchantRows.filter(function (merchant) { return merchant.id === selectedMerchantId; })[0];
+      logoInput.value = picked && picked.logo_url ? picked.logo_url : "";
+    }
   }
 
   function renderMerchantDirectory(merchants) {
@@ -278,7 +283,11 @@
   function loadMerchantCapabilities() {
     var list = document.querySelector("[data-merchant-capabilities]");
     if (!list) return;
-    client().from("merchants").select("id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes").order("name").then(function (result) {
+    var merchantColumns = "id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes,logo_url";
+    client().from("merchants").select(merchantColumns).order("name").then(function (result) {
+      if (result.error) return client().from("merchants").select(merchantColumns.replace(",logo_url", "")).order("name");
+      return result;
+    }).then(function (result) {
       list.replaceChildren();
       merchantRows = result.data || [];
       merchantRows.forEach(function (merchant) {
@@ -794,7 +803,12 @@
   }
 
   function openDealEditor(id) {
-    client().from("deals").select("id,slug,title,description,product_image_url,merchant_id,current_price_cents,original_price_cents,shipping_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle().then(function (result) {
+    client().from("deals").select("id,slug,title,description,product_image_url,gallery_urls,merchant_id,current_price_cents,original_price_cents,shipping_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle().then(function (result) {
+      if (result.error) {
+        return client().from("deals").select("id,slug,title,description,product_image_url,merchant_id,current_price_cents,original_price_cents,shipping_cents,offer_mode,deal_categories(slug)").eq("id", id).maybeSingle();
+      }
+      return result;
+    }).then(function (result) {
       var row = result && result.data;
       var form = document.querySelector("[data-deal-form]");
       if (result.error || !row || !form) {
@@ -810,7 +824,10 @@
       form.price.value = row.current_price_cents == null ? "" : String(row.current_price_cents);
       form.shipping.value = row.shipping_cents == null ? "" : String(row.shipping_cents);
       form.original_price.value = row.original_price_cents == null ? "" : String(row.original_price_cents);
-      form.image.value = row.product_image_url || "";
+      var photos = Array.isArray(row.gallery_urls) && row.gallery_urls.length ? row.gallery_urls : (row.product_image_url ? [row.product_image_url] : []);
+      form.querySelectorAll("[data-gallery-url]").forEach(function (input, index) {
+        input.value = photos[index] || "";
+      });
       form.offer_mode.value = row.offer_mode || "listing";
       if (category && [].some.call(form.category_slug.options, function (option) { return option.value === category; })) {
         form.category_slug.value = category;
@@ -1697,6 +1714,23 @@
         });
       });
     }
+    var logoForm = document.querySelector("[data-merchant-logo]");
+    if (logoForm) logoForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!selectedMerchantId) return;
+      var value = logoForm.logo.value.trim();
+      if (value && (value.length < 12 || value.length > 1000 || !/^https:\/\/[^\s<>"'\\@#]+$/.test(value))) {
+        status(lang === "en" ? "The logo address must be https." : "Die Logo-Adresse muss https sein.", true);
+        return;
+      }
+      client().rpc("set_merchant_logo", {
+        p_merchant_id: selectedMerchantId,
+        p_logo_url: value || null
+      }).then(function (result) {
+        status(result.error ? (lang === "en" ? "The logo was not saved." : "Das Logo wurde nicht gespeichert.") : (lang === "en" ? "Logo saved." : "Logo gespeichert."), !!result.error);
+        if (!result.error) loadMerchantCapabilities();
+      });
+    });
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
@@ -1775,14 +1809,23 @@
         return;
       }
       form.description.value = formatted.html;
-      var image = form.image.value.trim();
+      var images = [];
+      form.querySelectorAll("[data-gallery-url]").forEach(function (input) {
+        var value = input.value.trim();
+        if (value) images.push(value);
+      });
+      images = images.slice(0, 5);
+      var image = images[0] || "";
       var price = Number(form.price.value);
       var originalText = form.original_price.value.trim();
       var original = originalText ? Number(originalText) : null;
       var shippingText = form.shipping.value.trim();
       var shipping = shippingText ? Number(shippingText) : null;
-      if (image && (image.length < 12 || image.length > 1000 || !/^https:\/\/[^\s<>"'\\@#]+$/.test(image))) {
-        status(lang === "en" ? "The image address must be https." : "Die Bildadresse muss https sein.", true);
+      var badImage = images.some(function (url) {
+        return url.length < 12 || url.length > 1000 || !/^https:\/\/[^\s<>"'\\@#]+$/.test(url);
+      });
+      if (badImage) {
+        status(lang === "en" ? "Every image address must be https." : "Jede Bildadresse muss https sein.", true);
         return;
       }
       if (originalText && (!Number.isInteger(original) || original < price)) {
@@ -1842,16 +1885,25 @@
                         : (editingId
                           ? (lang === "en" ? "The deal was not saved." : "Der Deal wurde nicht gespeichert.")
                           : (lang === "en" ? "Deal was not published." : "Der Deal wurde nicht veröffentlicht."));
-        status(message, !saved);
-        if (!result.error) {
-          editingDealId = null;
-          setDealEditorMode(null);
-          form.reset();
-          clearRichText(form);
-          loadMerchants();
-          loadOfferModes();
-          renderPublishChecklist();
-        }
+        var dealId = saved ? (editingId || result.data) : null;
+        var gallerySave = saved && (images.length || editingId)
+          ? client().rpc("set_deal_gallery", { p_deal_id: dealId, p_urls: images })
+          : Promise.resolve(null);
+        gallerySave.then(function (gallery) {
+          var galleryFailed = gallery && gallery.error;
+          status(galleryFailed
+            ? (lang === "en" ? "The deal was saved, but the images were not." : "Der Deal ist gespeichert, die Bilder aber nicht.")
+            : message, !saved || !!galleryFailed);
+          if (!result.error && !galleryFailed) {
+            editingDealId = null;
+            setDealEditorMode(null);
+            form.reset();
+            clearRichText(form);
+            loadMerchants();
+            loadOfferModes();
+            renderPublishChecklist();
+          }
+        });
       });
     });
     document.querySelector("[data-link-form]").addEventListener("submit", function (event) {

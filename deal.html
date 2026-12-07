@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Deal – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=76">
+  <link rel="stylesheet" href="css/styles.css?v=77">
 </head>
 <body data-page="deal">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -58,8 +58,11 @@
   </header>
   <main id="inhalt">
     <div class="wrap deal-layout">
-      <div class="product-art deal-media is-empty" data-deal-media>
-        <img data-deal-image alt="" hidden>
+      <div class="deal-gallery">
+        <button class="product-art deal-media is-empty" type="button" data-deal-media>
+          <img data-deal-image alt="" hidden>
+        </button>
+        <div class="deal-thumbs" data-deal-thumbs hidden></div>
       </div>
       <div class="deal-copy">
         <div class="deal-headline">
@@ -95,6 +98,7 @@
       </div>
     </div>
     <section class="wrap deal-below">
+      <h2 class="description-title" data-i18n="descriptionTitle">Beschreibung</h2>
       <div class="rich-description" data-deal-description></div>
       <section class="community" data-community>
         <div class="comment-panel" id="kommentare">
@@ -132,6 +136,14 @@
       <span data-i18n="tabLogin">Einloggen</span>
     </a>
   </nav>
+  <dialog class="gallery-dialog" data-gallery>
+    <form method="dialog">
+      <button class="gallery-close" type="submit" aria-label="Schließen">×</button>
+    </form>
+    <button class="gallery-nav is-prev" type="button" data-gallery-prev aria-label="Vorheriges Bild">‹</button>
+    <img data-gallery-image alt="">
+    <button class="gallery-nav is-next" type="button" data-gallery-next aria-label="Nächstes Bild">›</button>
+  </dialog>
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
@@ -150,7 +162,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/deals.js?v=45"></script>
+  <script src="js/deals.js?v=46"></script>
   <script src="js/community.js?v=7"></script>
   <script src="js/tracking.js?v=2"></script>
   <script src="js/referrals.js?v=5"></script>

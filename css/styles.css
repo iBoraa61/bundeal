@@ -3577,9 +3577,12 @@ body[data-auth-page="dashboard"] .account-grid > label {
   text-decoration: none;
 }
 
+.merchant-line { color: inherit; }
+
 .deal-shop .merchant-link {
-  color: inherit;
-  font-weight: 700;
+  color: var(--navy);
+  font-weight: 800;
+  text-decoration: none;
 }
 
 .deal-shop .merchant-link strong {
@@ -4449,4 +4452,166 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
     line-height: 1;
   }
   .app-tabbar .burger-lines { margin-bottom: 2px; }
+}
+
+.description-title {
+  margin: 0;
+  font-family: Nunito, sans-serif;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+.description-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--deal), #8d84ff);
+}
+
+.deal-gallery { display: grid; gap: 10px; }
+.deal-thumbs {
+  display: flex;
+  gap: 8px;
+}
+.deal-thumbs button {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.deal-thumbs button.is-on { border-color: var(--deal); }
+.deal-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+button.product-art { width: 100%; cursor: zoom-in; color: inherit; }
+
+.gallery-dialog {
+  width: min(920px, calc(100vw - 32px));
+  height: min(720px, calc(100vh - 32px));
+  padding: 48px 64px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+}
+.gallery-dialog::backdrop { background: rgba(7, 20, 58, 0.72); }
+.gallery-dialog img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gallery-close,
+.gallery-nav {
+  position: absolute;
+  border: 0;
+  background: #fff;
+  color: var(--navy);
+  font: 700 28px/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+.gallery-close { top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; }
+.gallery-nav {
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.gallery-nav.is-prev { left: 12px; }
+.gallery-nav.is-next { right: 12px; }
+
+.merchant-hero {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(71, 58, 246, 0.14), transparent 28%),
+    linear-gradient(180deg, #fff, #f4f6fb);
+  border-bottom: 1px solid var(--line);
+}
+.merchant-hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 0;
+}
+.merchant-logo {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+}
+.merchant-logo img { width: 100%; height: 100%; object-fit: contain; }
+.merchant-logo span {
+  font: 800 36px/1 Nunito, sans-serif;
+  color: var(--deal);
+}
+.merchant-hero h1 { margin: 0; font-size: 40px; }
+.merchant-count { margin: 6px 0 0; color: var(--muted); font-weight: 700; }
+.merchant-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding-top: 22px;
+}
+.merchant-filters {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+.merchant-filters h2 { margin: 0; font-size: 18px; }
+.gallery-fields {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.gallery-fields legend { padding: 0 6px; font-weight: 800; }
+
+@media (max-width: 860px) {
+  .deal-grid .deal-media,
+  .product-art.deal-media {
+    height: 240px;
+    min-height: 240px;
+  }
+  .deal-media img,
+  .product-art img,
+  button.product-art img {
+    position: absolute;
+    inset: 12px;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    margin: auto;
+    object-fit: contain;
+  }
+  .deal-tools,
+  .deal-buy,
+  .share-tags,
+  [data-page="deal"] .actions {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .deal-grid .deal-foot { flex-direction: row; align-items: center; }
+  .share-coin { width: 42px; height: 42px; }
+  .deal-tools { overflow-x: auto; }
+  .merchant-layout { grid-template-columns: 1fr; }
+  .merchant-filters { position: static; }
+  .gallery-dialog { padding: 48px 16px; }
 }
