@@ -342,6 +342,22 @@
       link.querySelector("span").textContent = copy.signIn;
     }
     foot.appendChild(link);
+    var shelf = document.querySelector("[data-shelf-account]");
+    if (shelf) {
+      shelf.replaceChildren();
+      var shelfLink = document.createElement("a");
+      shelfLink.className = "shelf-login";
+      shelfLink.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
+      if (!signedIn) shelfLink.setAttribute("data-open-auth", "");
+      shelfLink.textContent = signedIn ? copy.account : (lang === "en" ? "Log in" : "Einloggen");
+      shelf.appendChild(shelfLink);
+    }
+    var appLogin = document.querySelector("[data-app-login]");
+    if (appLogin) {
+      appLogin.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
+      if (signedIn) appLogin.removeAttribute("data-open-auth");
+      else appLogin.setAttribute("data-open-auth", "");
+    }
   }
 
   function layoutHeader() {

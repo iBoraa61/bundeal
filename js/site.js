@@ -28,6 +28,12 @@
     toggle.addEventListener("click", function () {
       setNav(!nav.classList.contains("is-open"));
     });
+    var appMenu = document.querySelector("[data-app-menu]");
+    if (appMenu) {
+      appMenu.addEventListener("click", function () {
+        setNav(!nav.classList.contains("is-open"));
+      });
+    }
     backdrop.addEventListener("click", function () { setNav(false); });
     nav.addEventListener("click", function (event) {
       if (event.target.closest("a, [data-nav-close]")) setNav(false);
