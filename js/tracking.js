@@ -8,6 +8,10 @@
   button.addEventListener("click", function () {
     var utils = window.bundealUtils || {};
     var slug = utils.safeSlug ? utils.safeSlug(params.get("slug")) : "";
+    if (window.bundealOpenMerchant) {
+      window.bundealOpenMerchant(slug, button);
+      return;
+    }
     var referrer = params.get("ref") || "";
     var campaign = params.get("c") || "";
     var status = document.querySelector("[data-deal-status]");

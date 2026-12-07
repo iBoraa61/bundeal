@@ -88,7 +88,7 @@
 
   function currentKey() {
     var file = fileName();
-    if (file === "index.html" || file === "index-en.html" || file === "deals.html" || file === "deal.html") return "deals";
+    if (file === "index.html" || file === "index-en.html" || file === "deals.html" || file === "deal.html" || file === "haendler.html") return "deals";
     if (file === "was-ist-bundeal.html" || file === "about-en.html" || file === "beispiel-take3.html" || file === "example-en.html") return "about";
     if (file === "submit-deal.html") return "suggest";
     if (file === "impressum.html" || file === "legal-notice-en.html") return "legal";

@@ -3577,6 +3577,21 @@ body[data-auth-page="dashboard"] .account-grid > label {
   text-decoration: none;
 }
 
+.deal-shop .merchant-link {
+  color: inherit;
+  font-weight: 700;
+}
+
+.deal-shop .merchant-link strong {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.merchant-heading {
+  font-size: 32px;
+  margin: 4px 0 18px;
+}
+
 .merchant-link:hover { text-decoration: underline; }
 
 .publisher-avatar {
