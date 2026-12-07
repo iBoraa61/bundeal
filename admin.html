@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=72">
+  <link rel="stylesheet" href="css/styles.css?v=73">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -148,7 +148,23 @@
               <label>Händler <select name="merchant_id" data-merchant-select required></select></label>
               <label>Slug <input name="slug" required></label>
               <label>Titel <input name="title" required></label>
-              <label>Beschreibung <textarea name="description" required minlength="10"></textarea></label>
+              <div class="rich-field"><span>Beschreibung</span>
+                <div class="rich-text" data-rich-text>
+                  <div class="rich-toolbar" role="toolbar" aria-label="Beschreibung formatieren">
+                    <button type="button" data-rich="bold" aria-label="Fett"><b>B</b></button>
+                    <button type="button" data-rich="italic" aria-label="Kursiv"><i>I</i></button>
+                    <button type="button" data-rich="list">Liste</button>
+                    <button type="button" data-rich="numbers">1.</button>
+                    <button type="button" data-rich-font="display">Titel</button>
+                    <button type="button" class="swatch is-navy" data-rich-color="#07143a" aria-label="Navy"></button>
+                    <button type="button" class="swatch is-deal" data-rich-color="#473af6" aria-label="Violett"></button>
+                    <button type="button" class="swatch is-green" data-rich-color="#0b8f62" aria-label="Grün"></button>
+                    <button type="button" class="swatch is-ink" data-rich-color="#1b2437" aria-label="Schwarz"></button>
+                  </div>
+                  <div class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Was ist das Angebot und warum lohnt es sich?"></div>
+                  <textarea name="description" hidden></textarea>
+                </div>
+              </div>
               <label>Kategorie <select name="category_slug" data-category-select required><option value="allgemein">Allgemein</option></select></label>
               <label>Preis in Cent <input name="price" inputmode="numeric" required></label>
               <label>Vorheriger Shop-Preis in Cent, optional <input name="original_price" inputmode="numeric"></label>
@@ -366,8 +382,8 @@
   <script src="js/config.public.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
-  <script src="js/utils.js?v=4"></script>
-  <script src="js/admin.js?v=21"></script>
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/admin.js?v=22"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=22"></script>
   <script src="js/consent.js?v=1"></script>

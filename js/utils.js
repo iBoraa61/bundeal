@@ -102,6 +102,111 @@
     }, 1800);
   };
 
+  var DESCRIPTION_COLORS = {
+    "#07143a": "color-navy",
+    "rgb(7,20,58)": "color-navy",
+    "#473af6": "color-deal",
+    "rgb(71,58,246)": "color-deal",
+    "#0b8f62": "color-green",
+    "rgb(11,143,98)": "color-green",
+    "#1b2437": "color-ink",
+    "rgb(27,36,55)": "color-ink"
+  };
+
+  function looksFormatted(value) {
+    return /<\/?(?:p|br|strong|b|em|i|ul|ol|li|span|div|font)\b/i.test(value);
+  }
+
+  function colorClass(node) {
+    var existing = node.getAttribute("class") || "";
+    if (existing.indexOf("color-navy") !== -1) return "color-navy";
+    if (existing.indexOf("color-deal") !== -1) return "color-deal";
+    if (existing.indexOf("color-green") !== -1) return "color-green";
+    if (existing.indexOf("color-ink") !== -1) return "color-ink";
+    var raw = node.tagName === "FONT" ? (node.getAttribute("color") || "") : "";
+    if (!raw && node.getAttribute("style")) {
+      var match = node.getAttribute("style").match(/color:\s*([^;]+)/i);
+      raw = match ? match[1] : "";
+    }
+    return DESCRIPTION_COLORS[raw.replace(/\s+/g, "").toLowerCase()] || "";
+  }
+
+  function fontClass(node) {
+    var existing = node.getAttribute("class") || "";
+    var face = node.tagName === "FONT" ? (node.getAttribute("face") || "") : "";
+    if (!face && node.getAttribute("style")) {
+      var match = node.getAttribute("style").match(/font-family:\s*([^;]+)/i);
+      face = match ? match[1] : "";
+    }
+    if (existing.indexOf("font-display") !== -1 || /nunito/i.test(face)) return "font-display";
+    return "";
+  }
+
+  function applyLook(node, element) {
+    var classes = [];
+    var color = colorClass(node);
+    var font = fontClass(node);
+    if (color) classes.push(color);
+    if (font) classes.push(font);
+    if (classes.length) element.className = classes.join(" ");
+  }
+
+  function hasBlock(node) {
+    return !!node.querySelector("ul, ol, div, p");
+  }
+
+  function cleanDescription(source, target) {
+    Array.prototype.forEach.call(source.childNodes, function (node) {
+      if (node.nodeType === 3) {
+        target.appendChild(document.createTextNode(node.textContent));
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      var tag = node.tagName;
+      var next = null;
+      if (tag === "BR") {
+        target.appendChild(document.createElement("br"));
+        return;
+      }
+      if (tag === "B" || tag === "STRONG") next = document.createElement("strong");
+      else if (tag === "I" || tag === "EM") next = document.createElement("em");
+      else if (tag === "UL" || tag === "OL" || tag === "LI") next = document.createElement(tag.toLowerCase());
+      else if (tag === "SPAN" || tag === "FONT") next = document.createElement("span");
+      else if (tag === "DIV" || tag === "P") next = document.createElement(hasBlock(node) ? "div" : "p");
+      else {
+        cleanDescription(node, target);
+        return;
+      }
+      if (tag === "SPAN" || tag === "FONT" || tag === "DIV" || tag === "P") applyLook(node, next);
+      cleanDescription(node, next);
+      if ((next.tagName === "P" || next.tagName === "SPAN" || next.tagName === "STRONG" || next.tagName === "EM") && !next.textContent && !next.querySelector("br")) return;
+      target.appendChild(next);
+    });
+  }
+
+  function formatDescription(value) {
+    var raw = typeof value === "string" ? value : "";
+    var root = document.createElement("div");
+    if (!looksFormatted(raw)) {
+      raw.split(/\n{2,}/).forEach(function (block) {
+        var paragraph = document.createElement("p");
+        block.split("\n").forEach(function (line, index) {
+          if (index) paragraph.appendChild(document.createElement("br"));
+          paragraph.appendChild(document.createTextNode(line));
+        });
+        if (paragraph.textContent.trim()) root.appendChild(paragraph);
+      });
+    } else {
+      var template = document.createElement("template");
+      template.innerHTML = raw;
+      cleanDescription(template.content, root);
+    }
+    return {
+      html: root.innerHTML,
+      text: (root.textContent || "").replace(/\s+/g, " ").trim()
+    };
+  }
+
   window.bundealUtils = {
     safeNext: safeNext,
     safeSlug: safeSlug,
@@ -110,6 +215,7 @@
     usernameError: usernameError,
     displayNameError: displayNameError,
     accountName: accountName,
-    loginEmail: loginEmail
+    loginEmail: loginEmail,
+    formatDescription: formatDescription
   };
 })();
