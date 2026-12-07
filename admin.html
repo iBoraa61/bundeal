@@ -144,7 +144,7 @@
               <div><p class="eyebrow">Inhalte verwalten</p><h2>Deals &amp; Moderation</h2><p>Deals veröffentlichen, Vorschläge prüfen und Community-Inhalte moderieren.</p></div>
             </div>
             <form class="suggestion-form admin-form-card" data-deal-form>
-              <h2>Deal veröffentlichen</h2>
+              <h2 data-deal-form-title>Deal veröffentlichen</h2>
               <label>Händler <select name="merchant_id" data-merchant-select required></select></label>
               <label>Slug <input name="slug" required></label>
               <label>Titel <input name="title" required></label>
@@ -181,8 +181,11 @@
                 <h3>Checkliste</h3>
                 <ul data-checklist-items></ul>
               </div>
-              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Kauf ist weiter nicht möglich.</p>
-              <button class="button button-primary" type="submit">Veröffentlichen</button>
+              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Kauf ist weiter nicht möglich. Einen veröffentlichten Deal änderst du über Bearbeiten.</p>
+              <div class="actions">
+                <button class="button button-primary" type="submit" data-deal-submit>Veröffentlichen</button>
+                <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
+              </div>
             </form>
             <div class="admin-block">
               <h2>Art der Angebote</h2>
@@ -383,7 +386,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/admin.js?v=22"></script>
+  <script src="js/admin.js?v=23"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=23"></script>
   <script src="js/consent.js?v=1"></script>
