@@ -4185,6 +4185,63 @@ button.offer-pill {
   margin-top: 6px;
 }
 
+.deal-below {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.similar-deals { margin-top: 36px; }
+.similar-deals h2 { margin: 0 0 14px; font-size: 28px; }
+.similar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.similar-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  color: inherit;
+  text-decoration: none;
+}
+.similar-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+}
+.similar-card strong {
+  font-family: Nunito, sans-serif;
+  font-size: 16px;
+}
+.similar-card span {
+  color: var(--navy);
+  font-family: Nunito, sans-serif;
+  font-weight: 800;
+}
+
+.shelf-login-slot { display: none; }
+.app-tabbar { display: none; }
+
+.shelf-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid #d5dbe8;
+  color: var(--navy);
+  font: 800 14px/1 Nunito, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .rich-field { display: block; }
 body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
 .rich-field > span {
@@ -4251,3 +4308,104 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
 .rich-description ul,
 .rich-description ol { margin: 0 0 12px; padding-left: 1.2em; }
 .rich-description li + li { margin-top: 4px; }
+
+@media (max-width: 860px) {
+  .similar-grid { grid-template-columns: 1fr 1fr; }
+  body[data-page="deals"] .header-inner,
+  body[data-page="deal"] .header-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "brand search";
+    min-height: 58px;
+  }
+  body[data-page="deals"] .nav-toggle,
+  body[data-page="deal"] .nav-toggle,
+  body[data-page="deals"] .header-actions,
+  body[data-page="deal"] .header-actions,
+  body[data-page="deals"] .shelf-inner > .create-button {
+    display: none;
+  }
+  body[data-page="deals"] .brand,
+  body[data-page="deal"] .brand { grid-area: brand; }
+  body[data-page="deals"] .header-search,
+  body[data-page="deal"] .header-search { grid-area: search; }
+  body[data-page="deals"] .market-shelf,
+  body[data-page="deal"] .market-shelf {
+    background: var(--white);
+    border-top: 1px solid var(--line);
+  }
+  body[data-page="deals"] .shelf-inner,
+  body[data-page="deal"] .shelf-inner {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  body[data-page="deals"] .shelf-filters,
+  body[data-page="deal"] .shelf-filters {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 0;
+    min-width: 0;
+  }
+  body[data-page="deals"] .shelf-chip,
+  body[data-page="deal"] .shelf-chip {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  body[data-page="deals"] .shelf-login,
+  body[data-page="deal"] .shelf-login {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  body[data-page="deals"] .shelf-login-slot,
+  body[data-page="deal"] .shelf-login-slot {
+    display: block;
+    margin-left: auto;
+  }
+  body[data-page="deals"] .app-tabbar,
+  body[data-page="deal"] .app-tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    z-index: 80;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--white);
+  }
+  body[data-page="deals"],
+  body[data-page="deal"] { padding-bottom: 76px; }
+  body[data-page="deals"] .cookie-banner,
+  body[data-page="deal"] .cookie-banner { bottom: 84px; }
+  .app-tabbar a,
+  .app-tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--navy);
+    font: 700 11px/1 Nunito, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .app-tabbar .is-invite { color: #e86a12; }
+  .app-tabbar .is-create { color: var(--deal); }
+  .app-tabbar .app-plus {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .app-tabbar .burger-lines { margin-bottom: 2px; }
+}

@@ -106,6 +106,11 @@
       clearMerchant: "Alle Händler",
       estimateNote: "Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.",
       affiliateNote: "Anzeige. „Zum Deal“ führt über einen Affiliate-Link zum Händler. BunDeal kann dafür eine Provision erhalten. Der Preis im Shop steigt dadurch nicht. Cookies des Partnernetzwerks und des Shops werden nur nach deiner Einwilligung gesetzt.",
+      similarTitle: "Ähnliche Deals",
+      tabMenu: "Menü",
+      tabInvite: "Einladen",
+      tabCreate: "Erstellen",
+      tabLogin: "Einloggen",
       loginToBuy: "Einloggen und zum Händler",
       buy: "Zum Händler",
       suggest: "Deal vorschlagen",
@@ -216,6 +221,11 @@
       clearMerchant: "All merchants",
       estimateNote: "Cashback comes only from confirmed commission. A shown estimate is not a promise.",
       affiliateNote: "Advertisement. “To the deal” continues through an affiliate link. BunDeal can receive a commission. The shop price does not increase. Cookies of the partner network and the shop are set only after you consent.",
+      similarTitle: "Similar deals",
+      tabMenu: "Menu",
+      tabInvite: "Invite",
+      tabCreate: "Create",
+      tabLogin: "Log in",
       loginToBuy: "Sign in and continue to the merchant",
       buy: "Continue to the merchant",
       suggest: "Suggest a deal",
@@ -1389,6 +1399,60 @@
         return;
       }
       renderDetail(result.data);
+      loadSimilar(result.data);
+    });
+  }
+
+  function similarCard(deal) {
+    var href = "deal.html?slug=" + encodeURIComponent(deal.slug);
+    if (lang === "en") href += "&lang=en";
+    var link = document.createElement("a");
+    link.className = "similar-card";
+    link.href = href;
+    if (safeImage(deal.product_image_url)) {
+      var image = document.createElement("img");
+      image.src = deal.product_image_url;
+      image.alt = "";
+      link.appendChild(image);
+    }
+    var title = document.createElement("strong");
+    title.textContent = deal.title;
+    var price = document.createElement("span");
+    price.textContent = formatMoney(deal.current_price_cents, deal.currency);
+    link.appendChild(title);
+    link.appendChild(price);
+    return link;
+  }
+
+  function loadSimilar(deal) {
+    var section = document.querySelector("[data-similar]");
+    var list = document.querySelector("[data-similar-list]");
+    if (!section || !list || !client()) return;
+    var columns = "slug,title,current_price_cents,currency,product_image_url,category_slug";
+    function show(rows) {
+      var picks = (rows || []).filter(function (row) { return row.slug !== deal.slug; }).slice(0, 4);
+      list.replaceChildren();
+      if (!picks.length) {
+        section.hidden = true;
+        return;
+      }
+      section.hidden = false;
+      picks.forEach(function (row) { list.appendChild(similarCard(row)); });
+    }
+    var first = client().from("public_deals").select(columns).limit(8);
+    if (deal.category_slug) first = first.eq("category_slug", deal.category_slug);
+    first.then(function (result) {
+      var rows = result && result.data || [];
+      if (rows.some(function (row) { return row.slug !== deal.slug; })) {
+        show(rows);
+        return null;
+      }
+      return client().from("public_deals").select(columns).limit(8);
+    }).then(function (result) {
+      if (!result) return;
+      show(result.data || []);
+    }).catch(function () {
+      section.hidden = true;
     });
   }
 
