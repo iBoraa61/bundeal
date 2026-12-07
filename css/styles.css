@@ -4184,3 +4184,70 @@ button.offer-pill {
 .legal li + li {
   margin-top: 6px;
 }
+
+.rich-field { display: block; }
+body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
+.rich-field > span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--navy);
+  font-family: Nunito, sans-serif;
+  font-weight: 700;
+}
+.rich-text {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  overflow: hidden;
+}
+.rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+}
+.rich-toolbar button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d5dbe8;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rich-toolbar button.is-on { background: #ece9ff; border-color: var(--deal); color: var(--deal); }
+.rich-toolbar .swatch { min-width: 28px; width: 28px; padding: 0; border-radius: 999px; }
+.rich-toolbar .swatch.is-navy { background: #07143a; }
+.rich-toolbar .swatch.is-deal { background: #473af6; }
+.rich-toolbar .swatch.is-green { background: #0b8f62; }
+.rich-toolbar .swatch.is-ink { background: #1b2437; }
+.rich-editor {
+  min-height: 160px;
+  padding: 14px 16px;
+  outline: none;
+  font-family: "Source Sans 3", sans-serif;
+}
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+.rich-editor .font-display,
+.rich-description .font-display { font-family: Nunito, sans-serif; }
+.rich-editor .color-navy,
+.rich-description .color-navy { color: #07143a; }
+.rich-editor .color-deal,
+.rich-description .color-deal { color: #473af6; }
+.rich-editor .color-green,
+.rich-description .color-green { color: #0b8f62; }
+.rich-editor .color-ink,
+.rich-description .color-ink { color: #1b2437; }
+.rich-description p { margin: 0 0 10px; }
+.rich-description ul,
+.rich-description ol { margin: 0 0 12px; padding-left: 1.2em; }
+.rich-description li + li { margin-top: 4px; }

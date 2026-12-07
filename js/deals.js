@@ -543,7 +543,10 @@
   }
 
   function excerpt(value) {
-    var text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+    var formatted = window.bundealUtils && window.bundealUtils.formatDescription
+      ? window.bundealUtils.formatDescription(value)
+      : null;
+    var text = formatted ? formatted.text : (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
     if (text.length <= 160) return text;
     return text.slice(0, 157).trim() + "…";
   }
@@ -992,7 +995,10 @@
       if (filters.mode && offerMode(deal.offer_mode) !== filters.mode) return false;
       if (filters.merchant && deal.merchant_slug !== filters.merchant) return false;
       if (!query) return true;
-      var haystack = [deal.title, deal.description, deal.merchant_name, deal.category_name].join(" ").toLowerCase();
+      var descriptionText = window.bundealUtils && window.bundealUtils.formatDescription
+        ? window.bundealUtils.formatDescription(deal.description).text
+        : (deal.description || "");
+      var haystack = [deal.title, descriptionText, deal.merchant_name, deal.category_name].join(" ").toLowerCase();
       return haystack.indexOf(query) !== -1;
     });
   }
@@ -1286,7 +1292,13 @@
     }
     var eyebrow = document.querySelector("[data-deal-merchant]");
     if (eyebrow) eyebrow.hidden = true;
-    document.querySelector("[data-deal-description]").textContent = deal.description;
+    var description = document.querySelector("[data-deal-description]");
+    var formatted = window.bundealUtils && window.bundealUtils.formatDescription
+      ? window.bundealUtils.formatDescription(deal.description)
+      : { html: "", text: deal.description || "" };
+    description.replaceChildren();
+    if (formatted.html) description.innerHTML = formatted.html;
+    else description.textContent = formatted.text;
     document.querySelector("[data-deal-price]").textContent = formatMoney(deal.current_price_cents, deal.currency);
     var pay = document.querySelector("[data-deal-pay]");
     if (pay) {

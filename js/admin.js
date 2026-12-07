@@ -1614,13 +1614,59 @@
         }
       });
     });
+    function richEditor(form) {
+      return form.querySelector("[data-rich-text] .rich-editor");
+    }
+
+    function readRichText(form) {
+      var editor = richEditor(form);
+      if (!editor || !window.bundealUtils || !window.bundealUtils.formatDescription) return null;
+      return window.bundealUtils.formatDescription(editor.innerHTML);
+    }
+
+    function clearRichText(form) {
+      var editor = richEditor(form);
+      if (editor) editor.innerHTML = "";
+    }
+
+    function bindRichText(form) {
+      var box = form.querySelector("[data-rich-text]");
+      var editor = richEditor(form);
+      if (!box || !editor) return;
+      function paint(event) {
+        event.preventDefault();
+        editor.focus();
+        var button = event.currentTarget;
+        if (button.getAttribute("data-rich") === "bold") document.execCommand("bold");
+        else if (button.getAttribute("data-rich") === "italic") document.execCommand("italic");
+        else if (button.getAttribute("data-rich") === "list") document.execCommand("insertUnorderedList");
+        else if (button.getAttribute("data-rich") === "numbers") document.execCommand("insertOrderedList");
+        else if (button.getAttribute("data-rich-font") === "display") document.execCommand("fontName", false, "Nunito");
+        else if (button.getAttribute("data-rich-color")) document.execCommand("foreColor", false, button.getAttribute("data-rich-color"));
+      }
+      box.querySelectorAll("button").forEach(function (button) {
+        button.addEventListener("mousedown", paint);
+      });
+    }
+
     var dealForm = document.querySelector("[data-deal-form]");
     dealForm.merchant_id.addEventListener("change", renderPublishChecklist);
     dealForm.offer_mode.addEventListener("change", renderPublishChecklist);
     renderPublishChecklist();
+    bindRichText(dealForm);
     dealForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
+      var formatted = readRichText(form);
+      if (!formatted || formatted.text.length < 10) {
+        status(lang === "en" ? "The description needs at least 10 characters." : "Die Beschreibung braucht mindestens 10 Zeichen.", true);
+        return;
+      }
+      if (formatted.html.length > 4000) {
+        status(lang === "en" ? "The description is too long." : "Die Beschreibung ist zu lang.", true);
+        return;
+      }
+      form.description.value = formatted.html;
       var image = form.image.value.trim();
       var price = Number(form.price.value);
       var originalText = form.original_price.value.trim();
@@ -1669,6 +1715,7 @@
         status(message, !saved);
         if (!result.error) {
           form.reset();
+          clearRichText(form);
           loadMerchants();
           loadOfferModes();
           renderPublishChecklist();
