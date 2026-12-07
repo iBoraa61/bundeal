@@ -2059,20 +2059,59 @@ body[data-page="admin"] .admin-page {
   background: #0b8f62;
 }
 
-.admin-global-status {
-  position: sticky;
-  z-index: 35;
-  top: 8px;
-  min-height: 0;
-  margin: 0 0 12px;
-  border-radius: 14px;
+.admin-global-status { display: none; }
+
+.admin-toast {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: 28px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px 14px 14px 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 22px 60px rgba(7, 20, 58, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.admin-global-status:not(:empty) {
-  padding: 11px 14px;
-  border: 1px solid #bde4d6;
+.admin-toast.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.admin-toast-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
   background: #e7f7f1;
-  box-shadow: 0 10px 28px rgba(16, 28, 68, 0.1);
+  color: #0b8f62;
+  font: 800 18px/1 Nunito, sans-serif;
+}
+
+.admin-toast.is-error .admin-toast-mark {
+  background: #fff0e4;
+  color: #d65e09;
+}
+
+.admin-toast p { margin: 0; font-weight: 700; }
+
+.admin-toast-close {
+  border: 0;
+  background: transparent;
+  color: #8b95a7;
+  font: 500 26px/1 Nunito, sans-serif;
+  cursor: pointer;
 }
 
 body[data-page="admin"] .admin-shell {

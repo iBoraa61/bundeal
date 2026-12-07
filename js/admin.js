@@ -5,11 +5,26 @@
   if (document.body.getAttribute("data-page") !== "admin") return;
 
   function status(message, isError) {
-    var element = document.querySelector("[data-admin-status]");
-    if (!element) return;
-    element.textContent = message || "";
-    element.className = isError ? "form-error" : "status";
+    var toast = document.querySelector("[data-admin-toast]");
+    if (!toast) return;
+    var text = toast.querySelector("[data-toast-text]");
+    var mark = toast.querySelector("[data-toast-mark]");
+    clearTimeout(status.timer);
+    if (!message) {
+      toast.classList.remove("is-on");
+      return;
+    }
+    if (text) text.textContent = message;
+    if (mark) mark.textContent = isError ? "!" : "✓";
+    toast.classList.toggle("is-error", !!isError);
+    toast.classList.add("is-on");
+    status.timer = setTimeout(function () {
+      toast.classList.remove("is-on");
+    }, isError ? 8000 : 3800);
   }
+
+  var toastClose = document.querySelector("[data-toast-close]");
+  if (toastClose) toastClose.addEventListener("click", function () { status(""); });
 
   function client() {
     return window.bundealSupabase;
@@ -1882,9 +1897,17 @@
                       ? (lang === "en" ? "The slug may only use lowercase letters, digits and hyphens." : "Der Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche enthalten.")
                       : reason === "category not available"
                         ? (lang === "en" ? "That category is not available." : "Diese Kategorie gibt es nicht.")
-                        : (editingId
-                          ? (lang === "en" ? "The deal was not saved." : "Der Deal wurde nicht gespeichert.")
-                          : (lang === "en" ? "Deal was not published." : "Der Deal wurde nicht veröffentlicht."));
+                        : reason === "invalid price"
+                          ? (lang === "en" ? "The price must be a whole number of cents." : "Der Preis muss eine ganze Cent-Zahl sein.")
+                          : reason === "invalid image url"
+                            ? (lang === "en" ? "An image address is not a safe https link." : "Eine Bildadresse ist kein sicherer https-Link.")
+                            : reason === "invalid deal description"
+                              ? (lang === "en" ? "The description needs between 10 and 4000 characters." : "Die Beschreibung braucht 10 bis 4000 Zeichen.")
+                              : reason === "invalid shipping"
+                                ? (lang === "en" ? "Shipping must be a whole number of cents." : "Die Versandkosten müssen eine ganze Cent-Zahl sein.")
+                                : (editingId
+                                  ? (lang === "en" ? "The deal was not saved." : "Der Deal wurde nicht gespeichert.")
+                                  : (lang === "en" ? "Deal was not published." : "Der Deal wurde nicht veröffentlicht."));
         var dealId = saved ? (editingId || result.data) : null;
         var gallerySave = saved && (images.length || editingId)
           ? client().rpc("set_deal_gallery", { p_deal_id: dealId, p_urls: images })
