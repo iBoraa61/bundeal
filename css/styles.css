@@ -2791,6 +2791,13 @@ body[data-page="profile"] .fine {
 .switch-card strong { color: var(--navy); font: 800 14px/1.25 Nunito, sans-serif; }
 .switch-card small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 
+.permission-split {
+  height: 1px;
+  margin: 4px 0;
+  border: 0;
+  background: #d5deec;
+}
+
 .field-card {
   display: grid;
   gap: 7px;
@@ -2822,6 +2829,14 @@ body[data-page="profile"] .fine {
   color: var(--ink);
   font: 600 15px/1.3 "Source Sans 3", sans-serif;
 }
+
+.field-card.is-approved {
+  border-color: #8eb6f5;
+  background: linear-gradient(180deg, #f2f7ff, #fff);
+  box-shadow: inset 0 0 0 1px #d4e6ff, 0 0 0 4px rgba(47, 125, 246, 0.16);
+}
+
+.field-card.is-approved > span { color: #1d4f91; }
 
 .field-card textarea { min-height: 84px; resize: vertical; }
 .field-card input:focus,

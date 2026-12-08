@@ -377,7 +377,7 @@
   function loadMerchantCapabilities() {
     var list = document.querySelector("[data-merchant-capabilities]");
     if (!list) return;
-    var merchantColumns = "id,name,listing_allowed,affiliate_tracking_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes,logo_url";
+    var merchantColumns = "id,name,listing_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes,logo_url";
     client().from("merchants").select(merchantColumns).order("name").then(function (result) {
       if (result.error) return client().from("merchants").select(merchantColumns.replace(",logo_url", "")).order("name");
       return result;
@@ -393,7 +393,6 @@
         notes.maxLength = 500;
         var fields = [
           ["listing_allowed", lang === "en" ? "Normal deal" : "Normaler Deal", lang === "en" ? "Shown as a regular offer" : "Erscheint als normales Angebot"],
-          ["affiliate_tracking_allowed", "Tracking", lang === "en" ? "Affiliate attribution" : "Affiliate-Zuordnung"],
           ["cashback_allowed", "Cashback", lang === "en" ? "Buyer reward" : "Belohnung für den Käufer"],
           ["creator_campaign_allowed", "Creator", lang === "en" ? "Campaigns allowed" : "Kampagnen möglich"],
           ["deal_creator_reward_allowed", lang === "en" ? "Creator note" : "Ersteller-Beteiligung", lang === "en" ? "Remembered, not paid yet" : "Nur merken, noch keine Auszahlung"]
@@ -424,6 +423,9 @@
           switches.appendChild(label);
         });
         article.appendChild(switches);
+        var split = document.createElement("hr");
+        split.className = "permission-split";
+        article.appendChild(split);
         var statuses = ["unchecked", "requested", "approved", "rejected", "disabled"];
         var statusLabel = {
           unchecked: lang === "en" ? "Not checked" : "Ungeprüft",
@@ -447,8 +449,13 @@
             if (value === current) option.selected = true;
             select.appendChild(option);
           });
+          function paint() {
+            label.classList.toggle("is-approved", select.value === "approved");
+          }
+          select.addEventListener("change", paint);
           label.appendChild(caption);
           label.appendChild(select);
+          paint();
           statusGrid.appendChild(label);
           return select;
         }
@@ -470,7 +477,7 @@
           client().rpc("set_merchant_capabilities", {
             p_merchant_id: merchant.id,
             p_listing_allowed: boxes.listing_allowed.checked,
-            p_affiliate_tracking_allowed: boxes.affiliate_tracking_allowed.checked,
+            p_affiliate_tracking_allowed: boxes.listing_allowed.checked || boxes.cashback_allowed.checked || generalStatus.value === "approved" || dealStatus.value === "approved",
             p_cashback_allowed: boxes.cashback_allowed.checked,
             p_referral_reward_allowed: dealStatus.value === "approved",
             p_creator_campaign_allowed: boxes.creator_campaign_allowed.checked,
