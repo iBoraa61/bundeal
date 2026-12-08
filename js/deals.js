@@ -112,7 +112,6 @@
       coinTitleCashback: "Käufer-Cashback",
       coinTitleReferral: "Empfehlungsbonus",
       coinTitleInvite: "Einladungsbonus",
-      coinInviteShare: "10 % vom Käufer-Cashback",
       coinOfPrice: "vom angezeigten Preis",
       coinEstimate: "Schätzung aus den hinterlegten Händlerkonditionen. Gezahlt wird nur der Anteil einer bestätigten Provision",
       coinNet: "Der Händler rechnet die Provision auf den Nettowarenwert. Der angezeigte Preis wird dafür nicht umgerechnet",
@@ -249,7 +248,6 @@
       coinTitleCashback: "Buyer cashback",
       coinTitleReferral: "Referral bonus",
       coinTitleInvite: "Invite bonus",
-      coinInviteShare: "10% of the buyer cashback",
       coinOfPrice: "of the shown price",
       coinEstimate: "Estimate from the saved shop terms. Only a share of confirmed commission is paid",
       coinNet: "This shop calculates commission on the net goods value. The shown price is not converted",
@@ -455,9 +453,30 @@
     return Math.floor(buyer / 10);
   }
 
-  function inviteDetail(cents) {
+  function invitePriceBps(buyerCents, buyerBps) {
+    var buyer = Math.floor(Number(buyerCents));
+    var points = Math.floor(Number(buyerBps));
+    var invite = inviteCents(buyer);
+    if (invite <= 0 || buyer <= 0 || !isFinite(points) || points <= 0) return 0;
+    return Math.floor((invite * points) / buyer);
+  }
+
+  function priceFace(bps) {
+    var points = Math.floor(Number(bps));
+    if (!isFinite(points) || points <= 0) return "";
+    if (points >= 100) return coinFace(points);
+    return coinPercent(points).replace(" %", "%");
+  }
+
+  function inviteDetail(cents, bps, basis) {
     var money = coinAmount(cents).replace("€", " €");
-    return [money, t("coinInviteShare"), t("coinTitleInvite"), t("coinEstimate")].filter(Boolean).join(". ");
+    var percent = coinPercent(bps);
+    var parts = [money];
+    if (percent) parts.push(percent + " " + t("coinOfPrice"));
+    parts.push(t("coinTitleInvite"));
+    parts.push(t("coinEstimate"));
+    if (basis === "net") parts.push(t("coinNet"));
+    return parts.join(". ");
   }
 
   function coinDetail(kind, cents, bps, basis) {
@@ -510,7 +529,12 @@
     }
     var invite = sharePlus(kind, deal) ? inviteCents(buyer) : 0;
     if (invite > 0) {
-      row.appendChild(shareCoin("10%", "invite", inviteDetail(invite)));
+      var inviteBps = invitePriceBps(buyer, deal.estimate_buyer_bps);
+      row.appendChild(shareCoin(
+        priceFace(inviteBps) || coinAmount(invite),
+        "invite",
+        inviteDetail(invite, inviteBps, deal.estimate_basis)
+      ));
     }
     if (!row.childNodes.length) return null;
     return row;
@@ -1005,7 +1029,7 @@
     rows.forEach(function (deal) {
       var mode = offerMode(deal.offer_mode);
       var article = document.createElement("article");
-      article.className = "deal-card is-" + mode;
+      article.className = "deal-card is-" + mode + (sharePlus(mode, deal) ? " is-plus" : "");
       var href = "deal.html?slug=" + encodeURIComponent(deal.slug);
       if (lang === "en") href += "&lang=en";
       var mediaLink = document.createElement("a");
