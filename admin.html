@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=78">
+  <link rel="stylesheet" href="css/styles.css?v=79">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -171,18 +171,7 @@
                 </div>
               </div>
               <label>Kategorie <select name="category_slug" data-category-select required><option value="allgemein">Allgemein</option></select></label>
-              <label>Preis in Cent <input name="price" inputmode="numeric" required></label>
-              <label>Versandkosten in Cent, optional <input name="shipping" inputmode="numeric"></label>
-              <label>Vorheriger Shop-Preis in Cent, optional <input name="original_price" inputmode="numeric"></label>
-              <fieldset class="gallery-fields">
-                <legend>Bilder, bis zu 5, nur https</legend>
-                <label>Bild 1 <input name="image" data-gallery-url type="url" inputmode="url"></label>
-                <label>Bild 2 <input data-gallery-url type="url" inputmode="url"></label>
-                <label>Bild 3 <input data-gallery-url type="url" inputmode="url"></label>
-                <label>Bild 4 <input data-gallery-url type="url" inputmode="url"></label>
-                <label>Bild 5 <input data-gallery-url type="url" inputmode="url"></label>
-              </fieldset>
-              <label>Art
+              <label class="offer-mode-field">Art
                 <select name="offer_mode" required>
                   <option value="listing" selected>Deal</option>
                   <option value="cashback">Cashback</option>
@@ -190,6 +179,19 @@
                   <option value="creator">Creator</option>
                 </select>
               </label>
+              <label>Preis in Cent <input name="price" inputmode="numeric" required></label>
+              <label>Versandkosten in Cent, optional <input name="shipping" inputmode="numeric"></label>
+              <label>Vorheriger Shop-Preis in Cent, optional <input name="original_price" inputmode="numeric"></label>
+              <fieldset class="gallery-fields" data-gallery-fields>
+                <legend data-gallery-legend>Bilder, nur https</legend>
+                <div data-gallery-list>
+                  <div class="gallery-row">
+                    <label><span data-gallery-caption>Bild 1</span><input name="image" data-gallery-url type="url" inputmode="url"></label>
+                    <button class="gallery-remove" type="button" data-gallery-remove hidden aria-label="Bild entfernen">×</button>
+                  </div>
+                </div>
+                <button class="button button-secondary gallery-add" type="button" data-gallery-add>+ Bild hinzufügen</button>
+              </fieldset>
               <div class="publish-checklist" data-publish-checklist>
                 <h3>Checkliste</h3>
                 <ul data-checklist-items></ul>
@@ -404,7 +406,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/admin.js?v=26"></script>
+  <script src="js/admin.js?v=28"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=24"></script>
   <script src="js/consent.js?v=2"></script>
