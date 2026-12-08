@@ -28,7 +28,7 @@
       inviteLead: "Your personal link. Someone who registers through it stays linked to you. On selected offers you receive 10% of your friend's cashback. Their cashback stays the same.",
       inviteNeed: "Sign in to get your personal invite link.",
       inviteCopy: "Copy link", inviteCopied: "Link copied",
-      inviteMail: "Email", inviteWhatsapp: "WhatsApp"
+      inviteMail: "With email", inviteWhatsapp: "With WhatsApp"
     }
     : {
       account: "Konto", logout: "Abmelden", admin: "Admin", superadmin: "Superadmin", user: "Nutzer", creator: "Creator",
@@ -55,7 +55,7 @@
       inviteLead: "Dein persönlicher Link. Wer sich darüber registriert, bleibt dir zugeordnet. Bei ausgewählten Angeboten erhältst du 10 % vom Cashback deines Freundes. Sein Cashback bleibt gleich.",
       inviteNeed: "Melde dich an, damit der Link dir gehört.",
       inviteCopy: "Link kopieren", inviteCopied: "Link kopiert",
-      inviteMail: "E-Mail", inviteWhatsapp: "WhatsApp"
+      inviteMail: "Mit E-Mail", inviteWhatsapp: "Mit WhatsApp"
     };
   var items = lang === "en"
     ? [
@@ -354,20 +354,23 @@
     var shelf = document.querySelector("[data-shelf-account]");
     if (shelf) {
       shelf.replaceChildren();
-      var shelfLink = document.createElement("a");
-      shelfLink.className = "shelf-login";
-      shelfLink.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
-      if (!signedIn) shelfLink.setAttribute("data-open-auth", "");
+      var savedLink = document.createElement("a");
+      savedLink.className = "shelf-saved";
+      savedLink.href = signedIn ? pageUrl("dashboard.html") + "#saved" : pageUrl("login.html");
+      savedLink.setAttribute("aria-label", lang === "en" ? "Saved" : "Gespeichert");
+      savedLink.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+      if (!signedIn) savedLink.setAttribute("data-open-auth", "");
+      shelf.appendChild(savedLink);
+    }
+    var headingAvatar = document.querySelector("[data-account-heading-avatar]");
+    if (headingAvatar) {
+      headingAvatar.replaceChildren();
       if (signedIn) {
-        var shelfAvatar = accountAvatar(profile, nameText);
-        var shelfName = document.createElement("span");
-        shelfName.textContent = nameText;
-        shelfLink.appendChild(shelfAvatar);
-        shelfLink.appendChild(shelfName);
+        headingAvatar.hidden = false;
+        headingAvatar.appendChild(accountAvatar(profile, nameText));
       } else {
-        shelfLink.textContent = lang === "en" ? "Log in" : "Einloggen";
+        headingAvatar.hidden = true;
       }
-      shelf.appendChild(shelfLink);
     }
     var appLogin = document.querySelector("[data-app-login]");
     if (appLogin) {
@@ -894,7 +897,7 @@
       dialog.className = "auth-dialog";
       dialog.setAttribute("data-invite-dialog", "");
       dialog.hidden = true;
-      dialog.innerHTML = '<div class="auth-sheet invite-sheet" role="dialog" aria-modal="true"><button type="button" class="auth-close" data-invite-close aria-label="' + copy.authClose + '">×</button><h2 data-invite-title></h2><p data-invite-lead></p><input data-invite-url readonly><div class="invite-actions" data-invite-actions></div><p data-invite-note></p></div>';
+      dialog.innerHTML = '<div class="auth-sheet invite-sheet" role="dialog" aria-modal="true"><button type="button" class="auth-close" data-invite-close aria-label="' + copy.authClose + '">×</button><a class="auth-brand" href="' + (lang === "en" ? "index-en.html" : "index.html") + '"><img src="assets/logo.svg?v=4" alt="BunDeal"></a><h2 data-invite-title></h2><p data-invite-lead></p><input data-invite-url readonly><div class="invite-actions" data-invite-actions></div><p data-invite-note></p></div>';
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog || event.target.closest("[data-invite-close]")) dialog.hidden = true;
       });
@@ -934,19 +937,24 @@
           input.select();
         }
       });
+      var channels = document.createElement("div");
+      channels.className = "invite-channels";
       var mail = document.createElement("a");
-      mail.className = "button button-secondary";
+      mail.className = "invite-channel";
       mail.href = "mailto:?subject=" + encodeURIComponent(copy.inviteTitle) + "&body=" + encodeURIComponent(link);
-      mail.textContent = copy.inviteMail;
+      mail.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a73e8"/><rect x="7" y="10" width="18" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 11.2 16 17l8-5.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span></span>';
+      mail.querySelector("span").textContent = copy.inviteMail;
       var whatsapp = document.createElement("a");
-      whatsapp.className = "button button-secondary";
+      whatsapp.className = "invite-channel";
       whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(copy.inviteTitle + " " + link);
       whatsapp.target = "_blank";
       whatsapp.rel = "noopener";
-      whatsapp.textContent = copy.inviteWhatsapp;
+      whatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16.1 8.4a7.5 7.5 0 0 0-6.5 11.3l-.8 3 3.1-.8a7.5 7.5 0 1 0 4.2-13.5Z" fill="#fff"/><path d="M13.4 12.4c.2-.4.4-.4.6-.4h.4c.2 0 .4.1.5.4.1.4.4 1 .4 1.1 0 .1 0 .3-.1.4l-.3.4c-.1.1-.2.3-.1.5.1.2.6 1 1.4 1.6.6.5.9.6 1.1.4.2-.1.4-.5.6-.7.1-.2.2-.1.4-.1l1.1.5c.2.1.3.2.3.3.1.2 0 .6-.2 1.1-.2.4-1 .8-1.4.9-.4 0-.8.1-1.4-.1-.4-.1-.7-.3-1.3-.6-2.2-1-3.6-3.3-3.7-3.5-.1-.2-.9-1.2-.9-2.3 0-1.1.6-1.7.8-1.9Z" fill="#25D366"/></svg><span></span>';
+      whatsapp.querySelector("span").textContent = copy.inviteWhatsapp;
+      channels.appendChild(mail);
+      channels.appendChild(whatsapp);
+      actions.appendChild(channels);
       actions.appendChild(copyButton);
-      actions.appendChild(mail);
-      actions.appendChild(whatsapp);
     }
     dialog.hidden = false;
   }

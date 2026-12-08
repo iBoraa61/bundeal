@@ -7,7 +7,7 @@
   <title>Dein Konto – BunDeal</title>
   <meta name="description" content="Das eigene BunDeal-Konto.">
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=89">
+  <link rel="stylesheet" href="css/styles.css?v=90">
 </head>
 <body data-auth-page="dashboard">
   <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
@@ -41,8 +41,13 @@
   <main id="inhalt">
     <div class="wrap auth-card dashboard-card" data-dashboard>
       <p class="notice" data-dev-notice data-i18n="devNotice" hidden>Entwicklungsumgebung. Es werden keine echten Auszahlungen ausgeführt.</p>
-      <p class="eyebrow" data-i18n="dashboardEyebrow">Konto</p>
-      <h1 data-i18n="dashboardTitle">Dein Konto</h1>
+      <div class="account-heading">
+        <div data-account-heading-avatar hidden></div>
+        <div>
+          <p class="eyebrow" data-i18n="dashboardEyebrow">Konto</p>
+          <h1 data-i18n="dashboardTitle">Dein Konto</h1>
+        </div>
+      </div>
       <p class="lead" data-i18n="dashboardLead">Dein Cashback, deine Käufe und deine Empfehlungen. Eine Auszahlung wird hier nicht ausgeführt.</p>
       <p class="status" data-auth-status role="status"></p>
       <div class="admin-shell">
@@ -188,7 +193,7 @@
   <script src="js/cashback.js?v=9"></script>
   <script src="js/creator.js?v=4"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
-  <script src="js/account-menu.js?v=26"></script>
+  <script src="js/account-menu.js?v=27"></script>
   <script src="js/consent.js?v=2"></script>
   <script src="js/site.js?v=8"></script>
 </body>
