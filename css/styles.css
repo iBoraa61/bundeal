@@ -2368,7 +2368,62 @@ body[data-page="admin"] .admin-panel > .card {
   gap: 12px;
 }
 
-.user-card-main strong { min-width: 0; }
+.user-card-main strong,
+.user-card-main .profile-link { min-width: 0; }
+
+.profile-link {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.profile-link:hover { text-decoration: underline; }
+
+.member-page { padding: 28px 0 48px; }
+
+.member-sheet {
+  display: grid;
+  gap: 22px;
+  max-width: 560px;
+}
+
+.member-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.member-head h1 { margin: 0; }
+
+.member-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eef1f6;
+}
+
+.member-avatar.is-letter {
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  font: 800 24px/1 Nunito, sans-serif;
+}
+
+.member-stats { margin: 0; color: #52627a; }
+
+.member-list { display: grid; gap: 10px; }
+
+.member-list article {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #e3e8f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.member-list p { margin: 0; }
 
 .user-list .user-mail { display: block; margin: 0; }
 

@@ -207,6 +207,21 @@
     };
   }
 
+  function memberProfileHref(username, lang) {
+    var name = typeof username === "string" ? username.trim().toLowerCase() : "";
+    if (!/^[a-z0-9_]{3,30}$/.test(name)) return "";
+    var href = "profil.html?name=" + encodeURIComponent(name);
+    if (lang === "en") href += "&lang=en";
+    return href;
+  }
+
+  function openMemberProfile(event, href) {
+    if (!href) return;
+    if (event) event.stopPropagation();
+    var popup = window.open(href, "bundeal-member", "popup,width=520,height=760");
+    if (popup && event) event.preventDefault();
+  }
+
   window.bundealUtils = {
     safeNext: safeNext,
     safeSlug: safeSlug,
@@ -216,6 +231,8 @@
     displayNameError: displayNameError,
     accountName: accountName,
     loginEmail: loginEmail,
-    formatDescription: formatDescription
+    formatDescription: formatDescription,
+    memberProfileHref: memberProfileHref,
+    openMemberProfile: openMemberProfile
   };
 })();

@@ -619,6 +619,28 @@
     return "";
   }
 
+  function publisherNameNode(deal) {
+    var label = publisherText(deal);
+    var href = window.bundealUtils && window.bundealUtils.memberProfileHref
+      ? window.bundealUtils.memberProfileHref(deal.publisher_username, lang)
+      : "";
+    if (!href) {
+      var strong = document.createElement("strong");
+      strong.textContent = label;
+      return strong;
+    }
+    var link = document.createElement("a");
+    link.className = "profile-link";
+    link.href = href;
+    link.target = "bundeal-member";
+    link.rel = "noopener";
+    link.textContent = label;
+    link.addEventListener("click", function (event) {
+      window.bundealUtils.openMemberProfile(event, href);
+    });
+    return link;
+  }
+
   function merchantHref(slug) {
     var safe = utils.safeSlug ? utils.safeSlug(slug) : "";
     if (!safe) return "";
@@ -748,9 +770,7 @@
       who.appendChild(publisherAvatar(deal));
       var text = document.createElement("span");
       text.appendChild(document.createTextNode(t("publishedBy") + " "));
-      var strong = document.createElement("strong");
-      strong.textContent = publisher;
-      text.appendChild(strong);
+      text.appendChild(publisherNameNode(deal));
       who.appendChild(text);
       block.appendChild(who);
     }
@@ -1433,7 +1453,7 @@
     setStatus(t("loading"), false);
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
-    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
+    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
     var visual = ",merchant_logo_url,gallery_urls";
     client().from("public_deals").select(columns + extra + visual).order("published_at", { ascending: false }).then(function (result) {
       if (result.error) return client().from("public_deals").select(columns + extra).order("published_at", { ascending: false });
@@ -1492,9 +1512,7 @@
         who.appendChild(publisherAvatar(deal));
         var text = document.createElement("span");
         text.appendChild(document.createTextNode(t("publishedBy") + " "));
-        var strong = document.createElement("strong");
-        strong.textContent = publisher;
-        text.appendChild(strong);
+        text.appendChild(publisherNameNode(deal));
         who.appendChild(text);
       }
     }
@@ -1606,7 +1624,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls";
+    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls";
     client().from("public_deals").select(detailColumns).eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(detailColumns.replace(",merchant_logo_url,gallery_urls", "")).eq("slug", slug).maybeSingle();

@@ -1664,8 +1664,22 @@
         var summary = document.createElement("summary");
         var main = document.createElement("span");
         main.className = "user-card-main";
-        var title = document.createElement("strong");
+        var title = document.createElement("a");
+        title.className = "profile-link";
         title.textContent = row.display_name || row.username || row.email;
+        var profileHref = window.bundealUtils && window.bundealUtils.memberProfileHref
+          ? window.bundealUtils.memberProfileHref(row.username, lang)
+          : "";
+        if (profileHref) {
+          title.href = profileHref;
+          title.target = "bundeal-member";
+          title.rel = "noopener";
+          title.addEventListener("click", function (event) {
+            if (window.bundealUtils.openMemberProfile) window.bundealUtils.openMemberProfile(event, profileHref);
+          });
+        } else {
+          title.removeAttribute("href");
+        }
         var badge = document.createElement("span");
         badge.className = "user-role" + (isSuper ? " is-super" : (isAdmin ? " is-admin" : ""));
         badge.textContent = isSuper
@@ -2069,13 +2083,11 @@
     document.querySelector("[data-link-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
-      var confirmation = form.environment.value === "live"
-        ? confirmAction(
-          lang === "en" ? "Save live tracking link" : "Live-Tracking-Link speichern",
-          lang === "en" ? "Save this link in the live environment? This does not enable purchases or live imports." : "Diesen Link in der Live-Umgebung speichern? Käufe und Live-Importe bleiben weiterhin aus.",
-          lang === "en" ? "Save live link" : "Live-Link speichern"
-        )
-        : Promise.resolve(true);
+      var confirmation = confirmAction(
+        lang === "en" ? "Save tracking link" : "Tracking-Link speichern",
+        lang === "en" ? "Save this affiliate link for the selected deal?" : "Diesen Affiliate-Link für den gewählten Deal speichern?",
+        lang === "en" ? "Save link" : "Link speichern"
+      );
       confirmation.then(function (confirmed) {
         if (!confirmed) return;
         return client().rpc("attach_affiliate_link", {
@@ -2091,7 +2103,8 @@
         status(result.error ? (lang === "en" ? "Link was not saved." : "Der Link wurde nicht gespeichert.") : (lang === "en" ? "Tracking link saved." : "Tracking-Link gespeichert."), !!result.error);
       });
     });
-    document.querySelector("[data-import-form]").addEventListener("submit", function (event) {
+    var importForm = document.querySelector("[data-import-form]");
+    if (importForm) importForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
       var events;
