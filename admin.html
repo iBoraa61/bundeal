@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=79">
+  <link rel="stylesheet" href="css/styles.css?v=80">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -148,6 +148,13 @@
             <div class="admin-section-head">
               <div><p class="eyebrow">Inhalte verwalten</p><h2>Deals &amp; Moderation</h2><p>Deals veröffentlichen, Vorschläge prüfen und Community-Inhalte moderieren.</p></div>
             </div>
+            <nav class="admin-subnav merchant-switch" aria-label="Dealbereiche">
+              <button type="button" data-deals-tab="publish" aria-selected="true">Veröffentlichen</button>
+              <button type="button" data-deals-tab="offers">Angebote</button>
+              <button type="button" data-deals-tab="submissions">Vorschläge</button>
+              <button type="button" data-deals-tab="comments">Kommentare</button>
+            </nav>
+            <div class="ops-panel is-active" data-deals-panel="publish">
             <form class="suggestion-form admin-form-card" data-deal-form>
               <h2 data-deal-form-title>Deal veröffentlichen</h2>
               <label>Händler <select name="merchant_id" data-merchant-select required></select></label>
@@ -202,21 +209,28 @@
                 <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
               </div>
             </form>
+            </div>
+            <div class="ops-panel" data-deals-panel="offers">
             <div class="admin-block">
               <h2>Art der Angebote</h2>
               <label class="admin-filter">Deals durchsuchen <input type="search" data-admin-filter="offer-modes" placeholder="Titel oder Art"></label>
               <div class="grid-2" data-offer-modes></div>
             </div>
+            </div>
+            <div class="ops-panel" data-deals-panel="submissions">
             <div class="admin-block">
               <h2>Offene Vorschläge</h2>
               <label class="admin-filter">Vorschläge durchsuchen <input type="search" data-admin-filter="submission-list" placeholder="Titel oder Adresse"></label>
               <div class="grid-2" data-submission-list></div>
             </div>
+            </div>
+            <div class="ops-panel" data-deals-panel="comments">
             <div class="admin-block">
               <h2>Kommentare</h2>
               <p class="fine">Eine Meldung nimmt den Kommentar aus der öffentlichen Liste. Ausblenden lässt ihn aus. Ein Kauf entsteht dadurch nicht.</p>
               <label class="admin-filter">Kommentare durchsuchen <input type="search" data-admin-filter="community-queue" placeholder="Deal, Autor oder Text"></label>
               <div class="grid-2" data-community-queue></div>
+            </div>
             </div>
           </section>
           <section class="admin-panel" data-admin-panel="tracking">
@@ -354,6 +368,12 @@
             <div class="admin-section-head">
               <div><p class="eyebrow">Nur Superadmin</p><h2>Nutzer</h2><p>Ein Name für Anmeldung und Deal-Karten, dazu Adminrechte, Passwort-Reset und Löschen. Ein Passwort wird hier nie angezeigt.</p></div>
             </div>
+            <nav class="admin-subnav merchant-switch" aria-label="Nutzerbereiche">
+              <button type="button" data-users-tab="list" aria-selected="true">Nutzer</button>
+              <button type="button" data-users-tab="invite">Einladen</button>
+              <button type="button" data-users-tab="payouts">Auszahlungen</button>
+            </nav>
+            <div class="ops-panel" data-users-panel="invite">
             <form class="suggestion-form admin-form-card" data-user-invite-form>
               <h3>Nutzer einladen</h3>
               <label>E-Mail <input name="email" type="email" required></label>
@@ -363,14 +383,19 @@
               </label>
               <button class="button button-primary" type="submit">Einladung senden</button>
             </form>
+            </div>
+            <div class="ops-panel" data-users-panel="payouts">
             <div class="admin-block">
               <h3>Auszahlungen aus geschlossenen Runden</h3>
               <p class="fine">Nur bestätigtes Live-Guthaben aus einer geschlossenen Monatsrunde. Die Überweisung machst du selbst von deinem Geschäftskonto auf die hinterlegte IBAN. Diese Seite überweist nicht.</p>
               <div class="grid-2" data-payout-queue></div>
             </div>
+            </div>
+            <div class="ops-panel is-active" data-users-panel="list">
             <div class="admin-block">
               <label class="admin-filter">Nutzer suchen <input type="search" data-admin-filter="managed-users" placeholder="Name oder E-Mail"></label>
-              <div class="grid-2" data-managed-users></div>
+              <div class="user-list" data-managed-users></div>
+            </div>
             </div>
           </section>
         </div>
@@ -411,7 +436,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/admin.js?v=29"></script>
+  <script src="js/admin.js?v=30"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=24"></script>
   <script src="js/consent.js?v=2"></script>

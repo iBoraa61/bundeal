@@ -934,6 +934,8 @@
         editor.innerHTML = window.bundealUtils.formatDescription(row.description || "").html;
       }
       renderPublishChecklist();
+      showAdminTab("deals");
+      showLocalTab("data-deals-tab", "data-deals-panel", "publish", "publish");
       form.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
@@ -1544,22 +1546,22 @@
     }
   }
 
-  function showOpsTab(name) {
-    var tabs = document.querySelectorAll("[data-ops-tab]");
+  function showLocalTab(tabName, panelName, name, fallback) {
+    var tabs = document.querySelectorAll("[" + tabName + "]");
     var found = false;
     tabs.forEach(function (tab) {
-      var selected = tab.getAttribute("data-ops-tab") === name;
+      var selected = tab.getAttribute(tabName) === name;
       if (selected) found = true;
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     if (!found) {
-      name = "rounds";
+      name = fallback;
       tabs.forEach(function (tab) {
-        tab.setAttribute("aria-selected", tab.getAttribute("data-ops-tab") === name ? "true" : "false");
+        tab.setAttribute("aria-selected", tab.getAttribute(tabName) === name ? "true" : "false");
       });
     }
-    document.querySelectorAll("[data-ops-panel]").forEach(function (panel) {
-      panel.classList.toggle("is-active", panel.getAttribute("data-ops-panel") === name);
+    document.querySelectorAll("[" + panelName + "]").forEach(function (panel) {
+      panel.classList.toggle("is-active", panel.getAttribute(panelName) === name);
     });
     tabs.forEach(function (tab) {
       if (tab.getAttribute("aria-selected") !== "true") return;
@@ -1569,12 +1571,30 @@
     });
   }
 
+  function showOpsTab(name) {
+    showLocalTab("data-ops-tab", "data-ops-panel", name, "rounds");
+  }
+
   document.querySelectorAll("[data-ops-tab]").forEach(function (tab) {
     tab.addEventListener("click", function () {
       showOpsTab(tab.getAttribute("data-ops-tab"));
     });
   });
   showOpsTab("rounds");
+
+  document.querySelectorAll("[data-deals-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      showLocalTab("data-deals-tab", "data-deals-panel", tab.getAttribute("data-deals-tab"), "publish");
+    });
+  });
+  showLocalTab("data-deals-tab", "data-deals-panel", "publish", "publish");
+
+  document.querySelectorAll("[data-users-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      showLocalTab("data-users-tab", "data-users-panel", tab.getAttribute("data-users-tab"), "list");
+    });
+  });
+  showLocalTab("data-users-tab", "data-users-panel", "list", "list");
 
   document.querySelectorAll("[data-merchant-tab]").forEach(function (tab) {
     tab.addEventListener("click", function () {
@@ -1655,13 +1675,42 @@
         list.appendChild(failed);
         return;
       }
-      (result.data || []).forEach(function (row) {
+      var people = (result.data || []).slice();
+      people.forEach(function (row, index) { row._order = index; });
+      people.sort(function (a, b) {
+        function rank(row) {
+          var roles = row.roles || [];
+          if (roles.indexOf("superadmin") !== -1) return 0;
+          if (roles.indexOf("admin") !== -1) return 1;
+          return 2;
+        }
+        return rank(a) - rank(b) || a._order - b._order;
+      });
+      var sawStaff = people.some(function (row) {
+        var roles = row.roles || [];
+        return roles.indexOf("superadmin") !== -1 || roles.indexOf("admin") !== -1;
+      });
+      var sawMember = false;
+      people.forEach(function (row) {
         var roles = row.roles || [];
         var isSuper = roles.indexOf("superadmin") !== -1;
         var isAdmin = isSuper || roles.indexOf("admin") !== -1;
+        if (!isAdmin && sawStaff && !sawMember) {
+          var split = document.createElement("div");
+          split.className = "user-split";
+          split.setAttribute("role", "separator");
+          var gem = document.createElement("span");
+          gem.setAttribute("aria-hidden", "true");
+          split.appendChild(gem);
+          list.appendChild(split);
+          sawMember = true;
+        }
         var article = document.createElement("article");
         article.className = "user-card";
-        var header = document.createElement("header");
+        var details = document.createElement("details");
+        var summary = document.createElement("summary");
+        var main = document.createElement("span");
+        main.className = "user-card-main";
         var title = document.createElement("strong");
         title.textContent = row.display_name || row.username || row.email;
         var badge = document.createElement("span");
@@ -1669,11 +1718,13 @@
         badge.textContent = isSuper
           ? "Superadmin"
           : (isAdmin ? "Admin" : (lang === "en" ? "User" : "Nutzer"));
-        header.appendChild(title);
-        header.appendChild(badge);
-        var mail = document.createElement("p");
+        main.appendChild(title);
+        main.appendChild(badge);
+        var mail = document.createElement("span");
         mail.className = "user-mail";
         mail.textContent = row.email || "";
+        summary.appendChild(main);
+        summary.appendChild(mail);
         var nameField = document.createElement("label");
         nameField.className = "field-card";
         var nameCaption = document.createElement("span");
@@ -1711,9 +1762,9 @@
             if (!response.error) loadManagedUsers();
           });
         });
-        article.appendChild(header);
-        article.appendChild(mail);
-        article.appendChild(nameField);
+        var body = document.createElement("div");
+        body.className = "user-card-body";
+        body.appendChild(nameField);
         actions.appendChild(save);
         if (!isSuper) {
           var toggle = document.createElement("button");
@@ -1795,7 +1846,10 @@
           });
           actions.appendChild(remove);
         }
-        article.appendChild(actions);
+        body.appendChild(actions);
+        details.appendChild(summary);
+        details.appendChild(body);
+        article.appendChild(details);
         list.appendChild(article);
       });
     });
