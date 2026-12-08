@@ -184,6 +184,52 @@
     });
   }
 
+  function blockText(node) {
+    return (node.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function linesOf(node) {
+    var parts = [];
+    var buffer = "";
+    function flush() {
+      var bit = buffer.replace(/\s+/g, " ").trim();
+      if (bit) parts.push(bit);
+      buffer = "";
+    }
+    Array.prototype.forEach.call(node.childNodes, function (child) {
+      if (child.nodeType === 1 && child.tagName === "BR") {
+        flush();
+        return;
+      }
+      buffer += child.textContent || "";
+    });
+    flush();
+    return parts;
+  }
+
+  function descriptionPoints(root) {
+    var items = root.querySelectorAll("li");
+    if (items.length) {
+      var fromList = [];
+      Array.prototype.forEach.call(items, function (item) {
+        var bit = blockText(item);
+        if (bit) fromList.push(bit);
+      });
+      if (fromList.length) return fromList;
+    }
+    var leaves = [];
+    Array.prototype.forEach.call(root.querySelectorAll("p, div"), function (node) {
+      if (node.querySelector("p, div, ul, ol, li")) return;
+      leaves.push(node);
+    });
+    if (!leaves.length) leaves = [root];
+    var points = [];
+    leaves.forEach(function (node) {
+      linesOf(node).forEach(function (line) { points.push(line); });
+    });
+    return points;
+  }
+
   function formatDescription(value) {
     var raw = typeof value === "string" ? value : "";
     var root = document.createElement("div");
@@ -201,9 +247,11 @@
       template.innerHTML = raw;
       cleanDescription(template.content, root);
     }
+    var points = descriptionPoints(root);
     return {
       html: root.innerHTML,
-      text: (root.textContent || "").replace(/\s+/g, " ").trim()
+      text: points.length ? points.join(" ") : (root.textContent || "").replace(/\s+/g, " ").trim(),
+      points: points
     };
   }
 

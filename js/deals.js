@@ -591,9 +591,12 @@
     var formatted = window.bundealUtils && window.bundealUtils.formatDescription
       ? window.bundealUtils.formatDescription(value)
       : null;
-    var text = formatted ? formatted.text : (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
+    var text = "";
+    if (formatted && formatted.points && formatted.points.length > 1) text = formatted.points.join(" · ");
+    else if (formatted) text = formatted.text;
+    else text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
     if (text.length <= 160) return text;
-    return text.slice(0, 157).trim() + "…";
+    return text.slice(0, 157).replace(/[\s·.…]+$/g, "").trim() + "…";
   }
 
   function estimateLabel(value) {
