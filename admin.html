@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=98">
+  <link rel="stylesheet" href="css/styles.css?v=99">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -78,12 +78,11 @@
           </section>
           <section class="admin-panel" data-admin-panel="merchants">
             <div class="admin-section-head">
-              <div><p class="eyebrow">Partner verwalten</p><h2>Händler &amp; Freigaben</h2><p>Neue Partner anlegen und schriftliche Freigaben, Provisionen und Funktionen pflegen.</p></div>
+              <div><p class="eyebrow">Partner verwalten</p><h2>Händler &amp; Freigaben</h2><p>Neue Partner anlegen und Freigaben, Provisionen und Funktionen pflegen.</p></div>
             </div>
             <nav class="admin-subnav merchant-switch" aria-label="Händlerbereiche">
               <button type="button" data-merchant-tab="list" aria-selected="true">Händler</button>
               <button type="button" data-merchant-tab="permissions">Freigaben</button>
-              <button type="button" data-merchant-tab="answers">Antworten</button>
               <button type="button" data-merchant-tab="commission">Provision</button>
             </nav>
             <div class="merchant-hub">
@@ -109,36 +108,8 @@
                 <div class="merchant-section" data-merchant-panel="permissions">
                   <div class="admin-block">
                     <h2>Freigaben</h2>
-                    <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
+                    <p class="fine">Ein neues Programm startet ohne Cashback, Empfehlung und Creator. Die schriftliche Zusage, zum Beispiel die Awin-Mail, gehört in die Notiz. Die Ersteller-Beteiligung wird nur gemerkt und noch nicht ausgezahlt.</p>
                     <div data-merchant-capabilities></div>
-                  </div>
-                </div>
-                <div class="merchant-section" data-merchant-panel="answers">
-                  <div class="admin-block">
-                    <h2>Schriftliche Antworten</h2>
-                    <p class="fine">Wähle links den Händler. Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Nach dem Speichern die Matrix bestätigen.</p>
-                    <form class="suggestion-form admin-form-card" data-answer-form hidden>
-                      <h3 data-answer-merchant>Händler</h3>
-                      <label>Cashback
-                        <select name="cashback">
-                          <option value="pending">Offen</option>
-                          <option value="yes">Ja</option>
-                          <option value="no">Nein</option>
-                        </select>
-                      </label>
-                      <label>Empfehlung
-                        <select name="referral">
-                          <option value="pending">Offen</option>
-                          <option value="yes">Ja</option>
-                          <option value="no">Nein</option>
-                        </select>
-                      </label>
-                      <label>Woraus die Zusage stammt
-                        <input name="note" maxlength="240" required placeholder="z. B. Mail von Awin: Cashback ja, Empfehlung ja">
-                      </label>
-                      <button class="button button-primary" type="submit">Antwort speichern</button>
-                    </form>
-                    <div data-advertiser-answers></div>
                   </div>
                 </div>
                 <div class="merchant-section" data-merchant-panel="commission">
@@ -206,11 +177,7 @@
                 </div>
                 <button class="button button-secondary gallery-add" type="button" data-gallery-add>+ Bild hinzufügen</button>
               </fieldset>
-              <div class="publish-checklist" data-publish-checklist>
-                <h3>Checkliste</h3>
-                <ul data-checklist-items></ul>
-              </div>
-              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Einen veröffentlichten Deal änderst du über Bearbeiten.</p>
+              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
               <div class="actions">
                 <button class="button button-primary" type="submit" data-deal-submit>Veröffentlichen</button>
                 <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
@@ -427,7 +394,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=35"></script>
+  <script src="js/admin.js?v=36"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=30"></script>
   <script src="js/consent.js?v=2"></script>

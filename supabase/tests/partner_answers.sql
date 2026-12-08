@@ -1,4 +1,4 @@
--- Phase L3: a written answer blocks a public deal until the owner confirms it.
+-- Written answers no longer block a deal. Merchant permissions do.
 -- Run inside a transaction that rolls back. Does not touch beispielhaendler.
 
 begin;
@@ -40,20 +40,14 @@ begin
   perform public.set_merchant_capabilities(partner, true, false, true, false, false, false, null);
   perform public.save_advertiser_answer(partner, 'yes', 'no', 'Cashback ja, Empfehlung nein.');
 
-  begin
-    perform public.create_published_deal(
-      partner, 'allgemein', 'l3-offen', 'Noch offen',
-      'Ein ausreichend langer Beschreibungstext.', 1000, 'EUR', null, 'cashback', null
-    );
-    raise exception 'unconfirmed partner was published';
-  exception
-    when others then
-      if sqlerrm <> 'partner matrix not confirmed' then
-        raise;
-      end if;
-  end;
+  deal := public.create_published_deal(
+    partner, 'allgemein', 'l3-offen', 'Noch offen',
+    'Ein ausreichend langer Beschreibungstext.', 1000, 'EUR', null, 'cashback', null
+  );
+  if deal is null then
+    raise exception 'cashback deal was blocked by a written answer';
+  end if;
 
-  perform public.confirm_advertiser_answer(partner);
   deal := public.create_published_deal(
     partner, 'allgemein', 'l3-cashback', 'Nur Cashback',
     'Ein ausreichend langer Beschreibungstext.', 1000, 'EUR', null, 'cashback', null
@@ -70,26 +64,12 @@ begin
     raise exception 'refused referral was published';
   exception
     when others then
-      if sqlerrm <> 'referral not approved' then
+      if sqlerrm <> 'offer mode not allowed' then
         raise;
       end if;
   end;
 
-  perform public.save_advertiser_answer(partner, 'yes', 'yes', 'Cashback ja, Empfehlung ja.');
-  begin
-    perform public.create_published_deal(
-      partner, 'allgemein', 'l3-erneut', 'Bestaetigung zurueckgesetzt',
-      'Ein ausreichend langer Beschreibungstext.', 1000, 'EUR', null, 'referral', null
-    );
-    raise exception 'changed answer stayed confirmed';
-  exception
-    when others then
-      if sqlerrm <> 'partner matrix not confirmed' then
-        raise;
-      end if;
-  end;
-
-  perform public.confirm_advertiser_answer(partner);
+  perform public.set_merchant_capabilities(partner, true, false, true, true, false, false, null);
   deal := public.create_published_deal(
     partner, 'allgemein', 'l3-referral-ok', 'Empfehlung nach Ja',
     'Ein ausreichend langer Beschreibungstext.', 1000, 'EUR', null, 'referral', null

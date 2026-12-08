@@ -114,7 +114,6 @@
     return window.bundealSupabase;
   }
 
-  var advertiserAnswers = [];
   var selectedMerchantId = "";
   var currentIsSuperadmin = false;
   var currentUserId = "";
@@ -214,7 +213,7 @@
   }
 
   function showSelectedMerchant() {
-    ["merchant-capabilities", "merchant-commission", "advertiser-answers"].forEach(function (name) {
+    ["merchant-capabilities", "merchant-commission"].forEach(function (name) {
       var container = document.querySelector("[data-" + name + "]");
       if (!container) return;
       Array.from(container.children).forEach(function (child) {
@@ -229,21 +228,6 @@
       var picked = merchantRows.filter(function (merchant) { return merchant.id === selectedMerchantId; })[0];
       logoInput.value = picked && picked.logo_url ? picked.logo_url : "";
     }
-    fillAnswerForm();
-  }
-
-  function fillAnswerForm() {
-    var form = document.querySelector("[data-answer-form]");
-    if (!form) return;
-    var merchant = merchantRows.filter(function (row) { return row.id === selectedMerchantId; })[0];
-    form.hidden = !merchant;
-    if (!merchant) return;
-    var caption = form.querySelector("[data-answer-merchant]");
-    if (caption) caption.textContent = merchant.name;
-    var answer = advertiserAnswers.filter(function (row) { return row.merchant_id === merchant.id; })[0];
-    form.cashback.value = answer ? answer.cashback_answer : "pending";
-    form.referral.value = answer ? answer.referral_answer : "pending";
-    form.note.value = answer && answer.source_note ? answer.source_note : "";
   }
 
   function renderMerchantDirectory(merchants) {
@@ -779,123 +763,6 @@
     });
   }
 
-  function answerWord(value) {
-    if (value === "yes") return lang === "en" ? "Yes" : "Ja";
-    if (value === "no") return lang === "en" ? "No" : "Nein";
-    return lang === "en" ? "Pending" : "Offen";
-  }
-
-  function checklistItem(text, ok) {
-    var item = document.createElement("li");
-    item.className = ok ? "is-ok" : "is-block";
-    item.textContent = text;
-    return item;
-  }
-
-  function renderPublishChecklist() {
-    var form = document.querySelector("[data-deal-form]");
-    var list = document.querySelector("[data-checklist-items]");
-    if (!form || !list) return;
-    var button = form.querySelector("button[type=submit]");
-    var answer = advertiserAnswers.filter(function (row) {
-      return row.merchant_id === form.merchant_id.value;
-    })[0];
-    var mode = form.offer_mode.value;
-    list.replaceChildren();
-    if (!answer) {
-      list.appendChild(checklistItem(lang === "en"
-        ? "No written answer for this merchant."
-        : "Keine schriftliche Antwort für diesen Händler.", true));
-      if (button) button.disabled = false;
-      return;
-    }
-    var needsCashback = mode === "cashback" || mode === "referral" || mode === "creator";
-    var needsReferral = mode === "referral" || mode === "creator";
-    var cashbackOk = !needsCashback || answer.cashback_answer === "yes";
-    var referralOk = !needsReferral || answer.referral_answer === "yes";
-    var confirmed = !!answer.owner_confirmed;
-    list.appendChild(checklistItem((lang === "en" ? "Written cashback: " : "Schriftliches Cashback: ") + answerWord(answer.cashback_answer), cashbackOk));
-    list.appendChild(checklistItem((lang === "en" ? "Written referral: " : "Schriftliche Empfehlung: ") + answerWord(answer.referral_answer), referralOk));
-    list.appendChild(checklistItem(confirmed
-      ? (lang === "en" ? "Partner matrix confirmed." : "Partner-Matrix bestätigt.")
-      : (lang === "en" ? "Partner matrix is not confirmed yet." : "Partner-Matrix ist noch nicht bestätigt."), confirmed));
-    if (button) button.disabled = !(cashbackOk && referralOk && confirmed);
-  }
-
-  function loadAdvertiserAnswers() {
-    var list = document.querySelector("[data-advertiser-answers]");
-    if (!list || !client()) return;
-    client().from("advertiser_answers").select("merchant_id,cashback_answer,referral_answer,owner_confirmed,source_note").then(function (result) {
-      if (result.error) {
-        status(lang === "en" ? "The written answers could not be loaded." : "Die schriftlichen Antworten konnten nicht geladen werden.", true);
-      }
-      advertiserAnswers = result.data || [];
-      return client().from("merchants").select("id,name").order("name");
-    }).then(function (result) {
-      var names = {};
-      (result.data || []).forEach(function (merchant) {
-        names[merchant.id] = merchant.name;
-      });
-      list.replaceChildren();
-      if (!advertiserAnswers.length) {
-        var empty = document.createElement("p");
-        empty.textContent = lang === "en" ? "No written answer yet." : "Noch keine schriftliche Antwort.";
-        list.appendChild(empty);
-        renderPublishChecklist();
-        return;
-      }
-      advertiserAnswers.slice().sort(function (a, b) {
-        return (names[a.merchant_id] || "").localeCompare(names[b.merchant_id] || "", "de");
-      }).forEach(function (row) {
-        var article = document.createElement("article");
-        article.className = "card";
-        article.setAttribute("data-merchant-id", row.merchant_id);
-        var title = document.createElement("h3");
-        title.textContent = names[row.merchant_id] || "";
-        var cashback = document.createElement("p");
-        cashback.textContent = "Cashback: " + answerWord(row.cashback_answer);
-        var referral = document.createElement("p");
-        referral.textContent = (lang === "en" ? "Referral: " : "Empfehlung: ") + answerWord(row.referral_answer);
-        var note = document.createElement("p");
-        note.className = "fine";
-        note.textContent = row.source_note || "";
-        article.appendChild(title);
-        article.appendChild(cashback);
-        article.appendChild(referral);
-        article.appendChild(note);
-        if (row.owner_confirmed) {
-          var done = document.createElement("p");
-          done.textContent = lang === "en" ? "Matrix confirmed." : "Matrix bestätigt.";
-          article.appendChild(done);
-        } else {
-          var button = document.createElement("button");
-          button.type = "button";
-          button.className = "button button-secondary";
-          button.textContent = lang === "en" ? "Confirm matrix" : "Matrix bestätigen";
-          button.addEventListener("click", function () {
-            confirmAction(
-              lang === "en" ? "Confirm partner matrix" : "Partner-Matrix bestätigen",
-              lang === "en" ? "Confirm the saved written answers for this merchant?" : "Die gespeicherten schriftlichen Antworten für diesen Händler bestätigen?",
-              lang === "en" ? "Confirm matrix" : "Matrix bestätigen"
-            ).then(function (confirmed) {
-              if (!confirmed) return;
-              client().rpc("confirm_advertiser_answer", { p_merchant_id: row.merchant_id }).then(function (response) {
-                status(response.error
-                  ? (lang === "en" ? "The matrix was not confirmed." : "Die Matrix wurde nicht bestätigt.")
-                  : (lang === "en" ? "Matrix confirmed." : "Matrix bestätigt."), !!response.error);
-                if (!response.error) loadAdvertiserAnswers();
-              });
-            });
-          });
-          article.appendChild(button);
-        }
-        list.appendChild(article);
-      });
-      showSelectedMerchant();
-      renderPublishChecklist();
-    });
-  }
-
   function setDealEditorMode(id) {
     editingDealId = id || null;
     var form = document.querySelector("[data-deal-form]");
@@ -941,7 +808,6 @@
       if (editor && window.bundealUtils && window.bundealUtils.formatDescription) {
         editor.innerHTML = window.bundealUtils.formatDescription(row.description || "").html;
       }
-      renderPublishChecklist();
       showAdminTab("deals");
       showLocalTab("data-deals-tab", "data-deals-panel", "publish", "publish");
       form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1836,7 +1702,6 @@
     loadMerchants();
     loadMerchantCapabilities();
     loadMerchantCommission();
-    loadAdvertiserAnswers();
     loadCommunityQueue();
     loadOfferModes();
     loadSubmissions();
@@ -1906,38 +1771,6 @@
         if (!result.error) loadMerchantCapabilities();
       });
     });
-    var answerForm = document.querySelector("[data-answer-form]");
-    if (answerForm) {
-      answerForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-        if (!selectedMerchantId) {
-          status(lang === "en" ? "Choose a merchant on the left first." : "Wähle zuerst links einen Händler.", true);
-          return;
-        }
-        var cashback = answerForm.cashback.value;
-        var referral = answerForm.referral.value;
-        var note = answerForm.note.value.trim();
-        if (referral === "yes" && cashback !== "yes") {
-          status(lang === "en" ? "Referral yes only works together with cashback yes." : "Empfehlung ja geht nur zusammen mit Cashback ja.", true);
-          return;
-        }
-        if (note.length < 1 || note.length > 240) {
-          status(lang === "en" ? "The note needs 1 to 240 characters." : "Die Notiz braucht 1 bis 240 Zeichen.", true);
-          return;
-        }
-        client().rpc("save_advertiser_answer", {
-          p_merchant_id: selectedMerchantId,
-          p_cashback_answer: cashback,
-          p_referral_answer: referral,
-          p_source_note: note
-        }).then(function (response) {
-          status(response.error
-            ? (lang === "en" ? "The answer was not saved." : "Die Antwort wurde nicht gespeichert.")
-            : (lang === "en" ? "Answer saved. Confirm the matrix next." : "Antwort gespeichert. Bitte danach die Matrix bestätigen."), !!response.error);
-          if (!response.error) loadAdvertiserAnswers();
-        });
-      });
-    }
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
@@ -1991,9 +1824,6 @@
     }
 
     var dealForm = document.querySelector("[data-deal-form]");
-    dealForm.merchant_id.addEventListener("change", renderPublishChecklist);
-    dealForm.offer_mode.addEventListener("change", renderPublishChecklist);
-    renderPublishChecklist();
     bindRichText(dealForm);
     var cancelEdit = dealForm.querySelector("[data-deal-cancel]");
     if (cancelEdit) cancelEdit.addEventListener("click", function () {
@@ -2002,7 +1832,6 @@
       dealForm.reset();
       clearRichText(dealForm);
       paintGallery(dealForm, []);
-      renderPublishChecklist();
     });
     dealForm.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -2075,13 +1904,7 @@
           ? (editingId
             ? (lang === "en" ? "Changes saved." : "Änderungen gespeichert.")
             : (lang === "en" ? "Deal published." : "Deal veröffentlicht."))
-          : reason === "partner matrix not confirmed"
-            ? (lang === "en" ? "The partner matrix is not confirmed yet." : "Die Partner-Matrix ist noch nicht bestätigt.")
-            : reason === "cashback not approved"
-              ? (lang === "en" ? "Cashback is not approved in writing." : "Cashback ist schriftlich nicht freigegeben.")
-              : reason === "referral not approved"
-                ? (lang === "en" ? "A referral is not approved in writing." : "Eine Empfehlung ist schriftlich nicht freigegeben.")
-                : reason === "offer mode not allowed"
+          : reason === "offer mode not allowed"
                   ? (lang === "en" ? "This merchant does not allow that offer type." : "Dieser Händler hat diese Angebotsart nicht freigegeben.")
                   : reason === "deal slug already used"
                     ? (lang === "en" ? "That slug is already used." : "Diesen Slug gibt es schon.")
@@ -2117,7 +1940,6 @@
             paintGallery(form, []);
             loadMerchants();
             loadOfferModes();
-            renderPublishChecklist();
           }
         });
       });
