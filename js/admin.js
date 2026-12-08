@@ -375,10 +375,6 @@
     return lang === "en" ? "Referral" : "Empfehlung";
   }
 
-  function offerChoices() {
-    return ["listing", "cashback", "referral", "creator"];
-  }
-
   function loadMerchantCapabilities() {
     var list = document.querySelector("[data-merchant-capabilities]");
     if (!list) return;
@@ -956,60 +952,17 @@
         article.className = "card deal-card is-" + (row.offer_mode || "referral");
         var title = document.createElement("h3");
         title.textContent = row.title;
-        var select = document.createElement("select");
-        offerChoices().forEach(function (value) {
-          var option = document.createElement("option");
-          option.value = value;
-          option.textContent = offerName(value);
-          option.selected = row.offer_mode === value;
-          select.appendChild(option);
-        });
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "button button-secondary";
-        button.textContent = lang === "en" ? "Save type" : "Art speichern";
-        button.addEventListener("click", function () {
-          confirmAction(
-            lang === "en" ? "Change offer type" : "Angebotsart ändern",
-            (lang === "en" ? "Change " : "") + row.title + (lang === "en" ? " to " : " auf ") + offerName(select.value) + "?",
-            lang === "en" ? "Save type" : "Art speichern"
-          ).then(function (confirmed) {
-            if (!confirmed) return;
-            return client().rpc("set_deal_offer_mode", {
-              p_deal_id: row.id,
-              p_offer_mode: select.value
-            });
-          }).then(function (response) {
-            if (!response) return;
-            var reason = response.error && response.error.message;
-            var message = !response.error
-              ? (lang === "en" ? "Type saved." : "Art gespeichert.")
-              : reason === "partner matrix not confirmed"
-                ? (lang === "en" ? "The partner matrix is not confirmed yet." : "Die Partner-Matrix ist noch nicht bestätigt.")
-                : reason === "cashback not approved"
-                  ? (lang === "en" ? "Cashback is not approved in writing." : "Cashback ist schriftlich nicht freigegeben.")
-                  : reason === "referral not approved"
-                    ? (lang === "en" ? "A referral is not approved in writing." : "Eine Empfehlung ist schriftlich nicht freigegeben.")
-                    : reason === "offer mode not allowed"
-                      ? (lang === "en" ? "This merchant does not allow that offer type." : "Dieser Händler hat diese Angebotsart nicht freigegeben.")
-                      : (lang === "en" ? "The type was not saved." : "Die Art wurde nicht gespeichert.");
-            status(message, !!response.error);
-            if (!response.error) loadOfferModes();
-          });
-        });
         article.appendChild(title);
+        var current = document.createElement("p");
+        current.className = "offer-pill is-" + (row.offer_mode || "referral");
+        current.textContent = offerName(row.offer_mode);
+        article.appendChild(current);
         var edit = document.createElement("button");
         edit.type = "button";
         edit.className = "button button-secondary";
         edit.textContent = lang === "en" ? "Edit" : "Bearbeiten";
         edit.addEventListener("click", function () { openDealEditor(row.id); });
         article.appendChild(edit);
-        var current = document.createElement("p");
-        current.className = "offer-pill is-" + (row.offer_mode || "referral");
-        current.textContent = offerName(row.offer_mode);
-        article.appendChild(current);
-        article.appendChild(select);
-        article.appendChild(button);
         list.appendChild(article);
       });
     });
