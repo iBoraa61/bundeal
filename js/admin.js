@@ -1672,8 +1672,6 @@
           : "";
         if (profileHref) {
           title.href = profileHref;
-          title.target = "bundeal-member";
-          title.rel = "noopener";
           title.addEventListener("click", function (event) {
             if (window.bundealUtils.openMemberProfile) window.bundealUtils.openMemberProfile(event, profileHref);
           });

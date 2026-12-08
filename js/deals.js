@@ -16,6 +16,8 @@
       noHitsBody: "Suchbegriff, Kategorie, Art oder Händler ändern.",
       merchantEmptyTitle: "Keine Angebote",
       merchantEmptyBody: "Für diesen Händler ist noch kein veröffentlichter Deal online.",
+      memberEmptyTitle: "Noch keine Deals",
+      memberEmptyBody: "Dieser Nutzer hat noch kein veröffentlichtes Angebot.",
       merchantTitle: "Händler",
       createLabel: "+ Erstellen",
       footerAbout: "Was ist BunDeal",
@@ -144,6 +146,8 @@
       noHitsBody: "Change the search, category, type or merchant.",
       merchantEmptyTitle: "No offers",
       merchantEmptyBody: "This merchant has no published deal yet.",
+      memberEmptyTitle: "No deals yet",
+      memberEmptyBody: "This member has not published an offer yet.",
       merchantTitle: "Merchant",
       createLabel: "+ Create",
       footerAbout: "What is BunDeal",
@@ -549,9 +553,7 @@
     if (estimate) bits.push(t("estimateShort") + ": " + estimate);
     note.textContent = bits.join(" ");
     var example = dialog.querySelector("[data-mode-info-example]");
-    example.hidden = kind === "listing";
-    example.href = lang === "en" ? "example-en.html" : "beispiel-take3.html";
-    example.textContent = t("infoExample");
+    example.hidden = true;
     dialog.hidden = false;
     var close = dialog.querySelector("[data-mode-info-close]");
     if (close) close.focus();
@@ -572,9 +574,7 @@
     note.textContent = "";
     note.hidden = true;
     var example = dialog.querySelector("[data-mode-info-example]");
-    example.hidden = false;
-    example.href = lang === "en" ? "example-en.html" : "beispiel-take3.html";
-    example.textContent = t("infoExample");
+    example.hidden = true;
     dialog.hidden = false;
     var close = dialog.querySelector("[data-mode-info-close]");
     if (close) close.focus();
@@ -632,8 +632,6 @@
     var link = document.createElement("a");
     link.className = "profile-link";
     link.href = href;
-    link.target = "bundeal-member";
-    link.rel = "noopener";
     link.textContent = label;
     link.addEventListener("click", function (event) {
       window.bundealUtils.openMemberProfile(event, href);
@@ -940,6 +938,9 @@
       } else if (kind === "merchant") {
         title.textContent = t("merchantEmptyTitle");
         body.textContent = t("merchantEmptyBody");
+      } else if (kind === "member") {
+        title.textContent = t("memberEmptyTitle");
+        body.textContent = t("memberEmptyBody");
       } else {
         title.textContent = t("emptyTitle");
         body.textContent = t("emptyBody");
@@ -1115,7 +1116,7 @@
   }
 
   var catalog = [];
-  var filters = { q: "", category: "", mode: "", merchant: "" };
+  var filters = { q: "", category: "", mode: "", merchant: "", member: "" };
 
   function renderLoading() {
     var target = document.querySelector("[data-deal-list]");
@@ -1145,6 +1146,7 @@
     var query = filters.q.trim().toLowerCase();
     return catalog.filter(function (deal) {
       if (page === "merchant" && !filters.merchant) return false;
+      if (page === "profile" && (!filters.member || deal.publisher_username !== filters.member)) return false;
       if (filters.category && deal.category_slug !== filters.category) return false;
       if (filters.mode && offerMode(deal.offer_mode) !== filters.mode) return false;
       if (filters.merchant && deal.merchant_slug !== filters.merchant) return false;
@@ -1385,13 +1387,16 @@
     }
     var rows = filteredRows();
     var extra = !!(filters.q.trim() || filters.category || filters.mode);
-    var kind = rows.length ? "" : (extra ? "filter" : (page === "merchant" ? "merchant" : "catalog"));
+    var kind = rows.length ? "" : (extra ? "filter" : (page === "merchant" ? "merchant" : (page === "profile" ? "member" : "catalog")));
     renderList(rows, kind);
   }
 
   function bindFilters() {
     if (page === "merchant") filters.merchant = utils.safeSlug ? utils.safeSlug(params.get("slug")) : "";
-    else filters.merchant = utils.safeSlug ? utils.safeSlug(params.get("merchant")) : "";
+    else if (page === "profile") {
+      var memberName = (params.get("name") || "").trim().toLowerCase();
+      filters.member = /^[a-z0-9_]{3,30}$/.test(memberName) ? memberName : "";
+    } else filters.merchant = utils.safeSlug ? utils.safeSlug(params.get("merchant")) : "";
     var search = document.querySelector("[data-deal-search]");
     var opener = document.querySelector("[data-category-open]");
     var modeOpener = document.querySelector("[data-mode-open]");
@@ -1591,6 +1596,17 @@
         thumbs.appendChild(button);
       });
     }
+    focusComments();
+  }
+
+  function focusComments() {
+    if ((window.location.hash || "") !== "#kommentare") return;
+    var panel = document.getElementById("kommentare");
+    if (!panel) return;
+    window.setTimeout(function () {
+      var top = panel.getBoundingClientRect().top + window.pageYOffset - 16;
+      window.scrollTo(0, Math.max(0, top));
+    }, 0);
   }
 
   function openGallery(urls, index, title) {
@@ -1774,7 +1790,7 @@
   });
   applyI18n();
   window.bundealOpenMerchant = openMerchant;
-  if (page === "deals" || page === "merchant") {
+  if (page === "deals" || page === "merchant" || page === "profile") {
     bindFilters();
     loadList();
   }

@@ -215,12 +215,8 @@
     return href;
   }
 
-  function openMemberProfile(event, href) {
-    if (!href) return;
+  function openMemberProfile(event) {
     if (event) event.stopPropagation();
-    var narrow = window.matchMedia("(max-width: 700px)").matches;
-    var popup = window.open(href, "bundeal-member", narrow ? "popup,width=360,height=620" : "popup,width=420,height=680");
-    if (popup && event) event.preventDefault();
   }
 
   window.bundealUtils = {
