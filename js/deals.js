@@ -57,6 +57,7 @@
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
+      modeSharePlus: "ShareDeal+",
       modeCreator: "StarDeal",
       benefitListing: "",
       benefitCashback: "Zusätzlich sparen über Cashback",
@@ -105,6 +106,8 @@
       infoListing: "Hier zahlst du nur den Angebotspreis. Es gibt kein Cashback und keinen Empfehlungslink.",
       infoCashback: "Nur der Käufer erhält Cashback, und erst aus bestätigter Provision. Einen persönlichen Empfehlungslink gibt es hier nicht. Ein Klick ist kein Kauf. Retouren erzeugen keine Zahlung.",
       infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link weitere Käufer zuordnen. Der Bonus gilt jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Weitere Ebenen gibt es nicht.",
+      infoSharePlus: "Ablauf wie beim ShareDeal. Zusätzlich hat der Händler die allgemeine Einladung freigegeben. Die Person, die das Konto eingeladen hat, erhält 10 % vom Cashback des Käufers, aus dem BunDeal-Anteil. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diese 10 %.",
+      noteSharePlus: "Cashback und persönlicher Link wie beim ShareDeal. Die Einladung gibt 10 % vom Käufer-Cashback aus dem BunDeal-Anteil.",
       infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
       coinTitleCashback: "Käufer-Cashback",
       coinTitleReferral: "Empfehlungsbonus",
@@ -188,6 +191,7 @@
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
       modeReferral: "ShareDeal",
+      modeSharePlus: "ShareDeal+",
       modeCreator: "StarDeal",
       benefitListing: "",
       benefitCashback: "Additionally save through cashback",
@@ -236,6 +240,8 @@
       infoListing: "Here you pay only the offer price. There is no cashback and no referral link.",
       infoCashback: "Only the buyer receives cashback, and only from confirmed commission. There is no personal referral link. A click is not a purchase. Returns create no payment.",
       infoReferral: "The buyer receives cashback. After your own purchase a personal link can match further buyers. The bonus applies to each direct referrer who buys this deal through the referral link. There are no further levels.",
+      infoSharePlus: "Same path as a ShareDeal. The shop has also approved the general invite. The person who invited the account receives 10% of the buyer's cashback, from BunDeal's share. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this 10% applies.",
+      noteSharePlus: "Cashback and a personal link, as with a ShareDeal. The invite adds 10% of the buyer cashback from BunDeal's share.",
       infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
       coinTitleCashback: "Buyer cashback",
       coinTitleReferral: "Referral bonus",
@@ -361,6 +367,22 @@
     return t("noteReferral");
   }
 
+  function sharePlus(mode, deal) {
+    return offerMode(mode) === "referral" && !!(deal && deal.general_referral_allowed);
+  }
+
+  function fillOfferPill(node, mode, plus) {
+    node.className = "offer-pill is-" + offerMode(mode) + (plus ? " is-plus" : "");
+    node.replaceChildren(offerIcon(mode));
+    node.appendChild(document.createTextNode(plus ? "ShareDeal" : offerLabel(mode)));
+    if (!plus) return;
+    var mark = document.createElement("span");
+    mark.className = "offer-plus";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "+";
+    node.appendChild(mark);
+  }
+
   function offerIcon(mode) {
     var icon = document.createElement("span");
     icon.className = "offer-icon is-" + offerMode(mode);
@@ -372,16 +394,15 @@
     var mode = offerMode(value);
     var badge = document.createElement(deal ? "button" : "span");
     if (deal) badge.type = "button";
-    badge.className = "offer-pill is-" + mode;
-    badge.appendChild(offerIcon(mode));
-    badge.appendChild(document.createTextNode(offerLabel(mode)));
+    var plus = sharePlus(mode, deal);
+    fillOfferPill(badge, mode, plus);
     if (deal) {
       var star = document.createElement("span");
       star.className = "mode-star";
       star.setAttribute("aria-hidden", "true");
       star.textContent = "*";
       badge.appendChild(star);
-      badge.setAttribute("aria-label", offerLabel(mode) + ", " + t("modeInfo"));
+      badge.setAttribute("aria-label", (plus ? t("modeSharePlus") : offerLabel(mode)) + ", " + t("modeInfo"));
       badge.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -533,11 +554,11 @@
   function openModeInfo(mode, deal) {
     var dialog = ensureModeInfo();
     var kind = offerMode(mode);
+    var plus = sharePlus(kind, deal);
     var pill = dialog.querySelector("[data-mode-info-pill]");
-    pill.className = "offer-pill is-" + kind;
-    pill.replaceChildren(offerIcon(kind), document.createTextNode(offerLabel(kind)));
-    dialog.querySelector("[data-mode-info-title]").textContent = offerLabel(kind);
-    var bodyKey = kind === "listing" ? "infoListing" : kind === "cashback" ? "infoCashback" : kind === "creator" ? "infoCreator" : "infoReferral";
+    fillOfferPill(pill, kind, plus);
+    dialog.querySelector("[data-mode-info-title]").textContent = plus ? t("modeSharePlus") : offerLabel(kind);
+    var bodyKey = plus ? "infoSharePlus" : kind === "listing" ? "infoListing" : kind === "cashback" ? "infoCashback" : kind === "creator" ? "infoCreator" : "infoReferral";
     dialog.querySelector("[data-mode-info-body]").textContent = t(bodyKey);
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
@@ -1471,7 +1492,7 @@
     setStatus(t("loading"), false);
     renderLoading();
     var columns = "slug,title,description,merchant_name,category_name,current_price_cents,currency,product_image_url,cashback_estimate_label";
-    var extra = ",offer_mode,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
+    var extra = ",offer_mode,general_referral_allowed,original_price_cents,category_slug,merchant_slug,temperature_score,comment_count,recommendation_count,published_at,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents";
     var visual = ",merchant_logo_url,gallery_urls";
     client().from("public_deals").select(columns + extra + visual).order("published_at", { ascending: false }).then(function (result) {
       if (result.error) return client().from("public_deals").select(columns + extra).order("published_at", { ascending: false });
@@ -1568,7 +1589,7 @@
       estimate.hidden = true;
     } else {
       estimate.hidden = false;
-      estimate.textContent = offerNote(deal.offer_mode) + " " + t("estimateNote");
+      estimate.textContent = (sharePlus(deal.offer_mode, deal) ? t("noteSharePlus") : offerNote(deal.offer_mode)) + " " + t("estimateNote");
     }
     var photos = galleryUrls(deal);
     var selected = 0;
@@ -1685,7 +1706,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls,published_at";
+    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,general_referral_allowed,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls,published_at";
     client().from("public_deals").select(detailColumns).eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(detailColumns.replace(",merchant_logo_url,gallery_urls", "")).eq("slug", slug).maybeSingle();
