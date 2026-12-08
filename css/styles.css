@@ -3762,13 +3762,15 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .share-coin.is-invite {
-  width: 34px;
+  width: auto;
+  min-width: 34px;
   height: 34px;
+  padding: 0 5px;
   border-color: #efb07a;
   background:
     radial-gradient(circle at 32% 28%, #fff6ee 0 18%, #ffd7b8 46%, #f3a56a 74%, #e86a12 100%);
   color: #8a3d08;
-  font-size: 9px;
+  font-size: 8px;
 }
 
 .mode-info .share-coin.is-invite {
@@ -4119,6 +4121,22 @@ button.offer-pill {
 .deal-grid .deal-card.is-listing { border-top: 0; border-left: 6px solid var(--navy); }
 .deal-grid .deal-card.is-cashback { border-top: 0; border-left: 6px solid var(--green); }
 .deal-grid .deal-card.is-referral { border-top: 0; border-left: 6px solid var(--deal); }
+.deal-grid .deal-card.is-referral.is-plus {
+  position: relative;
+  border-left-color: transparent;
+}
+.deal-grid .deal-card.is-referral.is-plus::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: -6px;
+  top: -1px;
+  bottom: -1px;
+  width: 6px;
+  border-radius: 21px 0 0 21px;
+  background: linear-gradient(to bottom, #e86a12 0 12px, var(--deal) 12px calc(100% - 12px), #e86a12 calc(100% - 12px));
+  pointer-events: none;
+}
 .deal-grid .deal-card.is-creator { border-top: 0; border-left: 6px solid var(--amber); }
 
 .deal-card.is-listing { border-top: 6px solid var(--navy); }
