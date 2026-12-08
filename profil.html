@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nutzer – BunDeal</title>
+  <link rel="icon" href="assets/logo-icon.png" type="image/png">
+  <link rel="stylesheet" href="css/styles.css?v=81">
+</head>
+<body data-page="profile">
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg?v=4" alt="BunDeal, Gemeinsam mehr sparen."></a>
+      <div class="account-slot" data-account-slot>
+        <a class="account-menu-button" href="login.html">Anmelden</a>
+      </div>
+    </div>
+  </header>
+  <main id="inhalt" class="member-page">
+    <div class="wrap">
+      <p class="status" data-member-status role="status">Profil wird geladen.</p>
+      <article class="member-sheet" data-member hidden>
+        <header class="member-head">
+          <span class="member-avatar is-letter" data-member-avatar aria-hidden="true">?</span>
+          <div>
+            <h1 data-member-name>Nutzer</h1>
+            <p class="fine" data-member-since></p>
+          </div>
+        </header>
+        <p class="member-stats" data-member-stats></p>
+        <section>
+          <h2>Deals</h2>
+          <div class="member-list" data-member-deals></div>
+        </section>
+        <section>
+          <h2>Kommentare</h2>
+          <div class="member-list" data-member-comments></div>
+        </section>
+        <section data-member-admin hidden>
+          <h2>Käufe</h2>
+          <p class="fine" data-member-mail></p>
+          <div class="member-list" data-member-purchases></div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.public.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/utils.js?v=6"></script>
+  <script src="js/profile.js?v=1"></script>
+  <script src="js/account-menu.js?v=24"></script>
+  <script src="js/consent.js?v=2"></script>
+  <script src="js/site.js?v=8"></script>
+</body>
+</html>

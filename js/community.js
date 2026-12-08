@@ -114,7 +114,23 @@
       avatar.textContent = author.trim().charAt(0).toUpperCase() || "B";
       var content = document.createElement("div");
       var title = document.createElement("h3");
-      title.textContent = author;
+      var authorHref = window.bundealUtils && window.bundealUtils.memberProfileHref
+        ? window.bundealUtils.memberProfileHref(comment.author_username, lang)
+        : "";
+      if (authorHref) {
+        var authorLink = document.createElement("a");
+        authorLink.className = "profile-link";
+        authorLink.href = authorHref;
+        authorLink.target = "bundeal-member";
+        authorLink.rel = "noopener";
+        authorLink.textContent = author;
+        authorLink.addEventListener("click", function (event) {
+          window.bundealUtils.openMemberProfile(event, authorHref);
+        });
+        title.appendChild(authorLink);
+      } else {
+        title.textContent = author;
+      }
       var body = document.createElement("p");
       body.textContent = comment.body || "";
       content.appendChild(title);
