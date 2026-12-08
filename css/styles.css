@@ -3762,21 +3762,10 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .share-coin.is-invite {
-  width: auto;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 5px;
   border-color: #efb07a;
   background:
     radial-gradient(circle at 32% 28%, #fff6ee 0 18%, #ffd7b8 46%, #f3a56a 74%, #e86a12 100%);
   color: #8a3d08;
-  font-size: 8px;
-}
-
-.mode-info .share-coin.is-invite {
-  width: 56px;
-  height: 56px;
-  font-size: 15px;
 }
 
 .deal-when {
@@ -4159,14 +4148,23 @@ button.offer-pill {
 }
 
 .deal-grid .deal-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100%;
   min-height: 100%;
+  padding: 16px;
   border-radius: 21px 0 0 21px;
+  background: #fff;
 }
 .deal-media.is-listing { background: linear-gradient(160deg, #eef1f6, #f8f9fc); }
 .deal-media.is-cashback { background: linear-gradient(160deg, #e7f7f1, #f8fffc); }
 .deal-media.is-referral { background: linear-gradient(160deg, #efedff, #f8f7ff); }
 .deal-media.is-creator { background: linear-gradient(160deg, #fff3e2, #fffaf3); }
+.deal-grid .deal-media.is-listing,
+.deal-grid .deal-media.is-cashback,
+.deal-grid .deal-media.is-referral,
+.deal-grid .deal-media.is-creator { background: #fff; }
 
 .deal-media.is-empty::after {
   content: "%";
@@ -4187,6 +4185,19 @@ button.offer-pill {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.deal-grid .deal-media img {
+  position: static;
+  box-sizing: border-box;
+  width: 156px;
+  height: 156px;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #e1e4ec;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
 }
 
 .deal-body {
@@ -4435,7 +4446,7 @@ button.offer-pill {
   .deal-grid .deal-media-link,
   .deal-grid .deal-main,
   .deal-grid .deal-tools { grid-column: 1; grid-row: auto; }
-  .deal-grid .deal-media { min-height: 168px; border-radius: 21px 21px 0 0; }
+  .deal-grid .deal-media { min-height: 188px; border-radius: 21px 21px 0 0; }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
@@ -5219,7 +5230,10 @@ body[data-page="admin"] .offer-mode-field {
 .gallery-add { justify-self: start; }
 
 @media (max-width: 860px) {
-  .deal-grid .deal-media,
+  .deal-grid .deal-media {
+    height: auto;
+    min-height: 188px;
+  }
   .product-art.deal-media {
     height: 240px;
     min-height: 240px;
