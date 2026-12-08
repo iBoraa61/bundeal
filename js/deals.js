@@ -966,7 +966,12 @@
       mediaLink.href = href;
       mediaLink.setAttribute("aria-hidden", "true");
       mediaLink.tabIndex = -1;
-      mediaLink.appendChild(dealMedia(deal, mode));
+      var media = dealMedia(deal, mode);
+      var when = document.createElement("p");
+      when.className = "deal-when";
+      when.textContent = postedLabel(deal.published_at);
+      media.appendChild(when);
+      mediaLink.appendChild(media);
       var body = document.createElement("div");
       body.className = "deal-main";
       body.addEventListener("click", function (event) {
@@ -1016,12 +1021,8 @@
       tags.className = "deal-tags";
       tags.appendChild(offerBadge(mode, deal));
       kind.appendChild(tags);
-      var when = document.createElement("p");
-      when.className = "deal-when";
-      when.textContent = postedLabel(deal.published_at);
       top.appendChild(reco);
       top.appendChild(kind);
-      top.appendChild(when);
       var merchant = document.createElement("p");
       merchant.className = "deal-merchant";
       merchant.textContent = deal.category_name || "";
