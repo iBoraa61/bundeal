@@ -3122,6 +3122,23 @@ body[data-auth-page="dashboard"] .account-grid > label {
   font-size: 42px;
 }
 
+.account-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.account-heading .eyebrow,
+.account-heading h1 { margin: 0; }
+
+.account-heading .account-avatar {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  font-size: 26px;
+}
+
 .auth-links {
   display: flex;
   flex-wrap: wrap;
@@ -3286,10 +3303,33 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .invite-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  gap: 10px;
 }
+
+.invite-channels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.invite-channel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f6f7fb;
+  color: var(--navy);
+  font: 800 14px/1.2 Nunito, sans-serif;
+  text-decoration: none;
+}
+
+.invite-channel svg { width: 32px; height: 32px; flex: none; }
+
+.invite-actions .button-primary { width: 100%; }
 
 .category-menu,
 .mode-menu { position: relative; }
@@ -3699,18 +3739,21 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .deal-grid .deal-buy {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   justify-content: flex-end;
   margin-left: auto;
 }
 
-.deal-grid .deal-buy .zum-deal {
-  flex: 0 0 auto;
+.deal-grid .deal-buy .zum-deal,
+[data-page="deal"] .actions .zum-deal {
+  flex: 1 1 200px;
   justify-content: center;
   width: auto;
-  min-width: 148px;
+  max-width: 260px;
+  min-width: 180px;
   min-height: 44px;
-  padding-inline: 18px;
+  padding-inline: 22px;
 }
 
 .deal-buy .zum-deal { margin-left: 0; }
@@ -4495,6 +4538,19 @@ button.offer-pill {
 .shelf-login-slot { display: none; }
 .app-tabbar { display: none; }
 
+.shelf-saved {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.shelf-saved svg { display: block; }
+
 .shelf-login .account-avatar {
   width: 26px;
   height: 26px;
@@ -4588,6 +4644,9 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   .similar-grid { grid-template-columns: 1fr 1fr; }
   body[data-page="deals"] .header-inner,
   body[data-page="deal"] .header-inner,
+  body[data-page="merchant"] .header-inner,
+  body[data-page="profile"] .header-inner,
+  body[data-page="submit"] .header-inner,
   body[data-auth-page="dashboard"] .header-inner {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: "brand search";
@@ -4595,21 +4654,36 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   }
   body[data-page="deals"] .nav-toggle,
   body[data-page="deal"] .nav-toggle,
+  body[data-page="merchant"] .nav-toggle,
+  body[data-page="profile"] .nav-toggle,
+  body[data-page="submit"] .nav-toggle,
   body[data-auth-page="dashboard"] .nav-toggle,
   body[data-page="deals"] .header-actions,
   body[data-page="deal"] .header-actions,
+  body[data-page="merchant"] .header-actions,
+  body[data-page="profile"] .header-actions,
+  body[data-page="submit"] .header-actions,
   body[data-auth-page="dashboard"] .header-actions,
   body[data-page="deals"] .shelf-inner > .create-button {
     display: none;
   }
   body[data-page="deals"] .brand,
   body[data-page="deal"] .brand,
+  body[data-page="merchant"] .brand,
+  body[data-page="profile"] .brand,
+  body[data-page="submit"] .brand,
   body[data-auth-page="dashboard"] .brand { grid-area: brand; }
   body[data-page="deals"] .header-search,
   body[data-page="deal"] .header-search,
+  body[data-page="merchant"] .header-search,
+  body[data-page="profile"] .header-search,
+  body[data-page="submit"] .header-search,
   body[data-auth-page="dashboard"] .header-search { grid-area: search; }
   body[data-page="deals"] .market-shelf,
   body[data-page="deal"] .market-shelf,
+  body[data-page="merchant"] .market-shelf,
+  body[data-page="profile"] .market-shelf,
+  body[data-page="submit"] .market-shelf,
   body[data-auth-page="dashboard"] .market-shelf {
     display: block;
     background: var(--white);
@@ -4617,12 +4691,18 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   }
   body[data-page="deals"] .shelf-inner,
   body[data-page="deal"] .shelf-inner,
+  body[data-page="merchant"] .shelf-inner,
+  body[data-page="profile"] .shelf-inner,
+  body[data-page="submit"] .shelf-inner,
   body[data-auth-page="dashboard"] .shelf-inner {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
   }
+  body[data-page="merchant"] .shelf-inner,
+  body[data-page="profile"] .shelf-inner,
+  body[data-page="submit"] .shelf-inner,
   body[data-auth-page="dashboard"] .shelf-inner { justify-content: flex-end; }
   body[data-page="deals"] .shelf-filters,
   body[data-page="deal"] .shelf-filters {
@@ -4646,6 +4726,9 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   }
   body[data-page="deals"] .shelf-login-slot,
   body[data-page="deal"] .shelf-login-slot,
+  body[data-page="merchant"] .shelf-login-slot,
+  body[data-page="profile"] .shelf-login-slot,
+  body[data-page="submit"] .shelf-login-slot,
   body[data-auth-page="dashboard"] .shelf-login-slot {
     display: block;
     margin-left: auto;
@@ -4654,6 +4737,7 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   body[data-page="deal"] .app-tabbar,
   body[data-page="merchant"] .app-tabbar,
   body[data-page="profile"] .app-tabbar,
+  body[data-page="submit"] .app-tabbar,
   body[data-auth-page="dashboard"] .app-tabbar {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4670,6 +4754,7 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
   body[data-page="deal"],
   body[data-page="merchant"],
   body[data-page="profile"],
+  body[data-page="submit"],
   body[data-auth-page="dashboard"] { padding-bottom: 76px; }
   body[data-page="deals"] .cookie-banner,
   body[data-page="deal"] .cookie-banner { bottom: 84px; }
@@ -5013,18 +5098,20 @@ body[data-page="admin"] .offer-mode-field {
   .deal-top-actions { justify-content: flex-start; width: 100%; }
   .deal-tools { gap: 4px; padding: 8px; }
   .deal-tools .icon-button { flex: 0 0 auto; height: 32px; min-width: 32px; padding: 0 6px; }
-  .deal-buy { flex: 0 1 auto; min-width: 0; gap: 4px; margin-left: auto; justify-content: flex-end; }
+  .deal-buy { flex: 1 1 auto; min-width: 0; gap: 4px; margin-left: auto; justify-content: flex-end; }
   .share-coin { flex: none; width: 32px; height: 32px; font-size: 9px; }
   .zum-deal,
   .deal-buy .button { flex: 0 0 auto; padding-inline: 8px; font-size: 13px; }
-  .deal-grid .deal-buy .zum-deal {
-    flex: 0 0 auto;
+  .deal-grid .deal-buy .zum-deal,
+  [data-page="deal"] .actions .zum-deal {
+    flex: 1 1 150px;
     justify-content: center;
     width: auto;
-    min-width: 124px;
+    max-width: 220px;
+    min-width: 150px;
     min-height: 40px;
-    padding-inline: 14px;
-    font-size: 14px;
+    padding-inline: 16px;
+    font-size: 15px;
   }
   .zum-deal::after { width: 12px; height: 12px; }
   .admin-subnav { flex-wrap: wrap; }
