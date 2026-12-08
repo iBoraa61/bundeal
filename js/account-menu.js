@@ -269,6 +269,7 @@
       { href: listHref("mode", "listing"), label: "DirektDeal", mode: "listing" },
       { href: listHref("mode", "cashback"), label: "SparDeal", mode: "cashback" },
       { href: listHref("mode", "referral"), label: "ShareDeal", mode: "referral" },
+      { href: listHref("mode", "shareplus"), label: "ShareDeal+", mode: "shareplus" },
       { href: listHref("mode", "creator"), label: "StarDeal", mode: "creator" }
     ];
   }
@@ -307,13 +308,21 @@
       }
       var link = document.createElement("a");
       link.href = item.href;
-      link.textContent = item.label;
       if (item.mode) {
         link.className = "is-" + item.mode;
         var mark = document.createElement("span");
-        mark.className = "offer-icon is-" + item.mode;
+        mark.className = "offer-icon is-" + (item.mode === "shareplus" ? "referral" : item.mode);
         mark.setAttribute("aria-hidden", "true");
-        link.insertBefore(mark, link.firstChild);
+        link.appendChild(mark);
+      }
+      if (item.mode === "shareplus") {
+        link.appendChild(document.createTextNode("ShareDeal"));
+        var plus = document.createElement("span");
+        plus.className = "offer-plus";
+        plus.textContent = "+";
+        link.appendChild(plus);
+      } else {
+        link.appendChild(document.createTextNode(item.label));
       }
       list.appendChild(link);
     });
