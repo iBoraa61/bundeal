@@ -4,7 +4,7 @@
   var lang = document.documentElement.lang === "en" || params.get("lang") === "en" ? "en" : "de";
   var copy = lang === "en"
     ? {
-      account: "Account", logout: "Log out", admin: "Admin", superadmin: "Superadmin", user: "User", creator: "Creator",
+      account: "Account", logout: "Log out", saved: "Saved", admin: "Admin", superadmin: "Superadmin", user: "User", creator: "Creator",
       menu: "Account menu", signIn: "Log in/Register", manage: "Admin",
       nav: "Main navigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menu", create: "+ Create", search: "Search", searchPlaceholder: "Search deals",
@@ -31,7 +31,7 @@
       inviteMail: "With email", inviteWhatsapp: "With WhatsApp"
     }
     : {
-      account: "Konto", logout: "Abmelden", admin: "Admin", superadmin: "Superadmin", user: "Nutzer", creator: "Creator",
+      account: "Konto", logout: "Abmelden", saved: "Gespeichert", admin: "Admin", superadmin: "Superadmin", user: "Nutzer", creator: "Creator",
       menu: "Kontomenü", signIn: "Einloggen/Registrieren", manage: "Verwaltung",
       nav: "Hauptnavigation", toGerman: "Zur deutschen Sprache", toEnglish: "Switch to English",
       openMenu: "Menü", create: "+ Erstellen", search: "Suche", searchPlaceholder: "Deals suchen",
@@ -326,7 +326,44 @@
     nav.appendChild(block);
   }
 
-  function renderNavAccount(signedIn, profile, session) {
+  var menuIcons = {
+    account: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.5-3.1 3.9-4.6 7-4.6s5.5 1.5 7 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    manage: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="10" cy="17" r="1.6" fill="currentColor"/></svg>',
+    saved: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 7H7.5A1.5 1.5 0 0 0 6 8.5v7A1.5 1.5 0 0 0 7.5 17H10M13 12h6M16.5 9.5 19 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function menuItem(kind, label, href) {
+    var item = href ? document.createElement("a") : document.createElement("button");
+    if (href) item.href = href;
+    else item.type = "button";
+    item.className = "account-menu-item";
+    item.setAttribute("role", "menuitem");
+    item.innerHTML = menuIcons[kind] + "<span></span>";
+    item.querySelector("span").textContent = label;
+    return item;
+  }
+
+  function signOutNow(button) {
+    var api = client();
+    if (!api) return;
+    if (button) button.disabled = true;
+    api.auth.signOut().then(function () {
+      window.location.assign(pageUrl("login.html"));
+    });
+  }
+
+  function fillAccountPanel(panel, isAdmin, includeSaved) {
+    panel.replaceChildren();
+    panel.appendChild(menuItem("account", copy.account, pageUrl("dashboard.html")));
+    if (isAdmin) panel.appendChild(menuItem("manage", copy.manage, "admin.html"));
+    if (includeSaved) panel.appendChild(menuItem("saved", copy.saved, pageUrl("dashboard.html") + "#saved"));
+    var logout = menuItem("logout", copy.logout);
+    logout.addEventListener("click", function () { signOutNow(logout); });
+    panel.appendChild(logout);
+  }
+
+  function renderNavAccount(signedIn, profile, session, isAdmin) {
     var foot = document.querySelector("[data-nav-account]");
     if (!foot) return;
     var nameText = signedIn ? accountName(profile, session) : "";
@@ -354,33 +391,40 @@
     var menuFoot = foot.parentElement;
     var oldLogout = menuFoot ? menuFoot.querySelector("[data-nav-logout]") : null;
     if (oldLogout) oldLogout.remove();
-    if (signedIn && menuFoot) {
-      var menuLogout = document.createElement("button");
-      menuLogout.type = "button";
-      menuLogout.className = "nav-login";
-      menuLogout.setAttribute("data-nav-logout", "");
-      menuLogout.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 7H7.5A1.5 1.5 0 0 0 6 8.5v7A1.5 1.5 0 0 0 7.5 17H10M13 12h6M16.5 9.5 19 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
-      menuLogout.querySelector("span").textContent = copy.logout;
-      menuLogout.addEventListener("click", function () {
-        var api = client();
-        if (!api) return;
-        menuLogout.disabled = true;
-        api.auth.signOut().then(function () {
-          window.location.assign(pageUrl("login.html"));
-        });
-      });
-      menuFoot.appendChild(menuLogout);
-    }
     var shelf = document.querySelector("[data-shelf-account]");
     if (shelf) {
       shelf.replaceChildren();
-      var savedLink = document.createElement("a");
-      savedLink.className = "shelf-saved";
-      savedLink.href = signedIn ? pageUrl("dashboard.html") + "#saved" : pageUrl("login.html");
-      savedLink.setAttribute("aria-label", lang === "en" ? "Saved" : "Gespeichert");
-      savedLink.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-      if (!signedIn) savedLink.setAttribute("data-open-auth", "");
-      shelf.appendChild(savedLink);
+      var shelfMenu = document.createElement("div");
+      shelfMenu.className = "shelf-account";
+      shelfMenu.setAttribute("data-account-menu", "");
+      var shelfButton = document.createElement("button");
+      shelfButton.type = "button";
+      shelfButton.className = "shelf-avatar";
+      shelfButton.setAttribute("aria-haspopup", "menu");
+      shelfButton.setAttribute("aria-expanded", "false");
+      if (signedIn) {
+        shelfButton.setAttribute("aria-label", nameText);
+        shelfButton.appendChild(accountAvatar(profile, nameText));
+        var shelfPanel = document.createElement("div");
+        shelfPanel.className = "account-menu-panel";
+        shelfPanel.hidden = true;
+        shelfPanel.setAttribute("role", "menu");
+        fillAccountPanel(shelfPanel, !!isAdmin, true);
+        shelfButton.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var open = shelfPanel.hidden;
+          shelfPanel.hidden = !open;
+          shelfButton.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        shelfMenu.appendChild(shelfButton);
+        shelfMenu.appendChild(shelfPanel);
+      } else {
+        shelfButton.setAttribute("data-open-auth", "");
+        shelfButton.setAttribute("aria-label", lang === "en" ? "Log in" : "Einloggen");
+        shelfButton.innerHTML = menuIcons.account;
+        shelfMenu.appendChild(shelfButton);
+      }
+      shelf.appendChild(shelfMenu);
     }
     var headingAvatar = document.querySelector("[data-account-heading-avatar]");
     if (headingAvatar) {
@@ -539,31 +583,8 @@
     panel.hidden = true;
     panel.setAttribute("role", "menu");
 
-    function addLink(href, label) {
-      var item = document.createElement("a");
-      item.href = href;
-      item.textContent = label;
-      item.setAttribute("role", "menuitem");
-      panel.appendChild(item);
-    }
-
-    addLink(pageUrl("dashboard.html"), copy.account);
-    if (isAdmin) addLink("admin.html", copy.manage);
-
-    var logout = document.createElement("button");
-    logout.type = "button";
-    logout.textContent = copy.logout;
-    logout.setAttribute("role", "menuitem");
-    renderNavAccount(true, profile, session);
-    logout.addEventListener("click", function () {
-      var api = client();
-      if (!api) return;
-      logout.disabled = true;
-      api.auth.signOut().then(function () {
-        window.location.assign(pageUrl("login.html"));
-      });
-    });
-    panel.appendChild(logout);
+    fillAccountPanel(panel, isAdmin, false);
+    renderNavAccount(true, profile, session, isAdmin);
     root.appendChild(button);
     root.appendChild(panel);
     target.appendChild(root);
@@ -579,12 +600,13 @@
   if (!window.bundealAccountMenuBound) {
     window.bundealAccountMenuBound = true;
     document.addEventListener("click", function (event) {
-      var root = document.querySelector("[data-account-menu]");
-      if (!root || root.contains(event.target)) return;
-      var panel = root.querySelector(".account-menu-panel");
-      var button = root.querySelector(".account-menu-button");
-      if (panel) panel.hidden = true;
-      if (button) button.setAttribute("aria-expanded", "false");
+      document.querySelectorAll("[data-account-menu]").forEach(function (root) {
+        if (root.contains(event.target)) return;
+        var panel = root.querySelector(".account-menu-panel");
+        var button = root.querySelector(".account-menu-button, .shelf-avatar");
+        if (panel) panel.hidden = true;
+        if (button) button.setAttribute("aria-expanded", "false");
+      });
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
@@ -593,12 +615,12 @@
         dialog.hidden = true;
         return;
       }
-      var root = document.querySelector("[data-account-menu]");
-      if (!root) return;
-      var panel = root.querySelector(".account-menu-panel");
-      var button = root.querySelector(".account-menu-button");
-      if (panel) panel.hidden = true;
-      if (button) button.setAttribute("aria-expanded", "false");
+      document.querySelectorAll("[data-account-menu]").forEach(function (root) {
+        var panel = root.querySelector(".account-menu-panel");
+        var button = root.querySelector(".account-menu-button, .shelf-avatar");
+        if (panel) panel.hidden = true;
+        if (button) button.setAttribute("aria-expanded", "false");
+      });
     });
     document.addEventListener("click", function (event) {
       var opener = event.target.closest && event.target.closest("[data-open-auth]");

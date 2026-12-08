@@ -841,6 +841,10 @@ a.account-menu-button span {
 
 .account-menu-panel a,
 .account-menu-panel button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -851,6 +855,41 @@ a.account-menu-button span {
   padding: 10px 12px;
   cursor: pointer;
 }
+
+.account-menu-panel svg { flex: none; }
+
+.shelf-account { position: relative; }
+
+.shelf-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #eceaff;
+  color: var(--deal);
+  cursor: pointer;
+}
+
+.shelf-avatar .account-avatar {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #9d1c1c;
+  background: #fff;
+  border: 1px solid #e7b4b4;
+}
+
+.button-danger:hover { background: #fff5f5; color: #9d1c1c; }
 
 .account-menu-panel a:hover,
 .account-menu-panel button:hover {
