@@ -804,8 +804,8 @@
     list.replaceChildren();
     if (!answer) {
       list.appendChild(checklistItem(lang === "en"
-        ? "No written answer for this merchant. Purchase is still not possible."
-        : "Keine schriftliche Antwort für diesen Händler. Ein Kauf ist weiter nicht möglich.", true));
+        ? "No written answer for this merchant."
+        : "Keine schriftliche Antwort für diesen Händler.", true));
       if (button) button.disabled = false;
       return;
     }
@@ -819,9 +819,6 @@
     list.appendChild(checklistItem(confirmed
       ? (lang === "en" ? "Partner matrix confirmed." : "Partner-Matrix bestätigt.")
       : (lang === "en" ? "Partner matrix is not confirmed yet." : "Partner-Matrix ist noch nicht bestätigt."), confirmed));
-    list.appendChild(checklistItem(lang === "en"
-      ? "Purchase is not possible yet. Tracking stays off."
-      : "Kauf noch nicht möglich. Tracking bleibt aus.", true));
     if (button) button.disabled = !(cashbackOk && referralOk && confirmed);
   }
 
@@ -868,7 +865,7 @@
         article.appendChild(note);
         if (row.owner_confirmed) {
           var done = document.createElement("p");
-          done.textContent = lang === "en" ? "Matrix confirmed. Purchase is still not possible." : "Matrix bestätigt. Ein Kauf ist weiter nicht möglich.";
+          done.textContent = lang === "en" ? "Matrix confirmed." : "Matrix bestätigt.";
           article.appendChild(done);
         } else {
           var button = document.createElement("button");
@@ -878,14 +875,14 @@
           button.addEventListener("click", function () {
             confirmAction(
               lang === "en" ? "Confirm partner matrix" : "Partner-Matrix bestätigen",
-              lang === "en" ? "Confirm the saved written answers for this merchant? This does not enable purchases or tracking." : "Die gespeicherten schriftlichen Antworten für diesen Händler bestätigen? Käufe und Tracking bleiben dadurch weiterhin aus.",
+              lang === "en" ? "Confirm the saved written answers for this merchant?" : "Die gespeicherten schriftlichen Antworten für diesen Händler bestätigen?",
               lang === "en" ? "Confirm matrix" : "Matrix bestätigen"
             ).then(function (confirmed) {
               if (!confirmed) return;
               client().rpc("confirm_advertiser_answer", { p_merchant_id: row.merchant_id }).then(function (response) {
                 status(response.error
                   ? (lang === "en" ? "The matrix was not confirmed." : "Die Matrix wurde nicht bestätigt.")
-                  : (lang === "en" ? "Matrix confirmed. Purchase is still not possible." : "Matrix bestätigt. Ein Kauf ist weiter nicht möglich."), !!response.error);
+                  : (lang === "en" ? "Matrix confirmed." : "Matrix bestätigt."), !!response.error);
                 if (!response.error) loadAdvertiserAnswers();
               });
             });
@@ -1010,7 +1007,7 @@
           if (!slug || !merchant) return;
           confirmAction(
             lang === "en" ? "Publish suggestion" : "Vorschlag veröffentlichen",
-            (lang === "en" ? "Publish this suggestion immediately as " : "Diesen Vorschlag jetzt als ") + offerName(mode.value) + (lang === "en" ? "?" : " veröffentlichen? Käufe bleiben gesperrt."),
+            (lang === "en" ? "Publish this suggestion immediately as " : "Diesen Vorschlag jetzt als ") + offerName(mode.value) + (lang === "en" ? "?" : " veröffentlichen?"),
             lang === "en" ? "Publish" : "Veröffentlichen"
           ).then(function (confirmed) {
             if (!confirmed) return;
@@ -1936,7 +1933,7 @@
         }).then(function (response) {
           status(response.error
             ? (lang === "en" ? "The answer was not saved." : "Die Antwort wurde nicht gespeichert.")
-            : (lang === "en" ? "Answer saved. Confirm the matrix next. Purchases and payouts stay off." : "Antwort gespeichert. Bitte danach die Matrix bestätigen. Käufe und Auszahlungen bleiben aus."), !!response.error);
+            : (lang === "en" ? "Answer saved. Confirm the matrix next." : "Antwort gespeichert. Bitte danach die Matrix bestätigen."), !!response.error);
           if (!response.error) loadAdvertiserAnswers();
         });
       });
@@ -2050,8 +2047,8 @@
       confirmAction(
         editingId ? (lang === "en" ? "Save deal" : "Deal speichern") : (lang === "en" ? "Publish deal" : "Deal veröffentlichen"),
         editingId
-          ? form.title.value.trim() + (lang === "en" ? ": save these changes? Purchases remain disabled. A new slug changes the deal address." : ": diese Änderungen speichern? Käufe bleiben gesperrt. Ein neuer Slug ändert die Adresse des Deals.")
-          : (lang === "en" ? "Publish " : "") + form.title.value.trim() + (lang === "en" ? " now? Purchases remain disabled." : " jetzt veröffentlichen? Käufe bleiben gesperrt."),
+          ? form.title.value.trim() + (lang === "en" ? ": save these changes? A new slug changes the deal address." : ": diese Änderungen speichern? Ein neuer Slug ändert die Adresse des Deals.")
+          : (lang === "en" ? "Publish " : "") + form.title.value.trim() + (lang === "en" ? " now?" : " jetzt veröffentlichen?"),
         editingId ? (lang === "en" ? "Save changes" : "Änderungen speichern") : (lang === "en" ? "Publish" : "Veröffentlichen")
       ).then(function (confirmed) {
         if (!confirmed) return;
@@ -2076,8 +2073,8 @@
         var saved = !result.error;
         var message = saved
           ? (editingId
-            ? (lang === "en" ? "Changes saved. Purchase is still not possible." : "Änderungen gespeichert. Ein Kauf ist weiter nicht möglich.")
-            : (lang === "en" ? "Deal published. Purchase is still not possible." : "Deal veröffentlicht. Ein Kauf ist weiter nicht möglich."))
+            ? (lang === "en" ? "Changes saved." : "Änderungen gespeichert.")
+            : (lang === "en" ? "Deal published." : "Deal veröffentlicht."))
           : reason === "partner matrix not confirmed"
             ? (lang === "en" ? "The partner matrix is not confirmed yet." : "Die Partner-Matrix ist noch nicht bestätigt.")
             : reason === "cashback not approved"
