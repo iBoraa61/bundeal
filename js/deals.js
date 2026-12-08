@@ -680,7 +680,7 @@
     var source = deal && Array.isArray(deal.gallery_urls) && deal.gallery_urls.length
       ? deal.gallery_urls
       : (deal && deal.product_image_url ? [deal.product_image_url] : []);
-    return source.filter(function (url) { return safeImage(url); }).slice(0, 5);
+    return source.filter(function (url) { return safeImage(url); });
   }
 
   function hasShipping(deal) {

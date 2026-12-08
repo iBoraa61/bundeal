@@ -26,6 +26,90 @@
   var toastClose = document.querySelector("[data-toast-close]");
   if (toastClose) toastClose.addEventListener("click", function () { status(""); });
 
+  function galleryCaption(index) {
+    return (lang === "en" ? "Image " : "Bild ") + index;
+  }
+
+  function galleryRow(url) {
+    var row = document.createElement("div");
+    row.className = "gallery-row";
+    var label = document.createElement("label");
+    var caption = document.createElement("span");
+    caption.setAttribute("data-gallery-caption", "");
+    var input = document.createElement("input");
+    input.type = "url";
+    input.setAttribute("data-gallery-url", "");
+    input.setAttribute("inputmode", "url");
+    input.value = url || "";
+    label.appendChild(caption);
+    label.appendChild(input);
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "gallery-remove";
+    remove.setAttribute("data-gallery-remove", "");
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", lang === "en" ? "Remove image" : "Bild entfernen");
+    row.appendChild(label);
+    row.appendChild(remove);
+    return row;
+  }
+
+  function numberGallery(form) {
+    var rows = form.querySelectorAll(".gallery-row");
+    rows.forEach(function (row, index) {
+      var caption = row.querySelector("[data-gallery-caption]");
+      if (caption) caption.textContent = galleryCaption(index + 1);
+      var input = row.querySelector("[data-gallery-url]");
+      if (input) {
+        if (index === 0) input.name = "image";
+        else input.removeAttribute("name");
+      }
+      var remove = row.querySelector("[data-gallery-remove]");
+      if (remove) remove.hidden = rows.length < 2;
+    });
+  }
+
+  function paintGallery(form, urls) {
+    var list = form.querySelector("[data-gallery-list]");
+    if (!list) return;
+    var values = urls && urls.length ? urls : [""];
+    list.replaceChildren();
+    values.forEach(function (url) { list.appendChild(galleryRow(url)); });
+    numberGallery(form);
+  }
+
+  var earlyDealForm = document.querySelector("[data-deal-form]");
+  if (earlyDealForm) {
+    var galleryAdd = earlyDealForm.querySelector("[data-gallery-add]");
+    var galleryLegend = earlyDealForm.querySelector("[data-gallery-legend]");
+    if (galleryLegend && lang === "en") galleryLegend.textContent = "Images, https only";
+    if (galleryAdd) {
+      if (lang === "en") galleryAdd.textContent = "+ Add image";
+      galleryAdd.addEventListener("click", function () {
+        var list = earlyDealForm.querySelector("[data-gallery-list]");
+        if (!list) return;
+        list.appendChild(galleryRow(""));
+        numberGallery(earlyDealForm);
+        var inputs = earlyDealForm.querySelectorAll("[data-gallery-url]");
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+    }
+    earlyDealForm.addEventListener("click", function (event) {
+      var remove = event.target.closest("[data-gallery-remove]");
+      if (!remove || !earlyDealForm.contains(remove)) return;
+      var row = remove.closest(".gallery-row");
+      if (!row) return;
+      if (earlyDealForm.querySelectorAll(".gallery-row").length < 2) {
+        var only = row.querySelector("[data-gallery-url]");
+        if (only) only.value = "";
+        return;
+      }
+      row.remove();
+      numberGallery(earlyDealForm);
+    });
+    numberGallery(earlyDealForm);
+  }
+
   function client() {
     return window.bundealSupabase;
   }
@@ -840,9 +924,7 @@
       form.shipping.value = row.shipping_cents == null ? "" : String(row.shipping_cents);
       form.original_price.value = row.original_price_cents == null ? "" : String(row.original_price_cents);
       var photos = Array.isArray(row.gallery_urls) && row.gallery_urls.length ? row.gallery_urls : (row.product_image_url ? [row.product_image_url] : []);
-      form.querySelectorAll("[data-gallery-url]").forEach(function (input, index) {
-        input.value = photos[index] || "";
-      });
+      paintGallery(form, photos);
       form.offer_mode.value = row.offer_mode || "listing";
       if (category && [].some.call(form.category_slug.options, function (option) { return option.value === category; })) {
         form.category_slug.value = category;
@@ -1809,6 +1891,7 @@
       setDealEditorMode(null);
       dealForm.reset();
       clearRichText(dealForm);
+      paintGallery(dealForm, []);
       renderPublishChecklist();
     });
     dealForm.addEventListener("submit", function (event) {
@@ -1829,7 +1912,6 @@
         var value = input.value.trim();
         if (value) images.push(value);
       });
-      images = images.slice(0, 5);
       var image = images[0] || "";
       var price = Number(form.price.value);
       var originalText = form.original_price.value.trim();
@@ -1922,6 +2004,7 @@
             setDealEditorMode(null);
             form.reset();
             clearRichText(form);
+            paintGallery(form, []);
             loadMerchants();
             loadOfferModes();
             renderPublishChecklist();

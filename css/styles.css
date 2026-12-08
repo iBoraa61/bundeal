@@ -4512,6 +4512,7 @@ body[data-page="admin"] .admin-form-card > .rich-field { grid-column: 1 / -1; }
 .deal-gallery { display: grid; gap: 10px; }
 .deal-thumbs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .deal-thumbs button {
@@ -4612,6 +4613,11 @@ button.product-art { width: 100%; cursor: zoom-in; color: inherit; }
   background: #fff;
 }
 .merchant-filters h2 { margin: 0; font-size: 18px; }
+body[data-page="admin"] .admin-form-card > .gallery-fields { grid-column: 1 / -1; }
+body[data-page="admin"] .offer-mode-field {
+  align-self: start;
+  width: min(220px, 100%);
+}
 .gallery-fields {
   display: grid;
   gap: 8px;
@@ -4621,6 +4627,23 @@ button.product-art { width: 100%; cursor: zoom-in; color: inherit; }
   border-radius: 16px;
 }
 .gallery-fields legend { padding: 0 6px; font-weight: 800; }
+.gallery-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.gallery-remove {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: #8b95a7;
+  font: 500 24px/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+.gallery-add { justify-self: start; }
 
 @media (max-width: 860px) {
   .deal-grid .deal-media,
