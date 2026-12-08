@@ -218,7 +218,8 @@
   function openMemberProfile(event, href) {
     if (!href) return;
     if (event) event.stopPropagation();
-    var popup = window.open(href, "bundeal-member", "popup,width=520,height=760");
+    var narrow = window.matchMedia("(max-width: 700px)").matches;
+    var popup = window.open(href, "bundeal-member", narrow ? "popup,width=360,height=620" : "popup,width=420,height=680");
     if (popup && event) event.preventDefault();
   }
 
