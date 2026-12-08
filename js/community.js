@@ -121,8 +121,6 @@
         var authorLink = document.createElement("a");
         authorLink.className = "profile-link";
         authorLink.href = authorHref;
-        authorLink.target = "bundeal-member";
-        authorLink.rel = "noopener";
         authorLink.textContent = author;
         authorLink.addEventListener("click", function (event) {
           window.bundealUtils.openMemberProfile(event, authorHref);

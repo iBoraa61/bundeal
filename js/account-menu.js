@@ -326,10 +326,19 @@
     nav.appendChild(block);
   }
 
-  function renderNavAccount(signedIn) {
+  function renderNavAccount(signedIn, profile, session) {
     var foot = document.querySelector("[data-nav-account]");
     if (!foot) return;
+    var nameText = signedIn ? accountName(profile, session) : "";
     foot.replaceChildren();
+    if (signedIn) {
+      var saved = document.createElement("a");
+      saved.className = "nav-login";
+      saved.href = pageUrl("dashboard.html") + "#saved";
+      saved.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span></span>';
+      saved.querySelector("span").textContent = lang === "en" ? "Saved" : "Gespeichert";
+      foot.appendChild(saved);
+    }
     var link = document.createElement("a");
     link.className = "nav-login";
     link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.5-3.1 3.9-4.6 7-4.6s5.5 1.5 7 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span></span>';
@@ -349,7 +358,7 @@
       shelfLink.className = "shelf-login";
       shelfLink.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
       if (!signedIn) shelfLink.setAttribute("data-open-auth", "");
-      shelfLink.textContent = signedIn ? copy.account : (lang === "en" ? "Log in" : "Einloggen");
+      shelfLink.textContent = signedIn ? nameText : (lang === "en" ? "Log in" : "Einloggen");
       shelf.appendChild(shelfLink);
     }
     var appLogin = document.querySelector("[data-app-login]");
@@ -357,6 +366,22 @@
       appLogin.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
       if (signedIn) appLogin.removeAttribute("data-open-auth");
       else appLogin.setAttribute("data-open-auth", "");
+      var caption = appLogin.querySelector("span");
+      var oldAvatar = appLogin.querySelector(".account-avatar");
+      if (oldAvatar) oldAvatar.remove();
+      var icon = appLogin.querySelector("svg");
+      if (signedIn) {
+        if (icon) icon.hidden = true;
+        var avatar = accountAvatar(profile, nameText);
+        avatar.classList.add("app-avatar");
+        appLogin.insertBefore(avatar, caption);
+        if (caption) caption.textContent = nameText;
+        appLogin.setAttribute("aria-label", nameText);
+      } else {
+        if (icon) icon.hidden = false;
+        if (caption) caption.textContent = lang === "en" ? "Log in" : "Einloggen";
+        appLogin.removeAttribute("aria-label");
+      }
     }
   }
 
@@ -506,7 +531,7 @@
     logout.type = "button";
     logout.textContent = copy.logout;
     logout.setAttribute("role", "menuitem");
-    renderNavAccount(true);
+    renderNavAccount(true, profile, session);
     logout.addEventListener("click", function () {
       var api = client();
       if (!api) return;

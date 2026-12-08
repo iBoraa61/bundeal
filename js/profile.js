@@ -1,4 +1,4 @@
-// Public activity for one member. Purchases stay in the admin section.
+// Member page: name and comments. Deal cards are drawn by deals.js.
 (function () {
   var root = document.querySelector("[data-member]");
   if (!root || !window.bundealSupabase) return;
@@ -36,6 +36,16 @@
     return "Offen";
   }
 
+  function showPanel(panelName) {
+    root.querySelectorAll("[data-member-tab]").forEach(function (tab) {
+      if (tab.hidden) return;
+      tab.setAttribute("aria-selected", tab.getAttribute("data-member-tab") === panelName ? "true" : "false");
+    });
+    root.querySelectorAll("[data-member-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-member-panel") !== panelName;
+    });
+  }
+
   function fillList(target, rows, empty, paint) {
     target.replaceChildren();
     if (!rows || !rows.length) {
@@ -50,41 +60,30 @@
 
   function show(profile) {
     document.title = profile.display_name + " – BunDeal";
-    var avatar = root.querySelector("[data-member-avatar]");
-    if (profile.avatar_url) {
-      var image = document.createElement("img");
-      image.className = "member-avatar";
-      image.src = profile.avatar_url;
-      image.alt = "";
-      avatar.replaceWith(image);
-    } else {
-      avatar.textContent = (profile.display_name || "?").charAt(0).toUpperCase();
+    var photo = document.querySelector("[data-member-photo]");
+    var mark = document.querySelector("[data-member-mark]");
+    if (photo && profile.avatar_url) {
+      photo.src = profile.avatar_url;
+      photo.hidden = false;
+      if (mark) mark.hidden = true;
+    } else if (mark) {
+      mark.hidden = false;
+      mark.textContent = (profile.display_name || "?").charAt(0).toUpperCase();
     }
-    root.querySelector("[data-member-name]").textContent = profile.display_name;
-    root.querySelector("[data-member-since]").textContent = (lang === "en" ? "Member since " : "Dabei seit ") + when(profile.created_at);
-    root.querySelector("[data-member-stats]").textContent = (profile.deal_count || 0) + (lang === "en" ? " deals · " : " Deals · ") + (profile.comment_count || 0) + (lang === "en" ? " comments" : " Kommentare");
-    fillList(root.querySelector("[data-member-deals]"), profile.deals, lang === "en" ? "No published deal yet." : "Noch kein veröffentlichtes Angebot.", function (row) {
-      var article = document.createElement("article");
-      var link = document.createElement("a");
-      link.className = "profile-link";
-      link.href = "deal.html?slug=" + encodeURIComponent(row.slug) + (lang === "en" ? "&lang=en" : "");
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = row.title;
-      var meta = document.createElement("p");
-      meta.className = "fine";
-      meta.textContent = [row.merchant_name, when(row.published_at)].filter(Boolean).join(" · ");
-      article.appendChild(link);
-      article.appendChild(meta);
-      root.querySelector("[data-member-deals]").appendChild(article);
-    });
+    document.querySelector("[data-member-name]").textContent = profile.display_name;
+    document.querySelector("[data-member-since]").textContent = (lang === "en" ? "Member since " : "Dabei seit ") + when(profile.created_at);
+    var dealsTab = root.querySelector("[data-member-tab='deals']");
+    var commentsTab = root.querySelector("[data-member-tab='comments']");
+    if (dealsTab) dealsTab.textContent = (lang === "en" ? "Deals" : "Deals") + " " + (profile.deal_count || 0);
+    if (commentsTab) commentsTab.textContent = (lang === "en" ? "Comments" : "Kommentare") + " " + (profile.comment_count || 0);
+    var switcher = root.querySelector("[data-member-switch]");
+    if (switcher) switcher.hidden = false;
+    if (statusNode) statusNode.hidden = true;
     fillList(root.querySelector("[data-member-comments]"), profile.comments, lang === "en" ? "No visible comment yet." : "Noch kein sichtbarer Kommentar.", function (row) {
       var article = document.createElement("article");
       var link = document.createElement("a");
       link.className = "profile-link";
       link.href = "deal.html?slug=" + encodeURIComponent(row.slug) + (lang === "en" ? "&lang=en" : "") + "#kommentare";
-      link.target = "_blank";
-      link.rel = "noopener";
       link.textContent = row.title;
       var body = document.createElement("p");
       body.textContent = row.body || "";
@@ -96,14 +95,16 @@
       article.appendChild(meta);
       root.querySelector("[data-member-comments]").appendChild(article);
     });
-    if (statusNode) statusNode.hidden = true;
-    root.hidden = false;
+    showPanel("deals");
   }
 
   function showAdmin(activity) {
     if (!activity) return;
-    var box = root.querySelector("[data-member-admin]");
-    box.hidden = false;
+    var tab = root.querySelector("[data-member-tab='purchases']");
+    if (tab) {
+      tab.hidden = false;
+      tab.textContent = (lang === "en" ? "Purchases" : "Käufe") + " " + (activity.purchase_count || (activity.purchases || []).length || 0);
+    }
     root.querySelector("[data-member-mail]").textContent = activity.email || "";
     fillList(root.querySelector("[data-member-purchases]"), activity.purchases, lang === "en" ? "No live purchase yet." : "Noch kein echter Kauf.", function (row) {
       var article = document.createElement("article");
@@ -117,6 +118,13 @@
       root.querySelector("[data-member-purchases]").appendChild(article);
     });
   }
+
+  root.querySelectorAll("[data-member-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      if (tab.hidden) return;
+      showPanel(tab.getAttribute("data-member-tab"));
+    });
+  });
 
   if (!/^[a-z0-9_]{3,30}$/.test(name)) {
     say(lang === "en" ? "This profile is not available." : "Dieses Profil gibt es nicht.");
@@ -137,6 +145,6 @@
     if (!result || result.error || !result.data) return;
     showAdmin(result.data);
   }).catch(function () {
-    if (root.hidden) say(lang === "en" ? "The profile could not be loaded." : "Das Profil konnte nicht geladen werden.");
+    if (statusNode && !statusNode.hidden) say(lang === "en" ? "The profile could not be loaded." : "Das Profil konnte nicht geladen werden.");
   });
 })();
