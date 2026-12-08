@@ -99,6 +99,8 @@
       availableAt: "Verfügbar bei",
       descriptionTitle: "Beschreibung",
       shippingIncluded: "inkl. Versand",
+      shippingFree: "Kostenlos",
+      shippingIncl: "inkl.",
       publishedBy: "Veröffentlicht von",
       team: "BunDeal-Team",
       member: "Mitglied",
@@ -235,6 +237,8 @@
       availableAt: "Available at",
       descriptionTitle: "Description",
       shippingIncluded: "incl. shipping",
+      shippingFree: "Free",
+      shippingIncl: "incl.",
       publishedBy: "Published by",
       team: "BunDeal team",
       member: "Member",
@@ -773,25 +777,45 @@
     return source.filter(function (url) { return safeImage(url); });
   }
 
-  function hasShipping(deal) {
-    if (!deal || deal.shipping_cents === null || deal.shipping_cents === undefined || deal.shipping_cents === "") return false;
+  function shippingCents(deal) {
+    if (!deal || deal.shipping_cents === null || deal.shipping_cents === undefined || deal.shipping_cents === "") return null;
     var cents = Number(deal.shipping_cents);
-    return Number.isFinite(cents) && cents >= 0;
+    if (!Number.isFinite(cents) || cents < 0) return null;
+    return Math.floor(cents);
+  }
+
+  function shipIcon() {
+    var icon = document.createElement("span");
+    icon.className = "ship-icon";
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  }
+
+  function fillShipping(line, deal) {
+    var cents = shippingCents(deal);
+    line.className = "deal-shipping" + (cents === 0 ? " is-free" : "");
+    line.replaceChildren();
+    if (cents === null) return false;
+    if (cents === 0) {
+      line.appendChild(shipIcon());
+      var free = document.createElement("span");
+      free.textContent = t("shippingFree");
+      line.appendChild(free);
+      return true;
+    }
+    var prefix = document.createElement("span");
+    prefix.textContent = t("shippingIncl");
+    var price = document.createElement("span");
+    price.textContent = formatMoney(cents, deal.currency);
+    line.appendChild(prefix);
+    line.appendChild(shipIcon());
+    line.appendChild(price);
+    return true;
   }
 
   function shippingLine(deal) {
     var line = document.createElement("p");
-    line.className = "deal-shipping";
-    var icon = document.createElement("span");
-    icon.className = "ship-icon";
-    icon.setAttribute("aria-hidden", "true");
-    var label = document.createElement("span");
-    label.textContent = t("shippingIncluded");
-    var price = document.createElement("span");
-    price.textContent = formatMoney(deal.shipping_cents, deal.currency);
-    line.appendChild(icon);
-    line.appendChild(label);
-    line.appendChild(price);
+    fillShipping(line, deal);
     return line;
   }
 
@@ -823,7 +847,7 @@
       was.appendChild(off);
       block.appendChild(was);
     }
-    if (hasShipping(deal)) {
+    if (shippingCents(deal) !== null) {
       block.appendChild(shippingLine(deal));
       block.appendChild(metaDot());
     }
@@ -1601,12 +1625,10 @@
     else description.textContent = formatted.text;
     document.querySelector("[data-deal-price]").textContent = formatMoney(deal.current_price_cents, deal.currency);
     var shipping = document.querySelector("[data-deal-shipping]");
-    var shippingPrice = document.querySelector("[data-deal-shipping-price]");
     var shippingDot = document.querySelector("[data-deal-dot]");
-    var showShipping = hasShipping(deal);
+    var showShipping = shipping ? fillShipping(shipping, deal) : false;
     if (shipping) shipping.hidden = !showShipping;
     if (shippingDot) shippingDot.hidden = !showShipping;
-    if (shippingPrice && showShipping) shippingPrice.textContent = formatMoney(deal.shipping_cents, deal.currency);
     var pay = document.querySelector("[data-deal-pay]");
     if (pay) pay.replaceChildren(merchantLine(deal));
     var who = document.querySelector("[data-deal-publisher]");

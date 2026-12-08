@@ -3902,6 +3902,16 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   font-weight: 700;
 }
 
+.deal-shipping.is-free {
+  gap: 6px;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid #d5dce8;
+  border-radius: 8px;
+  color: #6d788c;
+  font-size: 14px;
+  line-height: 1;
+}
+
 .ship-icon {
   width: 16px;
   height: 16px;

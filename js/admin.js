@@ -832,7 +832,9 @@
       form.slug.value = row.slug || "";
       form.title.value = row.title || "";
       form.price.value = row.current_price_cents == null ? "" : String(row.current_price_cents);
-      form.shipping.value = row.shipping_cents == null ? "" : String(row.shipping_cents);
+      var shipNumber = row.shipping_cents == null || row.shipping_cents === "" ? null : Number(row.shipping_cents);
+      if (form.free_shipping) form.free_shipping.checked = shipNumber === 0;
+      form.shipping.value = shipNumber == null || shipNumber === 0 ? "" : String(shipNumber);
       form.original_price.value = row.original_price_cents == null ? "" : String(row.original_price_cents);
       var photos = Array.isArray(row.gallery_urls) && row.gallery_urls.length ? row.gallery_urls : (row.product_image_url ? [row.product_image_url] : []);
       paintGallery(form, photos);
@@ -1482,6 +1484,15 @@
     });
   });
   bindAdminFilters();
+  var shippingForm = document.querySelector("[data-deal-form]");
+  if (shippingForm && shippingForm.free_shipping && shippingForm.shipping) {
+    shippingForm.free_shipping.addEventListener("change", function () {
+      if (shippingForm.free_shipping.checked) shippingForm.shipping.value = "";
+    });
+    shippingForm.shipping.addEventListener("input", function () {
+      if (shippingForm.shipping.value.trim()) shippingForm.free_shipping.checked = false;
+    });
+  }
   showAdminTab((window.location.hash || "#overview").slice(1));
 
   function loadPayoutQueue() {
@@ -1900,8 +1911,9 @@
       var price = Number(form.price.value);
       var originalText = form.original_price.value.trim();
       var original = originalText ? Number(originalText) : null;
-      var shippingText = form.shipping.value.trim();
-      var shipping = shippingText ? Number(shippingText) : null;
+      var freeShipping = form.free_shipping && form.free_shipping.checked;
+      var shippingText = freeShipping ? "" : form.shipping.value.trim();
+      var shipping = freeShipping ? 0 : (shippingText ? Number(shippingText) : null);
       var badImage = images.some(function (url) {
         return url.length < 12 || url.length > 1000 || !/^https:\/\/[^\s<>"'\\@#]+$/.test(url);
       });
