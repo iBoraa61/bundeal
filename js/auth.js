@@ -98,6 +98,11 @@
       avatarInvalid: "Wähle ein JPEG-, PNG- oder WebP-Bild mit maximal 2 MB.",
       avatarFailed: "Das Profilbild konnte nicht gespeichert werden.",
       logout: "Abmelden",
+      deleteAccount: "Konto löschen",
+      deleteAccountConfirm: "Konto wirklich löschen? Die Anmeldung und das Profil werden entfernt. Veröffentlichte Deals bleiben online.",
+      deleteAccountFailed: "Das Konto konnte nicht gelöscht werden.",
+      deleteAccountOwner: "Dieses Konto kann hier nicht gelöscht werden.",
+      deleteAccountBalance: "Es gibt noch ein offenes Guthaben. Das Konto bleibt, bis das erledigt ist.",
       noUsername: "noch nicht gewählt",
       laterTitle: "Noch nicht in dieser Phase",
       laterBody: "Hier gibt es noch kein Cashback, keine Empfehlungsstatistik und keine Auszahlung.",
@@ -206,6 +211,11 @@
       avatarInvalid: "Choose a JPEG, PNG or WebP image up to 2 MB.",
       avatarFailed: "The profile picture could not be saved.",
       logout: "Log out",
+      deleteAccount: "Delete account",
+      deleteAccountConfirm: "Delete this account? The sign-in and profile are removed. Published deals stay online.",
+      deleteAccountFailed: "The account could not be deleted.",
+      deleteAccountOwner: "This account cannot be deleted here.",
+      deleteAccountBalance: "There is still an open balance. The account stays until that is settled.",
       noUsername: "not chosen yet",
       laterTitle: "Not in this phase",
       laterBody: "There is no cashback, referral statistic or payout here yet.",
@@ -642,11 +652,28 @@
       });
     }
 
-    var logout = document.querySelector("[data-logout]");
-    if (logout) {
-      logout.addEventListener("click", function () {
-        client().auth.signOut().then(function () {
-          window.location.assign(withLang("login.html"));
+    var deleteAccount = document.querySelector("[data-delete-account]");
+    if (deleteAccount) {
+      deleteAccount.addEventListener("click", function () {
+        if (!window.confirm(t("deleteAccountConfirm"))) return;
+        var statusElement = document.querySelector("[data-auth-status]");
+        deleteAccount.disabled = true;
+        client().rpc("delete_own_account").then(function (result) {
+          if (result.error) {
+            var reason = result.error.message || "";
+            var message = reason.indexOf("owner account") !== -1 ? t("deleteAccountOwner")
+              : reason.indexOf("payout balance") !== -1 ? t("deleteAccountBalance")
+              : t("deleteAccountFailed");
+            setStatus(statusElement, message, true);
+            deleteAccount.disabled = false;
+            return null;
+          }
+          return client().auth.signOut();
+        }).then(function (done) {
+          if (done) window.location.assign(withLang("index.html"));
+        }).catch(function () {
+          setStatus(statusElement, t("deleteAccountFailed"), true);
+          deleteAccount.disabled = false;
         });
       });
     }
