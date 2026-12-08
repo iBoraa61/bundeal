@@ -3389,14 +3389,15 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .invite-actions .button-primary { width: 100%; }
 
 .category-menu,
-.mode-menu { position: relative; }
+.mode-menu { position: relative; flex: none; }
 
 .shelf-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  width: auto;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 4px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -5204,9 +5205,9 @@ body[data-page="admin"] .offer-mode-field {
   body[data-page="deals"] .category-menu,
   body[data-page="deal"] .category-menu,
   body[data-page="deals"] .mode-menu,
-  body[data-page="deal"] .mode-menu { min-width: 0; flex: 1 1 0; }
+  body[data-page="deal"] .mode-menu { min-width: 0; flex: none; max-width: 46%; }
   body[data-page="deals"] .shelf-chip,
-  body[data-page="deal"] .shelf-chip { width: 100%; min-width: 0; }
+  body[data-page="deal"] .shelf-chip { width: auto; max-width: 100%; min-width: 0; }
   body[data-page="deals"] .shelf-chip [data-category-label],
   body[data-page="deal"] .shelf-chip [data-category-label],
   body[data-page="deals"] .shelf-chip [data-mode-label],
