@@ -407,10 +407,72 @@
         list.appendChild(article);
       });
     });
+
     renderApplication(application.data, isCreator);
     var requested = (window.location.hash || "#overview").slice(1);
     showTab(requested === "creator" && !isCreator ? "overview" : requested);
   }).catch(function () {
     status(text.failed, true);
   });
+
+  function ibanRemainder(compact) {
+    var rearranged = compact.slice(4) + compact.slice(0, 4);
+    var digits = "";
+    var i;
+    var remainder = 0;
+    for (i = 0; i < rearranged.length; i += 1) {
+      var code = rearranged.charCodeAt(i);
+      digits += code >= 65 && code <= 90 ? String(code - 55) : rearranged.charAt(i);
+    }
+    for (i = 0; i < digits.length; i += 1) {
+      remainder = (remainder * 10 + Number(digits.charAt(i))) % 97;
+    }
+    return remainder;
+  }
+
+  function bindPayoutBank() {
+    var form = document.querySelector("[data-payout-bank]");
+    if (!form || form.dataset.bound === "1") return;
+    form.dataset.bound = "1";
+    var note = form.parentElement && form.parentElement.querySelector("[data-i18n='payoutNote']");
+    if (lang === "en") {
+      if (note) note.textContent = "BunDeal sends a confirmed amount later by SEPA. This page does not start the transfer.";
+      form.querySelector("label").firstChild.textContent = "Account holder ";
+      form.querySelectorAll("label")[1].firstChild.textContent = "IBAN ";
+      form.querySelector("button").textContent = "Save bank details";
+    }
+    var bankStatus = form.querySelector("[data-payout-bank-status]");
+    function say(message, isError) {
+      if (!bankStatus) return;
+      bankStatus.textContent = message;
+      bankStatus.className = isError ? "form-error" : "status";
+    }
+    window.bundealSupabase.rpc("own_payout_bank").then(function (result) {
+      var row = result && result.data && result.data[0];
+      if (!row) return;
+      form.holder.value = row.account_holder || "";
+      form.iban.value = row.iban || "";
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var compact = form.iban.value.replace(/\s+/g, "").toUpperCase();
+      if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(compact) || ibanRemainder(compact) !== 1) {
+        say(lang === "en" ? "That IBAN is not valid." : "Diese IBAN ist nicht gültig.", true);
+        return;
+      }
+      window.bundealSupabase.rpc("save_own_payout_bank", {
+        p_holder: form.holder.value.trim(),
+        p_iban: compact
+      }).then(function (result) {
+        if (!result || result.error) {
+          say(lang === "en" ? "The bank details were not saved." : "Die Bankverbindung wurde nicht gespeichert.", true);
+          return;
+        }
+        form.iban.value = compact;
+        say(lang === "en" ? "Bank details saved. Nothing was transferred." : "Bankverbindung gespeichert. Es wurde nichts überwiesen.", false);
+      });
+    });
+  }
+
+  bindPayoutBank();
 })();

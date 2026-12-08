@@ -1597,9 +1597,56 @@
   bindAdminFilters();
   showAdminTab((window.location.hash || "#overview").slice(1));
 
+  function loadPayoutQueue() {
+    var list = document.querySelector("[data-payout-queue]");
+    if (!list || !currentIsSuperadmin) return;
+    client().rpc("superadmin_payout_queue").then(function (result) {
+      list.replaceChildren();
+      if (result.error) {
+        var failed = document.createElement("p");
+        failed.textContent = lang === "en" ? "The payout list could not be loaded." : "Die Auszahlungsliste konnte nicht geladen werden.";
+        list.appendChild(failed);
+        return;
+      }
+      var rows = result.data || [];
+      if (!rows.length) {
+        var empty = document.createElement("p");
+        empty.textContent = lang === "en"
+          ? "No confirmed live balance from a closed round yet. Nothing is transferred from here."
+          : "Noch kein bestätigtes Live-Guthaben aus einer geschlossenen Runde. Von hier wird nichts überwiesen.";
+        list.appendChild(empty);
+        return;
+      }
+      rows.forEach(function (row) {
+        var article = document.createElement("article");
+        article.className = "user-card";
+        var title = document.createElement("strong");
+        title.textContent = row.display_name || row.email || "";
+        var mail = document.createElement("p");
+        mail.className = "user-mail";
+        mail.textContent = row.email || "";
+        var ready = document.createElement("p");
+        ready.textContent = (lang === "en" ? "Ready from a closed round: " : "Bereit aus geschlossener Runde: ") + euros(row.payable_cents);
+        var waiting = document.createElement("p");
+        waiting.textContent = (lang === "en" ? "Not ready yet: " : "Noch nicht bereit: ") + euros(row.pending_cents);
+        var bank = document.createElement("p");
+        bank.textContent = row.iban
+          ? (row.account_holder || "") + " · " + row.iban
+          : (lang === "en" ? "No IBAN saved." : "Keine IBAN hinterlegt.");
+        article.appendChild(title);
+        article.appendChild(mail);
+        article.appendChild(ready);
+        article.appendChild(waiting);
+        article.appendChild(bank);
+        list.appendChild(article);
+      });
+    });
+  }
+
   function loadManagedUsers() {
     var list = document.querySelector("[data-managed-users]");
     if (!list || !currentIsSuperadmin) return;
+    loadPayoutQueue();
     client().rpc("list_managed_users").then(function (result) {
       list.replaceChildren();
       if (result.error) {

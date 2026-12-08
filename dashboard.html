@@ -60,7 +60,13 @@
             <p class="fine" data-cashback-split></p>
             <div class="admin-block">
               <h2 data-i18n="payoutTitle">Auszahlungen</h2>
-              <p class="fine" data-i18n="payoutNote">Eine Überweisung wird hier nicht ausgeführt.</p>
+              <p class="fine" data-i18n="payoutNote">BunDeal überweist einen bestätigten Betrag später selbst per SEPA. Diese Seite löst keine Überweisung aus.</p>
+              <form class="suggestion-form" data-payout-bank>
+                <label>Kontoinhaber <input name="holder" required maxlength="70" autocomplete="name"></label>
+                <label>IBAN <input name="iban" required maxlength="42" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+                <button class="button button-primary" type="submit">Bankverbindung speichern</button>
+                <p class="status" data-payout-bank-status role="status"></p>
+              </form>
               <div class="account-list" data-payout-history></div>
             </div>
           </section>
@@ -154,8 +160,8 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/auth.js?v=6"></script>
-  <script src="js/cashback.js?v=7"></script>
+  <script src="js/auth.js?v=7"></script>
+  <script src="js/cashback.js?v=9"></script>
   <script src="js/creator.js?v=4"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=24"></script>
