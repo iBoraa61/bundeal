@@ -351,6 +351,26 @@
       link.querySelector("span").textContent = copy.signIn;
     }
     foot.appendChild(link);
+    var menuFoot = foot.parentElement;
+    var oldLogout = menuFoot ? menuFoot.querySelector("[data-nav-logout]") : null;
+    if (oldLogout) oldLogout.remove();
+    if (signedIn && menuFoot) {
+      var menuLogout = document.createElement("button");
+      menuLogout.type = "button";
+      menuLogout.className = "nav-login";
+      menuLogout.setAttribute("data-nav-logout", "");
+      menuLogout.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 7H7.5A1.5 1.5 0 0 0 6 8.5v7A1.5 1.5 0 0 0 7.5 17H10M13 12h6M16.5 9.5 19 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+      menuLogout.querySelector("span").textContent = copy.logout;
+      menuLogout.addEventListener("click", function () {
+        var api = client();
+        if (!api) return;
+        menuLogout.disabled = true;
+        api.auth.signOut().then(function () {
+          window.location.assign(pageUrl("login.html"));
+        });
+      });
+      menuFoot.appendChild(menuLogout);
+    }
     var shelf = document.querySelector("[data-shelf-account]");
     if (shelf) {
       shelf.replaceChildren();
@@ -949,12 +969,12 @@
       whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(copy.inviteTitle + " " + link);
       whatsapp.target = "_blank";
       whatsapp.rel = "noopener";
-      whatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16.1 8.4a7.5 7.5 0 0 0-6.5 11.3l-.8 3 3.1-.8a7.5 7.5 0 1 0 4.2-13.5Z" fill="#fff"/><path d="M13.4 12.4c.2-.4.4-.4.6-.4h.4c.2 0 .4.1.5.4.1.4.4 1 .4 1.1 0 .1 0 .3-.1.4l-.3.4c-.1.1-.2.3-.1.5.1.2.6 1 1.4 1.6.6.5.9.6 1.1.4.2-.1.4-.5.6-.7.1-.2.2-.1.4-.1l1.1.5c.2.1.3.2.3.3.1.2 0 .6-.2 1.1-.2.4-1 .8-1.4.9-.4 0-.8.1-1.4-.1-.4-.1-.7-.3-1.3-.6-2.2-1-3.6-3.3-3.7-3.5-.1-.2-.9-1.2-.9-2.3 0-1.1.6-1.7.8-1.9Z" fill="#25D366"/></svg><span></span>';
+      whatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path fill="#fff" d="M16 8.4c-4.2 0-7.6 3.3-7.6 7.4 0 1.4.4 2.7 1.1 3.8L8.4 23.6l4.1-1.1c1 .6 2.2.9 3.5.9 4.2 0 7.6-3.3 7.6-7.4S20.2 8.4 16 8.4z"/><path fill="#25D366" d="M12.6 13.1c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .6.5.2.5.7 1.6.8 1.7 0 .2-.1.3-.2.5l-.4.4c-.1.2-.2.3 0 .6.2.3.7 1.2 1.5 1.9.8.7 1.5.9 1.8.8.2-.1.5-.6.7-.8.1-.3.3-.2.5-.1l1.2.6c.2.1.4.2.4.3.1.2 0 .7-.2 1.2-.2.5-1.2.9-1.6 1-.4 0-.9.1-1.5-.1-.4-.1-.8-.3-1.4-.6-2.3-1-3.8-3.4-3.9-3.6-.1-.2-1-1.3-1-2.5 0-1.2.6-1.8.8-2 .2-.2.4-.3.6-.3z"/></svg><span></span>';
       whatsapp.querySelector("span").textContent = copy.inviteWhatsapp;
       channels.appendChild(mail);
       channels.appendChild(whatsapp);
-      actions.appendChild(channels);
       actions.appendChild(copyButton);
+      actions.appendChild(channels);
     }
     dialog.hidden = false;
   }
