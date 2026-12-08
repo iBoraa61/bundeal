@@ -309,8 +309,7 @@
 
   function loadMerchants() {
     var select = document.querySelector("[data-merchant-select]");
-    var dealSelect = document.querySelector("[data-deal-select]");
-    if (!select || !dealSelect) return;
+    if (!select) return;
     client().from("merchants").select("id,name,slug").order("name").then(function (result) {
       select.replaceChildren();
       setMetric("merchants", (result.data || []).length);
@@ -385,15 +384,6 @@
         }
       });
     }
-    client().from("deals").select("id,title,slug").eq("status", "published").order("title").then(function (result) {
-      dealSelect.replaceChildren();
-      (result.data || []).forEach(function (deal) {
-        var option = document.createElement("option");
-        option.value = deal.id;
-        option.textContent = deal.title;
-        dealSelect.appendChild(option);
-      });
-    });
   }
 
   function offerName(value) {
@@ -799,6 +789,28 @@
     });
   }
 
+  function shopUrl(value) {
+    var raw = value || "";
+    try {
+      var parsed = new URL(raw);
+      var host = parsed.hostname.replace(/^www\./, "");
+      if (host === "awin1.com") {
+        var product = parsed.searchParams.get("ued");
+        if (product && /^https:\/\//.test(product)) return product;
+      }
+    } catch (error) {}
+    return raw;
+  }
+
+  function syncDealAccount(form) {
+    form = form || document.querySelector("[data-deal-form]");
+    if (!form || !form.network) return;
+    var awin = form.network.value.trim().toLowerCase() === "awin";
+    var accountField = form.querySelector("[data-account-field]");
+    if (accountField) accountField.hidden = awin;
+    if (form.account) form.account.required = !awin;
+  }
+
   function setDealEditorMode(id) {
     editingDealId = id || null;
     var form = document.querySelector("[data-deal-form]");
@@ -839,6 +851,11 @@
       var photos = Array.isArray(row.gallery_urls) && row.gallery_urls.length ? row.gallery_urls : (row.product_image_url ? [row.product_image_url] : []);
       paintGallery(form, photos);
       form.offer_mode.value = row.offer_mode || "listing";
+      form.product_url.value = "";
+      form.network.value = "awin";
+      form.parameter.value = "clickref";
+      if (form.account) form.account.value = "3162451";
+      syncDealAccount(form);
       if (category && [].some.call(form.category_slug.options, function (option) { return option.value === category; })) {
         form.category_slug.value = category;
       }
@@ -849,6 +866,17 @@
       showAdminTab("deals");
       showLocalTab("data-deals-tab", "data-deals-panel", "publish", "publish");
       form.scrollIntoView({ behavior: "smooth", block: "start" });
+      client().from("affiliate_links").select("affiliate_url,tracking_configuration,affiliate_accounts(network,account_reference)").eq("deal_id", row.id).eq("active", true).maybeSingle().then(function (linkResult) {
+        if (!linkResult || linkResult.error || !linkResult.data || editingDealId !== row.id) return;
+        var link = linkResult.data;
+        var accountRow = link.affiliate_accounts;
+        if (Array.isArray(accountRow)) accountRow = accountRow[0];
+        form.product_url.value = shopUrl(link.affiliate_url);
+        form.network.value = accountRow && accountRow.network ? accountRow.network : "awin";
+        form.parameter.value = link.tracking_configuration && link.tracking_configuration.parameter ? link.tracking_configuration.parameter : "clickref";
+        if (form.account) form.account.value = accountRow && accountRow.account_reference ? accountRow.account_reference : "3162451";
+        syncDealAccount(form);
+      });
     });
   }
 
@@ -1493,6 +1521,13 @@
       if (shippingForm.shipping.value.trim()) shippingForm.free_shipping.checked = false;
     });
   }
+  if (shippingForm && shippingForm.network) {
+    shippingForm.network.addEventListener("input", function () { syncDealAccount(shippingForm); });
+    shippingForm.addEventListener("reset", function () {
+      window.setTimeout(function () { syncDealAccount(shippingForm); }, 0);
+    });
+    syncDealAccount(shippingForm);
+  }
   showAdminTab((window.location.hash || "#overview").slice(1));
 
   function loadPayoutQueue() {
@@ -1929,6 +1964,26 @@
         status(lang === "en" ? "Shipping must be a whole number of cents." : "Die Versandkosten müssen eine ganze Cent-Zahl sein.", true);
         return;
       }
+      var network = form.network.value.trim().toLowerCase();
+      var parameter = form.parameter.value.trim().toLowerCase();
+      var account = form.account ? form.account.value.trim() : "";
+      if (network === "awin" && !account) account = "3162451";
+      if (!/^https:\/\/[^\s<>"'\\@#]+$/.test(productUrl) || productUrl.length < 12 || productUrl.length > 2000) {
+        status(lang === "en" ? "The product link must be an https address." : "Der Produktlink muss eine https-Adresse sein.", true);
+        return;
+      }
+      if (!/^[a-z0-9_]{2,32}$/.test(network)) {
+        status(lang === "en" ? "The network uses lowercase letters, digits and underscores." : "Das Netzwerk besteht aus Kleinbuchstaben, Zahlen und Unterstrich.", true);
+        return;
+      }
+      if (!/^[a-z][a-z0-9_]{0,31}$/.test(parameter)) {
+        status(lang === "en" ? "The parameter uses lowercase letters, digits and underscores." : "Der Parameter besteht aus Kleinbuchstaben, Zahlen und Unterstrich.", true);
+        return;
+      }
+      if (network !== "awin" && !/^[a-z0-9_-]{2,64}$/.test(account)) {
+        status(lang === "en" ? "The account reference is missing." : "Die Konto-Referenz fehlt.", true);
+        return;
+      }
       var editingId = editingDealId;
       confirmAction(
         editingId ? (lang === "en" ? "Save deal" : "Deal speichern") : (lang === "en" ? "Publish deal" : "Deal veröffentlichen"),
@@ -2005,14 +2060,13 @@
             }
           }
           if (!result.error && !galleryFailed && productUrl) {
-            var linkForm = document.querySelector("[data-link-form]");
             client().rpc("attach_affiliate_link", {
               p_deal_id: dealId,
-              p_network: linkForm && linkForm.network ? linkForm.network.value.trim() : "awin",
-              p_account_reference: linkForm && linkForm.account ? linkForm.account.value.trim() : "3162451",
-              p_environment: linkForm && linkForm.environment ? linkForm.environment.value : "live",
+              p_network: network,
+              p_account_reference: account,
+              p_environment: form.environment ? form.environment.value : "live",
               p_affiliate_url: productUrl,
-              p_parameter: linkForm && linkForm.parameter ? linkForm.parameter.value.trim() : "clickref"
+              p_parameter: parameter
             }).then(function (link) {
               finishDeal(link && link.error ? link.error.message : "");
             });
@@ -2020,39 +2074,6 @@
           }
           finishDeal("");
         });
-      });
-    });
-    var linkForm = document.querySelector("[data-link-form]");
-    function syncAccountField() {
-      if (!linkForm) return;
-      var awin = linkForm.network.value.trim().toLowerCase() === "awin";
-      var accountField = linkForm.querySelector("[data-account-field]");
-      if (accountField) accountField.hidden = awin;
-      if (linkForm.account) linkForm.account.required = !awin;
-    }
-    if (linkForm && linkForm.network) linkForm.network.addEventListener("input", syncAccountField);
-    syncAccountField();
-    if (linkForm) linkForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var form = event.currentTarget;
-      var confirmation = confirmAction(
-        lang === "en" ? "Save tracking link" : "Tracking-Link speichern",
-        lang === "en" ? "Save this affiliate link for the selected deal?" : "Diesen Affiliate-Link für den gewählten Deal speichern?",
-        lang === "en" ? "Save link" : "Link speichern"
-      );
-      confirmation.then(function (confirmed) {
-        if (!confirmed) return;
-        return client().rpc("attach_affiliate_link", {
-          p_deal_id: form.deal_id.value,
-          p_network: form.network.value.trim(),
-          p_account_reference: form.account.value.trim(),
-          p_environment: form.environment.value,
-          p_affiliate_url: form.url.value.trim(),
-          p_parameter: form.parameter.value.trim()
-        });
-      }).then(function (result) {
-        if (!result) return;
-        status(result.error ? linkErrorText(result.error.message, false) : (lang === "en" ? "Tracking link saved." : "Tracking-Link gespeichert."), !!result.error);
       });
     });
     var importForm = document.querySelector("[data-import-form]");
