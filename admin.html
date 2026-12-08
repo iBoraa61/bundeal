@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=97">
+  <link rel="stylesheet" href="css/styles.css?v=98">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -116,7 +116,28 @@
                 <div class="merchant-section" data-merchant-panel="answers">
                   <div class="admin-block">
                     <h2>Schriftliche Antworten</h2>
-                    <p class="fine">Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Die Matrix veröffentlicht nichts, solange du sie nicht bestätigst. Tracking und ein Kauf bleiben aus.</p>
+                    <p class="fine">Wähle links den Händler. Cashback und Empfehlung gelten nur bei einem schriftlichen Ja. Offen ist kein Ja. Nach dem Speichern die Matrix bestätigen. Käufe und Auszahlungen bleiben aus.</p>
+                    <form class="suggestion-form admin-form-card" data-answer-form hidden>
+                      <h3 data-answer-merchant>Händler</h3>
+                      <label>Cashback
+                        <select name="cashback">
+                          <option value="pending">Offen</option>
+                          <option value="yes">Ja</option>
+                          <option value="no">Nein</option>
+                        </select>
+                      </label>
+                      <label>Empfehlung
+                        <select name="referral">
+                          <option value="pending">Offen</option>
+                          <option value="yes">Ja</option>
+                          <option value="no">Nein</option>
+                        </select>
+                      </label>
+                      <label>Woraus die Zusage stammt
+                        <input name="note" maxlength="240" required placeholder="z. B. Mail von Awin: Cashback ja, Empfehlung ja">
+                      </label>
+                      <button class="button button-primary" type="submit">Antwort speichern</button>
+                    </form>
                     <div data-advertiser-answers></div>
                   </div>
                 </div>
@@ -406,7 +427,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=33"></script>
+  <script src="js/admin.js?v=34"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=30"></script>
   <script src="js/consent.js?v=2"></script>

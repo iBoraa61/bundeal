@@ -2632,6 +2632,8 @@ body[data-page="profile"] .fine {
 
 .merchant-section { display: none; }
 .merchant-section.is-active { display: block; }
+[data-answer-form] { margin: 0 0 16px; }
+[data-answer-form][hidden] { display: none; }
 
 .merchant-hub {
   display: grid;
