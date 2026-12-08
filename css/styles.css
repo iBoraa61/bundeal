@@ -4200,8 +4200,8 @@ button.offer-pill {
 .deal-grid .deal-media img {
   position: static;
   box-sizing: border-box;
-  width: 156px;
-  height: 156px;
+  width: 188px;
+  height: 188px;
   max-width: 100%;
   padding: 10px;
   border: 1px solid #e1e4ec;
@@ -4456,7 +4456,7 @@ button.offer-pill {
   .deal-grid .deal-media-link,
   .deal-grid .deal-main,
   .deal-grid .deal-tools { grid-column: 1; grid-row: auto; }
-  .deal-grid .deal-media { min-height: 188px; border-radius: 21px 21px 0 0; }
+  .deal-grid .deal-media { min-height: 252px; border-radius: 21px 21px 0 0; }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
@@ -5242,7 +5242,11 @@ body[data-page="admin"] .offer-mode-field {
 @media (max-width: 860px) {
   .deal-grid .deal-media {
     height: auto;
-    min-height: 188px;
+    min-height: 252px;
+  }
+  .deal-grid .deal-media img {
+    width: 220px;
+    height: 220px;
   }
   .product-art.deal-media {
     height: 240px;
