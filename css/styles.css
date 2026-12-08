@@ -3598,11 +3598,16 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   gap: 6px;
 }
 
-.share-tags { gap: 0; }
+.share-tags {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0;
+}
 
 .share-coin {
   appearance: none;
   display: inline-grid;
+  flex: none;
   place-items: center;
   width: 48px;
   height: 48px;
@@ -3692,8 +3697,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .deal-grid .deal-buy {
-  flex: 1 1 220px;
-  max-width: 260px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 

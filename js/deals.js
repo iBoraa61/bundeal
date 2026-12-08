@@ -546,12 +546,9 @@
     }
     shares.hidden = false;
     var note = dialog.querySelector("[data-mode-info-note]");
-    note.hidden = false;
     var estimate = deal ? estimateLabel(deal.cashback_estimate_label) : "";
-    var bits = [];
-    if (kind !== "listing") bits.push(t("coinsHint"));
-    if (estimate) bits.push(t("estimateShort") + ": " + estimate);
-    note.textContent = bits.join(" ");
+    note.hidden = !estimate;
+    note.textContent = estimate ? t("estimateShort") + ": " + estimate : "";
     var example = dialog.querySelector("[data-mode-info-example]");
     example.hidden = true;
     dialog.hidden = false;
