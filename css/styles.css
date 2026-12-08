@@ -4129,12 +4129,17 @@ button.offer-pill {
   content: "";
   position: absolute;
   z-index: 3;
-  left: -6px;
-  top: -1px;
+  top: 0;
+  right: -1px;
   bottom: -1px;
-  width: 6px;
-  border-radius: 21px 0 0 21px;
-  background: linear-gradient(to bottom, #e86a12 0 12px, var(--deal) 12px calc(100% - 12px), #e86a12 calc(100% - 12px));
+  left: -6px;
+  border-radius: 22px;
+  padding: 0 0 0 6px;
+  background: linear-gradient(to bottom, #e86a12 0 22px, var(--deal) 22px calc(100% - 22px), #e86a12 calc(100% - 22px));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   pointer-events: none;
 }
 .deal-grid .deal-card.is-creator { border-top: 0; border-left: 6px solid var(--amber); }
