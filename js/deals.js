@@ -46,6 +46,7 @@
       shared: "Link kopiert.",
       like: "Speichern",
       liked: "Gespeichert",
+      unsaved: "Entfernt",
       likeSignIn: "Zum Speichern anmelden.",
       openDeal: "Zum Deal",
       allCategories: "Alle Kategorien",
@@ -176,6 +177,7 @@
       shared: "Link copied.",
       like: "Save",
       liked: "Saved",
+      unsaved: "Removed",
       likeSignIn: "Sign in to save this deal.",
       openDeal: "Open deal",
       allCategories: "All categories",
@@ -1069,6 +1071,7 @@
           like.classList.toggle("is-on", next);
           like.setAttribute("aria-pressed", next ? "true" : "false");
           like.setAttribute("aria-label", next ? t("liked") : t("like"));
+          if (window.bundealHint) window.bundealHint(like, next ? t("liked") : t("unsaved"));
         });
       });
       var open = document.createElement("button");
