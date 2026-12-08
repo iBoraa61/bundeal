@@ -4,6 +4,35 @@
   var lang = params.get("lang") === "en" ? "en" : "de";
   if (document.body.getAttribute("data-page") !== "admin") return;
 
+  function linkErrorText(reason, dealSaved) {
+    if (reason === "affiliate program missing") {
+      return lang === "en"
+        ? "This merchant has no programme ID yet. Add it under commission."
+        : "Bei diesem Händler fehlt die Programm-ID. Die steht unter Provision.";
+    }
+    if (reason === "product url not on merchant site") {
+      return lang === "en"
+        ? "That product link is not on this merchant's website."
+        : "Der Produktlink gehört nicht zur Website dieses Händlers.";
+    }
+    if (reason === "affiliate tracking not allowed") {
+      return lang === "en"
+        ? "This merchant is not allowed to use a tracking link yet."
+        : "Für diesen Händler ist noch kein Angebot freigegeben, das einen Tracking-Link erlaubt.";
+    }
+    if (reason === "invalid affiliate url") {
+      return lang === "en"
+        ? "The address must be a safe https link."
+        : "Die Adresse muss ein sicherer https-Link sein.";
+    }
+    if (dealSaved) {
+      return lang === "en"
+        ? "The deal was saved, but the product link was not."
+        : "Der Deal ist gespeichert, der Produktlink aber nicht.";
+    }
+    return lang === "en" ? "The link was not saved." : "Der Link wurde nicht gespeichert.";
+  }
+
   function status(message, isError) {
     var toast = document.querySelector("[data-admin-toast]");
     if (!toast) return;
@@ -1854,6 +1883,7 @@
       }
       form.description.value = formatted.html;
       var images = [];
+      var productUrl = form.product_url ? form.product_url.value.trim() : "";
       form.querySelectorAll("[data-gallery-url]").forEach(function (input) {
         var value = input.value.trim();
         if (value) images.push(value);
@@ -1936,18 +1966,39 @@
           : Promise.resolve(null);
         gallerySave.then(function (gallery) {
           var galleryFailed = gallery && gallery.error;
-          status(galleryFailed
-            ? (lang === "en" ? "The deal was saved, but the images were not." : "Der Deal ist gespeichert, die Bilder aber nicht.")
-            : message, !saved || !!galleryFailed);
-          if (!result.error && !galleryFailed) {
-            editingDealId = null;
-            setDealEditorMode(null);
-            form.reset();
-            clearRichText(form);
-            paintGallery(form, []);
-            loadMerchants();
-            loadOfferModes();
+          function finishDeal(linkFailed) {
+            status(galleryFailed
+              ? (lang === "en" ? "The deal was saved, but the images were not." : "Der Deal ist gespeichert, die Bilder aber nicht.")
+              : linkFailed
+                ? linkErrorText(linkFailed, true)
+                : message, !saved || !!galleryFailed || !!linkFailed);
+            if (!result.error && !galleryFailed && !linkFailed) {
+              editingDealId = null;
+              setDealEditorMode(null);
+              form.reset();
+              clearRichText(form);
+              paintGallery(form, []);
+              loadMerchants();
+              loadOfferModes();
+            } else if (!result.error && !galleryFailed && linkFailed && dealId) {
+              setDealEditorMode(dealId);
+            }
           }
+          if (!result.error && !galleryFailed && productUrl) {
+            var linkForm = document.querySelector("[data-link-form]");
+            client().rpc("attach_affiliate_link", {
+              p_deal_id: dealId,
+              p_network: linkForm && linkForm.network ? linkForm.network.value.trim() : "awin",
+              p_account_reference: linkForm && linkForm.account ? linkForm.account.value.trim() : "3162451",
+              p_environment: linkForm && linkForm.environment ? linkForm.environment.value : "live",
+              p_affiliate_url: productUrl,
+              p_parameter: linkForm && linkForm.parameter ? linkForm.parameter.value.trim() : "clickref"
+            }).then(function (link) {
+              finishDeal(link && link.error ? link.error.message : "");
+            });
+            return;
+          }
+          finishDeal("");
         });
       });
     });
@@ -1971,7 +2022,7 @@
         });
       }).then(function (result) {
         if (!result) return;
-        status(result.error ? (lang === "en" ? "Link was not saved." : "Der Link wurde nicht gespeichert.") : (lang === "en" ? "Tracking link saved." : "Tracking-Link gespeichert."), !!result.error);
+        status(result.error ? linkErrorText(result.error.message, false) : (lang === "en" ? "Tracking link saved." : "Tracking-Link gespeichert."), !!result.error);
       });
     });
     var importForm = document.querySelector("[data-import-form]");

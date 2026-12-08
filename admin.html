@@ -177,7 +177,8 @@
                 </div>
                 <button class="button button-secondary gallery-add" type="button" data-gallery-add>+ Bild hinzufügen</button>
               </fieldset>
-              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
+              <label>Produktlink, optional <input name="product_url" type="url" inputmode="url" placeholder="https://shop.example/products/…"></label>
+              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Produktlink von der Website dieses Händlers wird zum Affiliate-Link. Dafür steht die Programm-ID bei der Provision. Leer lassen lässt einen schon gespeicherten Link unverändert. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
               <div class="actions">
                 <button class="button button-primary" type="submit" data-deal-submit>Veröffentlichen</button>
                 <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
@@ -209,16 +210,16 @@
           </section>
           <section class="admin-panel" data-admin-panel="tracking">
             <div class="admin-section-head">
-              <div><p class="eyebrow">Echter Shop-Link</p><h2>Tracking</h2><p>Den Affiliate-Link eines Deals speichern. Der Kauf bleibt beim Händler.</p></div>
+              <div><p class="eyebrow">Echter Shop-Link</p><h2>Tracking</h2><p>Den Produktlink eines Deals speichern. Daraus wird der Affiliate-Link dieses Shops. Der Kauf bleibt beim Händler.</p></div>
             </div>
             <form class="suggestion-form admin-form-card" data-link-form>
-              <h2>Tracking-Link</h2>
-              <p class="fine">Die Zieladresse bleibt serverseitig. Nur speichern, wenn der Händler das Programm freigegeben hat.</p>
+              <h2>Produktlink</h2>
+              <p class="fine">Ein https-Link von der Website des Händlers wird mit der Programm-ID aus der Provision zum Awin-Link. Ein fertiger Netzwerk-Link bleibt, wie er ist. clickref setzt BunDeal beim Klick.</p>
               <input type="hidden" name="environment" value="live">
               <label>Deal <select name="deal_id" data-deal-select required></select></label>
               <label>Netzwerk <input name="network" value="awin" required></label>
               <label>Konto-Referenz <input name="account" value="3162451" required></label>
-              <label>Affiliate-URL <input name="url" type="url" required></label>
+              <label>Produktlink <input name="url" type="url" required placeholder="https://shop.example/products/…"></label>
               <label>Parameter <input name="parameter" value="clickref" required></label>
               <button class="button button-primary" type="submit">Link speichern</button>
             </form>
@@ -394,7 +395,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=37"></script>
+  <script src="js/admin.js?v=38"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=31"></script>
   <script src="js/consent.js?v=2"></script>
