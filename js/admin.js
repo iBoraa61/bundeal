@@ -8,7 +8,7 @@
     if (reason === "affiliate program missing") {
       return lang === "en"
         ? "This merchant has no programme ID yet. Add it under commission."
-        : "Bei diesem Händler fehlt die Programm-ID. Die steht unter Provision.";
+        : "Bei diesem Händler fehlt die Programm-ID. Die kommt aus dem Awin-Link oder aus der Provision.";
     }
     if (reason === "product url not on merchant site") {
       return lang === "en"
@@ -553,7 +553,7 @@
     var list = document.querySelector("[data-merchant-commission]");
     if (!list || !client()) return;
     Promise.all([
-      client().from("merchants").select("id,name").order("name"),
+      client().from("merchants").select("id,name,awin_program_id").order("name"),
       client().from("merchant_commission_terms").select("merchant_id,affiliate_network,program_id,commission_rate_bps,rate_basis,buyer_share_bps,referral_share_bps,platform_share_bps,active,notes"),
       client().from("merchant_commission_overrides").select("id,merchant_id,priority,condition_kind,category_slug,commission_rate_bps").order("priority", { ascending: false })
     ]).then(function (results) {
@@ -586,8 +586,8 @@
           target.appendChild(label);
           return input;
         }
-        var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network, sourceGrid);
-        var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id, sourceGrid);
+        var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network || (merchant.awin_program_id ? "awin" : ""), sourceGrid);
+        var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id || merchant.awin_program_id, sourceGrid);
         var rate = field(lang === "en" ? "Commission %" : "Provision %", saved.commission_rate_bps == null ? "" : bpsToPercent(saved.commission_rate_bps), sourceGrid);
         var basisLabel = document.createElement("label");
         basisLabel.className = "field-card";
@@ -1810,12 +1810,20 @@
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
-      client().rpc("create_merchant", {
+      var payload = {
         p_name: form.name.value.trim(),
         p_slug: form.slug.value.trim(),
         p_website_url: form.website.value.trim()
-      }).then(function (result) {
-        status(result.error ? (lang === "en" ? "Merchant was not saved." : "Der Händler wurde nicht gespeichert.") : (lang === "en" ? "Merchant saved." : "Händler gespeichert."), !!result.error);
+      };
+      var awinLink = form.awin ? form.awin.value.trim() : "";
+      if (awinLink) payload.p_awin_url = awinLink;
+      client().rpc("create_merchant", payload).then(function (result) {
+        var reason = result.error && result.error.message;
+        status(result.error
+          ? (reason === "invalid awin link"
+            ? (lang === "en" ? "The Awin link needs a programme id." : "Der Awin-Link braucht eine Programm-ID (awinmid).")
+            : (lang === "en" ? "Merchant was not saved." : "Der Händler wurde nicht gespeichert."))
+          : (lang === "en" ? "Merchant saved." : "Händler gespeichert."), !!result.error);
         if (!result.error) {
           form.reset();
           loadMerchants();
@@ -2002,7 +2010,17 @@
         });
       });
     });
-    document.querySelector("[data-link-form]").addEventListener("submit", function (event) {
+    var linkForm = document.querySelector("[data-link-form]");
+    function syncAccountField() {
+      if (!linkForm) return;
+      var awin = linkForm.network.value.trim().toLowerCase() === "awin";
+      var accountField = linkForm.querySelector("[data-account-field]");
+      if (accountField) accountField.hidden = awin;
+      if (linkForm.account) linkForm.account.required = !awin;
+    }
+    if (linkForm && linkForm.network) linkForm.network.addEventListener("input", syncAccountField);
+    syncAccountField();
+    if (linkForm) linkForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
       var confirmation = confirmAction(
