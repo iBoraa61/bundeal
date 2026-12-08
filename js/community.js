@@ -12,6 +12,7 @@
       down: "Down",
       save: "Save",
       saved: "Saved",
+      removed: "Removed",
       like: "Like",
       placeholder: "Write a comment",
       share: "Share",
@@ -33,6 +34,7 @@
       down: "Runter",
       save: "Speichern",
       saved: "Gespeichert",
+      removed: "Entfernt",
       like: "Gefällt mir",
       placeholder: "Kommentar schreiben",
       share: "Teilen",
@@ -226,12 +228,19 @@
   var favorite = document.querySelector("[data-favorite]");
   if (favorite) favorite.setAttribute("aria-label", text.save);
   if (favorite) favorite.addEventListener("click", function () {
+    var saving = !favorite.classList.contains("is-on");
     window.bundealSupabase.rpc("set_deal_favorite", {
       p_slug: slug,
-      p_saved: !favorite.classList.contains("is-on")
+      p_saved: saving
     }).then(function (result) {
-      if (result.error) status(reasonMessage(result.error), true);
-      else load();
+      if (result.error) {
+        var message = reasonMessage(result.error);
+        if (window.bundealHint) window.bundealHint(favorite, message);
+        else status(message, true);
+        return;
+      }
+      if (window.bundealHint) window.bundealHint(favorite, saving ? text.saved : text.removed);
+      load();
     });
   });
   var form = root.querySelector("[data-comment-form]");

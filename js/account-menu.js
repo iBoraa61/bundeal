@@ -358,7 +358,15 @@
       shelfLink.className = "shelf-login";
       shelfLink.href = signedIn ? pageUrl("dashboard.html") : pageUrl("login.html");
       if (!signedIn) shelfLink.setAttribute("data-open-auth", "");
-      shelfLink.textContent = signedIn ? nameText : (lang === "en" ? "Log in" : "Einloggen");
+      if (signedIn) {
+        var shelfAvatar = accountAvatar(profile, nameText);
+        var shelfName = document.createElement("span");
+        shelfName.textContent = nameText;
+        shelfLink.appendChild(shelfAvatar);
+        shelfLink.appendChild(shelfName);
+      } else {
+        shelfLink.textContent = lang === "en" ? "Log in" : "Einloggen";
+      }
       shelf.appendChild(shelfLink);
     }
     var appLogin = document.querySelector("[data-app-login]");
@@ -370,18 +378,10 @@
       var oldAvatar = appLogin.querySelector(".account-avatar");
       if (oldAvatar) oldAvatar.remove();
       var icon = appLogin.querySelector("svg");
-      if (signedIn) {
-        if (icon) icon.hidden = true;
-        var avatar = accountAvatar(profile, nameText);
-        avatar.classList.add("app-avatar");
-        appLogin.insertBefore(avatar, caption);
-        if (caption) caption.textContent = nameText;
-        appLogin.setAttribute("aria-label", nameText);
-      } else {
-        if (icon) icon.hidden = false;
-        if (caption) caption.textContent = lang === "en" ? "Log in" : "Einloggen";
-        appLogin.removeAttribute("aria-label");
-      }
+      if (icon) icon.hidden = false;
+      if (caption) caption.textContent = signedIn ? nameText : (lang === "en" ? "Log in" : "Einloggen");
+      if (signedIn) appLogin.setAttribute("aria-label", nameText);
+      else appLogin.removeAttribute("aria-label");
     }
   }
 
