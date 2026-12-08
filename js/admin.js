@@ -229,6 +229,21 @@
       var picked = merchantRows.filter(function (merchant) { return merchant.id === selectedMerchantId; })[0];
       logoInput.value = picked && picked.logo_url ? picked.logo_url : "";
     }
+    fillAnswerForm();
+  }
+
+  function fillAnswerForm() {
+    var form = document.querySelector("[data-answer-form]");
+    if (!form) return;
+    var merchant = merchantRows.filter(function (row) { return row.id === selectedMerchantId; })[0];
+    form.hidden = !merchant;
+    if (!merchant) return;
+    var caption = form.querySelector("[data-answer-merchant]");
+    if (caption) caption.textContent = merchant.name;
+    var answer = advertiserAnswers.filter(function (row) { return row.merchant_id === merchant.id; })[0];
+    form.cashback.value = answer ? answer.cashback_answer : "pending";
+    form.referral.value = answer ? answer.referral_answer : "pending";
+    form.note.value = answer && answer.source_note ? answer.source_note : "";
   }
 
   function renderMerchantDirectory(merchants) {
@@ -1894,6 +1909,38 @@
         if (!result.error) loadMerchantCapabilities();
       });
     });
+    var answerForm = document.querySelector("[data-answer-form]");
+    if (answerForm) {
+      answerForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!selectedMerchantId) {
+          status(lang === "en" ? "Choose a merchant on the left first." : "Wähle zuerst links einen Händler.", true);
+          return;
+        }
+        var cashback = answerForm.cashback.value;
+        var referral = answerForm.referral.value;
+        var note = answerForm.note.value.trim();
+        if (referral === "yes" && cashback !== "yes") {
+          status(lang === "en" ? "Referral yes only works together with cashback yes." : "Empfehlung ja geht nur zusammen mit Cashback ja.", true);
+          return;
+        }
+        if (note.length < 1 || note.length > 240) {
+          status(lang === "en" ? "The note needs 1 to 240 characters." : "Die Notiz braucht 1 bis 240 Zeichen.", true);
+          return;
+        }
+        client().rpc("save_advertiser_answer", {
+          p_merchant_id: selectedMerchantId,
+          p_cashback_answer: cashback,
+          p_referral_answer: referral,
+          p_source_note: note
+        }).then(function (response) {
+          status(response.error
+            ? (lang === "en" ? "The answer was not saved." : "Die Antwort wurde nicht gespeichert.")
+            : (lang === "en" ? "Answer saved. Confirm the matrix next. Purchases and payouts stay off." : "Antwort gespeichert. Bitte danach die Matrix bestätigen. Käufe und Auszahlungen bleiben aus."), !!response.error);
+          if (!response.error) loadAdvertiserAnswers();
+        });
+      });
+    }
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget;
