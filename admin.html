@@ -97,6 +97,8 @@
                     <label>Name <input name="name" required></label>
                     <label>Slug <input name="slug" required></label>
                     <label>Website <input name="website" type="url" required></label>
+                    <label>Awin-Link <input name="awin" type="url" placeholder="https://www.awin1.com/cread.php?awinmid=…&amp;awinaffid=…"></label>
+                    <p class="fine">Optional. Programm-ID und Konto werden daraus gelesen. Bei Awin bleibt das Konto 3162451.</p>
                     <button class="button button-primary" type="submit">Händler speichern</button>
                   </form>
                   <form class="suggestion-form admin-form-card" data-merchant-logo>
@@ -178,7 +180,7 @@
                 <button class="button button-secondary gallery-add" type="button" data-gallery-add>+ Bild hinzufügen</button>
               </fieldset>
               <label>Produktlink, optional <input name="product_url" type="url" inputmode="url" placeholder="https://shop.example/products/…"></label>
-              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Produktlink von der Website dieses Händlers wird zum Affiliate-Link. Dafür steht die Programm-ID bei der Provision. Leer lassen lässt einen schon gespeicherten Link unverändert. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
+              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Produktlink von der Website dieses Händlers wird zum Affiliate-Link. Die Programm-ID kommt aus dem Awin-Link des Händlers. Leer lassen lässt einen schon gespeicherten Link unverändert. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
               <div class="actions">
                 <button class="button button-primary" type="submit" data-deal-submit>Veröffentlichen</button>
                 <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
@@ -214,11 +216,11 @@
             </div>
             <form class="suggestion-form admin-form-card" data-link-form>
               <h2>Produktlink</h2>
-              <p class="fine">Ein https-Link von der Website des Händlers wird mit der Programm-ID aus der Provision zum Awin-Link. Ein fertiger Netzwerk-Link bleibt, wie er ist. clickref setzt BunDeal beim Klick.</p>
+              <p class="fine">Ein https-Link von der Website des Händlers wird mit der Programm-ID dieses Händlers zum Awin-Link. Das Konto füllt sich bei Awin von selbst. Ein fertiger Netzwerk-Link bleibt, wie er ist. clickref setzt BunDeal beim Klick.</p>
               <input type="hidden" name="environment" value="live">
               <label>Deal <select name="deal_id" data-deal-select required></select></label>
               <label>Netzwerk <input name="network" value="awin" required></label>
-              <label>Konto-Referenz <input name="account" value="3162451" required></label>
+              <label data-account-field hidden>Konto-Referenz <input name="account" value="3162451"></label>
               <label>Produktlink <input name="url" type="url" required placeholder="https://shop.example/products/…"></label>
               <label>Parameter <input name="parameter" value="clickref" required></label>
               <button class="button button-primary" type="submit">Link speichern</button>
@@ -395,7 +397,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=38"></script>
+  <script src="js/admin.js?v=39"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=31"></script>
   <script src="js/consent.js?v=2"></script>
