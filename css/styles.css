@@ -673,6 +673,24 @@ a:hover { color: #2f28c9; }
   font-weight: 800;
 }
 
+.site-nav button.nav-login {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--navy);
+  font: 800 16px/1.2 Nunito, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.site-nav button.nav-login:hover { background: #f3f5f8; }
+
 .site-nav .language-switch {
   width: auto;
   min-width: 0;
@@ -3925,9 +3943,11 @@ button.offer-pill {
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 12px;
   background: rgba(7, 20, 58, 0.46);
 }
 
@@ -3936,6 +3956,9 @@ button.offer-pill {
 .auth-sheet {
   position: relative;
   width: min(420px, 100%);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow: auto;
   padding: 22px 22px 18px;
   background: var(--white);
   border-radius: 20px;
@@ -4394,6 +4417,88 @@ button.offer-pill {
   body[data-auth-page="dashboard"] .account-grid { grid-template-columns: 1fr; }
   body[data-page="admin"] [data-managed-users] { grid-template-columns: 1fr; }
   .admin-overview-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  body[data-auth-page="login"] .header-inner,
+  body[data-auth-page="register"] .header-inner,
+  body[data-auth-page="reset"] .header-inner {
+    grid-template-areas: "burger brand";
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 56px;
+  }
+  body[data-auth-page="login"] .header-search,
+  body[data-auth-page="register"] .header-search,
+  body[data-auth-page="reset"] .header-search,
+  body[data-auth-page="login"] .header-actions,
+  body[data-auth-page="register"] .header-actions,
+  body[data-auth-page="reset"] .header-actions { display: none; }
+  body[data-auth-page="login"],
+  body[data-auth-page="register"],
+  body[data-auth-page="reset"] { padding-bottom: 8px; }
+  body[data-auth-page="login"] .cookie-banner,
+  body[data-auth-page="register"] .cookie-banner,
+  body[data-auth-page="reset"] .cookie-banner {
+    position: static;
+    width: min(720px, calc(100% - 20px));
+    margin: 0 auto 12px;
+  }
+  body[data-auth-page="login"] .auth-card,
+  body[data-auth-page="register"] .auth-card,
+  body[data-auth-page="reset"] .auth-card {
+    margin: 4px auto 4px;
+    padding: 8px 14px 8px;
+  }
+  body[data-auth-page="login"] .auth-card h1,
+  body[data-auth-page="register"] .auth-card h1,
+  body[data-auth-page="reset"] .auth-card h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+  }
+  body[data-auth-page="login"] .lead,
+  body[data-auth-page="register"] .lead,
+  body[data-auth-page="reset"] .lead {
+    margin: 0 0 2px;
+    font-size: 14px;
+  }
+  body[data-auth-page="login"] .breadcrumb-bar,
+  body[data-auth-page="register"] .breadcrumb-bar,
+  body[data-auth-page="reset"] .breadcrumb-bar,
+  body[data-auth-page="login"] .eyebrow,
+  body[data-auth-page="register"] .eyebrow,
+  body[data-auth-page="reset"] .eyebrow { display: none; }
+  body[data-auth-page="login"] .auth-card .suggestion-form > label:not(.choice-card),
+  body[data-auth-page="register"] .auth-card .suggestion-form > label:not(.choice-card),
+  body[data-auth-page="reset"] .auth-card .suggestion-form > label:not(.choice-card) {
+    grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  body[data-auth-page="login"] .auth-card .suggestion-form > label:not(.choice-card) > small,
+  body[data-auth-page="register"] .auth-card .suggestion-form > label:not(.choice-card) > small,
+  body[data-auth-page="reset"] .auth-card .suggestion-form > label:not(.choice-card) > small { grid-column: 1 / -1; }
+  body[data-auth-page="login"] .choice-card small,
+  body[data-auth-page="register"] .choice-card small { display: none; }
+  body[data-auth-page="login"] .auth-card input,
+  body[data-auth-page="register"] .auth-card input,
+  body[data-auth-page="reset"] .auth-card input { padding: 8px 12px; }
+  body[data-auth-page="login"] .auth-card .suggestion-form label > small,
+  body[data-auth-page="register"] .auth-card .suggestion-form label > small { font-size: 12px; line-height: 1.25; }
+  body[data-auth-page="login"] .choice-card,
+  body[data-auth-page="register"] .choice-card { padding: 8px 10px; }
+  body[data-auth-page="login"] .choice-stack,
+  body[data-auth-page="register"] .choice-stack { gap: 6px; }
+  body[data-auth-page="login"] .button-primary,
+  body[data-auth-page="register"] .button-primary,
+  body[data-auth-page="reset"] .button-primary { min-height: 44px; }
+  body[data-auth-page="login"] .site-footer,
+  body[data-auth-page="register"] .site-footer,
+  body[data-auth-page="reset"] .site-footer { display: none; }
+  .auth-sheet { padding: 16px 16px 14px; }
+  .auth-sheet h2 { font-size: 26px; }
+  .auth-sheet .lead { margin-bottom: 10px; font-size: 15px; }
 }
 
 @media (max-width: 560px) {

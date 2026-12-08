@@ -862,29 +862,35 @@
     function release() {
       if (button) button.disabled = false;
     }
-    api.auth.getSession().then(function (result) {
-      if (!result.data.session) return null;
-      return api.rpc("begin_affiliate_click", {
-        p_deal_slug: slug,
-        p_referrer_code: referrer || null,
-        p_campaign_code: campaign || null
-      });
-    }).then(function (result) {
-      var tracked = result && result.data && result.data.outbound_url;
-      if (result && !result.error && leaveForOffer(tracked, popup)) return null;
-      return storedOfferUrl(slug);
-    }).then(function (fallback) {
-      if (fallback === null || fallback === undefined) {
+    function guestUrl() {
+      return api.rpc("guest_affiliate_url", { p_deal_slug: slug }).then(function (result) {
+        var url = result && !result.error && typeof result.data === "string" ? result.data : "";
+        return safeHttps(url) ? url : "";
+      }).catch(function () { return ""; });
+    }
+    function finish(url) {
+      if (safeHttps(url) && leaveForOffer(url, popup)) {
         release();
         return;
       }
-      if (!leaveForOffer(fallback, popup)) offerFailed(button);
-      else release();
-    }).catch(function () {
       storedOfferUrl(slug).then(function (fallback) {
         if (!leaveForOffer(fallback, popup)) offerFailed(button);
         else release();
       });
+    }
+    api.auth.getSession().then(function (result) {
+      if (!result.data || !result.data.session) return guestUrl();
+      return api.rpc("begin_affiliate_click", {
+        p_deal_slug: slug,
+        p_referrer_code: referrer || null,
+        p_campaign_code: campaign || null
+      }).then(function (click) {
+        var tracked = click && !click.error && click.data && click.data.outbound_url;
+        if (safeHttps(tracked)) return tracked;
+        return guestUrl();
+      });
+    }).then(finish).catch(function () {
+      guestUrl().then(finish);
     });
   }
 
