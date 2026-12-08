@@ -364,6 +364,11 @@
               <button class="button button-primary" type="submit">Einladung senden</button>
             </form>
             <div class="admin-block">
+              <h3>Auszahlungen aus geschlossenen Runden</h3>
+              <p class="fine">Nur bestätigtes Live-Guthaben aus einer geschlossenen Monatsrunde. Die Überweisung machst du selbst von deinem Geschäftskonto auf die hinterlegte IBAN. Diese Seite überweist nicht.</p>
+              <div class="grid-2" data-payout-queue></div>
+            </div>
+            <div class="admin-block">
               <label class="admin-filter">Nutzer suchen <input type="search" data-admin-filter="managed-users" placeholder="Name oder E-Mail"></label>
               <div class="grid-2" data-managed-users></div>
             </div>
@@ -406,7 +411,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=5"></script>
-  <script src="js/admin.js?v=28"></script>
+  <script src="js/admin.js?v=29"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=24"></script>
   <script src="js/consent.js?v=2"></script>
