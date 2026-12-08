@@ -2301,9 +2301,17 @@ body[data-page="admin"] .admin-form-card {
 body[data-page="admin"] .admin-form-card > h2,
 body[data-page="admin"] .admin-form-card > h3,
 body[data-page="admin"] .admin-form-card > p,
+body[data-page="admin"] .admin-form-card > .form-rule,
+body[data-page="admin"] .admin-form-card > .span-row,
 body[data-page="admin"] .admin-form-card > .publish-checklist,
 body[data-page="admin"] .admin-form-card > .button-row {
   grid-column: 1 / -1;
+}
+
+.form-rule {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 body[data-page="admin"] .admin-form-card > button[type="submit"] {

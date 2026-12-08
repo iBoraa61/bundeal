@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=108">
+  <link rel="stylesheet" href="css/styles.css?v=109">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -44,7 +44,6 @@
           <button type="button" data-admin-tab="overview" aria-selected="true"><span aria-hidden="true">⌂</span>Übersicht</button>
           <button type="button" data-admin-tab="merchants"><span aria-hidden="true">◇</span>Händler &amp; Freigaben</button>
           <button type="button" data-admin-tab="deals"><span aria-hidden="true">▤</span>Deals &amp; Moderation</button>
-          <button type="button" data-admin-tab="tracking"><span aria-hidden="true">↗</span>Tracking</button>
           <button type="button" data-admin-tab="cashback"><span aria-hidden="true">€</span>Cashback &amp; Regeln</button>
           <button type="button" data-admin-tab="operations"><span aria-hidden="true">◎</span>Betrieb &amp; Kontrolle</button>
           <button type="button" data-admin-tab="creators"><span aria-hidden="true">☆</span>Creator</button>
@@ -70,7 +69,6 @@
                 <div class="admin-quick-links">
                   <button type="button" data-overview-link="deals">Deal veröffentlichen</button>
                   <button type="button" data-overview-link="merchants">Händler prüfen</button>
-                  <button type="button" data-overview-link="tracking">Tracking-Link</button>
                   <button type="button" data-overview-link="operations">Prüfprotokoll ansehen</button>
                 </div>
               </article>
@@ -183,8 +181,14 @@
                 </div>
                 <button class="button button-secondary gallery-add" type="button" data-gallery-add>+ Bild hinzufügen</button>
               </fieldset>
-              <label>Produktlink, optional <input name="product_url" type="url" inputmode="url" placeholder="https://shop.example/products/…"></label>
-              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Ein Produktlink von der Website dieses Händlers wird zum Affiliate-Link. Die Programm-ID kommt aus dem Netzwerk-Tracking-Link des Händlers. Leer lassen lässt einen schon gespeicherten Link unverändert. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
+              <p class="fine">Deal zeigt nur den Händlerpreis. Der vorherige Preis ist der alte Shop-Preis, kein Cashback. Einen veröffentlichten Deal änderst du über Bearbeiten. Welche Art erlaubt ist, steht bei den Freigaben des Händlers.</p>
+              <hr class="form-rule">
+              <label class="span-row">Produktlink <input name="product_url" type="url" inputmode="url" required placeholder="https://shop.example/products/…"></label>
+              <label>Netzwerk <input name="network" value="awin" required autocomplete="off"></label>
+              <label>Parameter <input name="parameter" value="clickref" required autocomplete="off"></label>
+              <label class="span-row" data-account-field hidden>Konto-Referenz <input name="account" value="3162451"></label>
+              <input type="hidden" name="environment" value="live">
+              <p class="fine">Der Produktlink ist die Produktseite auf der Website dieses Händlers. Daraus wird der Affiliate-Link. Die Programm-ID kommt aus dem Netzwerk-Tracking-Link des Händlers. Bei Awin bleibt das Konto 3162451. Ein fertiger Netzwerk-Link bleibt, wie er ist. Der Parameter wird beim Klick angehängt.</p>
               <div class="actions">
                 <button class="button button-primary" type="submit" data-deal-submit>Veröffentlichen</button>
                 <button class="button button-secondary" type="button" data-deal-cancel hidden>Abbrechen</button>
@@ -213,22 +217,6 @@
               <div class="grid-2" data-community-queue></div>
             </div>
             </div>
-          </section>
-          <section class="admin-panel" data-admin-panel="tracking">
-            <div class="admin-section-head">
-              <div><p class="eyebrow">Echter Shop-Link</p><h2>Tracking</h2><p>Den Produktlink eines Deals speichern. Daraus wird der Affiliate-Link dieses Shops. Der Kauf bleibt beim Händler.</p></div>
-            </div>
-            <form class="suggestion-form admin-form-card" data-link-form>
-              <h2>Produktlink</h2>
-              <p class="fine">Ein https-Link von der Website des Händlers wird mit der Programm-ID dieses Händlers zum Tracking-Link. Bei Awin füllt sich das Konto von selbst. Ein fertiger Netzwerk-Link bleibt, wie er ist. clickref setzt BunDeal beim Klick.</p>
-              <input type="hidden" name="environment" value="live">
-              <label>Deal <select name="deal_id" data-deal-select required></select></label>
-              <label>Netzwerk <input name="network" value="awin" required></label>
-              <label data-account-field hidden>Konto-Referenz <input name="account" value="3162451"></label>
-              <label>Produktlink <input name="url" type="url" required placeholder="https://shop.example/products/…"></label>
-              <label>Parameter <input name="parameter" value="clickref" required></label>
-              <button class="button button-primary" type="submit">Link speichern</button>
-            </form>
           </section>
           <section class="admin-panel" data-admin-panel="cashback" data-cashback-admin>
             <div class="admin-section-head">
@@ -401,7 +389,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=42"></script>
+  <script src="js/admin.js?v=43"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=31"></script>
   <script src="js/consent.js?v=2"></script>
