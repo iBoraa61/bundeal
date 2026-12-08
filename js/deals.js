@@ -111,11 +111,14 @@
       infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
       coinTitleCashback: "Käufer-Cashback",
       coinTitleReferral: "Empfehlungsbonus",
+      coinTitleInvite: "Einladungsbonus",
+      coinInviteShare: "10 % vom Käufer-Cashback",
       coinOfPrice: "vom angezeigten Preis",
       coinEstimate: "Schätzung aus den hinterlegten Händlerkonditionen. Gezahlt wird nur der Anteil einer bestätigten Provision",
       coinNet: "Der Händler rechnet die Provision auf den Nettowarenwert. Der angezeigte Preis wird dafür nicht umgerechnet",
       coinCashback: "Das Käufer-Cashback ist ein Anteil der bestätigten Affiliate-Provision. Ohne hinterlegte Konditionen und ohne Freigabe steht hier kein Betrag.",
       coinReferral: "Der Deal-Empfehlungsbonus ist ein eigener Anteil der bestätigten Affiliate-Provision. Er gilt nur, wenn der Händler ihn freigegeben hat und der Kauf über den Empfehlungslink zugeordnet ist.",
+      coinInvite: "Der Einladungsbonus ist 10 % vom Käufer-Cashback. Er kommt aus dem BunDeal-Anteil. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diesen Bonus.",
       coinsHint: "Die Münzen daneben erklären jeweils ihren Anteil der Provision.",
       shareBuyer: "35 % der Provision als Käufer-Cashback",
       shareReferrer: "15 % der Provision als Empfehlungsbonus",
@@ -245,11 +248,14 @@
       infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
       coinTitleCashback: "Buyer cashback",
       coinTitleReferral: "Referral bonus",
+      coinTitleInvite: "Invite bonus",
+      coinInviteShare: "10% of the buyer cashback",
       coinOfPrice: "of the shown price",
       coinEstimate: "Estimate from the saved shop terms. Only a share of confirmed commission is paid",
       coinNet: "This shop calculates commission on the net goods value. The shown price is not converted",
       coinCashback: "Buyer cashback is a share of the confirmed affiliate commission. Without saved terms and permission, no amount is shown.",
       coinReferral: "The deal referral bonus is a separate share of the confirmed affiliate commission. It applies only when the shop allows it and the purchase is attributed through the referral link.",
+      coinInvite: "The invite bonus is 10% of the buyer cashback. It comes from BunDeal's share. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this bonus applies.",
       coinsHint: "Each coin beside the deal explains its own share of the commission.",
       shareBuyer: "35% of the commission as buyer cashback",
       shareReferrer: "15% of the commission as a referral bonus",
@@ -443,6 +449,17 @@
     return whole + "," + (frac < 10 ? "0" : "") + frac + " %";
   }
 
+  function inviteCents(buyerCents) {
+    var buyer = Math.floor(Number(buyerCents));
+    if (!isFinite(buyer) || buyer <= 0) return 0;
+    return Math.floor(buyer / 10);
+  }
+
+  function inviteDetail(cents) {
+    var money = coinAmount(cents).replace("€", " €");
+    return [money, t("coinInviteShare"), t("coinTitleInvite"), t("coinEstimate")].filter(Boolean).join(". ");
+  }
+
   function coinDetail(kind, cents, bps, basis) {
     var money = coinAmount(cents).replace("€", " €");
     var percent = coinPercent(bps);
@@ -490,6 +507,10 @@
         "referral",
         coinDetail("referral", referral, deal.estimate_referral_bps, deal.estimate_basis)
       ));
+    }
+    var invite = sharePlus(kind, deal) ? inviteCents(buyer) : 0;
+    if (invite > 0) {
+      row.appendChild(shareCoin("10%", "invite", inviteDetail(invite)));
     }
     if (!row.childNodes.length) return null;
     return row;
@@ -581,12 +602,14 @@
 
   function openCoinInfo(kind, face, detail) {
     var dialog = ensureModeInfo();
-    var cashback = kind !== "referral";
+    var coinKind = kind === "invite" ? "invite" : kind === "referral" ? "referral" : "cashback";
+    var titleKey = coinKind === "invite" ? "coinTitleInvite" : coinKind === "referral" ? "coinTitleReferral" : "coinTitleCashback";
+    var bodyKey = coinKind === "invite" ? "coinInvite" : coinKind === "referral" ? "coinReferral" : "coinCashback";
     var pill = dialog.querySelector("[data-mode-info-pill]");
-    pill.className = "share-coin is-" + (cashback ? "cashback" : "referral");
+    pill.className = "share-coin is-" + coinKind;
     pill.textContent = face || "";
-    dialog.querySelector("[data-mode-info-title]").textContent = t(cashback ? "coinTitleCashback" : "coinTitleReferral");
-    dialog.querySelector("[data-mode-info-body]").textContent = detail || t(cashback ? "coinCashback" : "coinReferral");
+    dialog.querySelector("[data-mode-info-title]").textContent = t(titleKey);
+    dialog.querySelector("[data-mode-info-body]").textContent = detail || t(bodyKey);
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
     shares.hidden = true;
@@ -1182,7 +1205,11 @@
       if (page === "merchant" && !filters.merchant) return false;
       if (page === "profile" && (!filters.member || deal.publisher_username !== filters.member)) return false;
       if (filters.category && deal.category_slug !== filters.category) return false;
-      if (filters.mode && offerMode(deal.offer_mode) !== filters.mode) return false;
+      if (filters.mode === "shareplus") {
+        if (!sharePlus(deal.offer_mode, deal)) return false;
+      } else if (filters.mode === "referral") {
+        if (offerMode(deal.offer_mode) !== "referral" || sharePlus(deal.offer_mode, deal)) return false;
+      } else if (filters.mode && offerMode(deal.offer_mode) !== filters.mode) return false;
       if (filters.merchant && deal.merchant_slug !== filters.merchant) return false;
       if (!query) return true;
       var descriptionText = window.bundealUtils && window.bundealUtils.formatDescription
@@ -1308,19 +1335,36 @@
     var panel = document.querySelector("[data-mode-panel]");
     var label = document.querySelector("[data-mode-label]");
     var icon = document.querySelector("[data-mode-icon]");
-    if (label) label.textContent = filters.mode ? offerLabel(filters.mode) : t("filterMode");
-    if (icon) icon.className = "offer-icon " + (filters.mode ? "is-" + filters.mode : "is-plain");
+    if (label) {
+      label.replaceChildren();
+      if (filters.mode === "shareplus") {
+        label.appendChild(document.createTextNode("ShareDeal"));
+        var plus = document.createElement("span");
+        plus.className = "offer-plus";
+        plus.textContent = "+";
+        label.appendChild(plus);
+      } else {
+        label.textContent = filters.mode ? offerLabel(filters.mode) : t("filterMode");
+      }
+    }
+    if (icon) icon.className = "offer-icon " + (filters.mode ? "is-" + (filters.mode === "shareplus" ? "referral" : filters.mode) : "is-plain");
     if (!panel) return;
     var open = !panel.hidden;
     panel.replaceChildren();
-    [["", t("allModes")], ["listing", t("modeListing")], ["cashback", t("modeCashback")], ["referral", t("modeReferral")], ["creator", t("modeCreator")]].forEach(function (item) {
+    [["", t("allModes")], ["listing", t("modeListing")], ["cashback", t("modeCashback")], ["referral", t("modeReferral")], ["shareplus", "ShareDeal"], ["creator", t("modeCreator")]].forEach(function (item) {
       var button = document.createElement("button");
       button.type = "button";
       if (item[0]) {
         button.classList.add("is-" + item[0]);
-        button.appendChild(offerIcon(item[0]));
+        button.appendChild(offerIcon(item[0] === "shareplus" ? "referral" : item[0]));
       }
       button.appendChild(document.createTextNode(item[1]));
+      if (item[0] === "shareplus") {
+        var mark = document.createElement("span");
+        mark.className = "offer-plus";
+        mark.textContent = "+";
+        button.appendChild(mark);
+      }
       if (filters.mode === item[0]) button.classList.add("is-on");
       button.addEventListener("click", function () {
         if (page === "deal") {
@@ -1439,7 +1483,7 @@
       filters.q = search.value;
       filters.category = utils.safeSlug ? utils.safeSlug(params.get("category")) : "";
       var mode = utils.safeSlug ? utils.safeSlug(params.get("mode")) : "";
-      filters.mode = mode === "listing" || mode === "cashback" || mode === "referral" || mode === "creator" ? mode : "";
+      filters.mode = mode === "listing" || mode === "cashback" || mode === "referral" || mode === "shareplus" || mode === "creator" ? mode : "";
       if (search.form) search.form.addEventListener("submit", function (event) { event.preventDefault(); });
       search.addEventListener("input", function () {
         filters.q = search.value;

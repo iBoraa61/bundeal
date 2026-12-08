@@ -657,7 +657,9 @@ a:hover { color: #2f28c9; }
 
 .nav-fold-list a.is-listing { color: var(--navy); }
 .nav-fold-list a.is-cashback { color: var(--green); }
-.nav-fold-list a.is-referral { color: var(--deal); }
+.nav-fold-list a.is-referral,
+.nav-fold-list a.is-shareplus { color: var(--deal); }
+.nav-fold-list a.is-shareplus .offer-plus { margin-left: -4px; }
 .nav-fold-list a.is-creator { color: var(--amber); }
 
 .nav-tail { margin-top: auto; }
@@ -3513,7 +3515,9 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 
 .mode-panel button.is-listing { color: var(--navy); }
 .mode-panel button.is-cashback { color: var(--green); }
-.mode-panel button.is-referral { color: var(--deal); }
+.mode-panel button.is-referral,
+.mode-panel button.is-shareplus { color: var(--deal); }
+.mode-panel button.is-shareplus .offer-plus { margin-left: -6px; }
 .mode-panel button.is-creator { color: #a16207; }
 
 .mode-panel button:hover,
@@ -3755,6 +3759,22 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   background:
     radial-gradient(circle at 32% 28%, #fbfaff 0 18%, #e4dffc 46%, #cfc6f4 74%, #b3a6ea 100%);
   color: #3d348c;
+}
+
+.share-coin.is-invite {
+  width: 34px;
+  height: 34px;
+  border-color: #efb07a;
+  background:
+    radial-gradient(circle at 32% 28%, #fff6ee 0 18%, #ffd7b8 46%, #f3a56a 74%, #e86a12 100%);
+  color: #8a3d08;
+  font-size: 9px;
+}
+
+.mode-info .share-coin.is-invite {
+  width: 56px;
+  height: 56px;
+  font-size: 15px;
 }
 
 .deal-when {
