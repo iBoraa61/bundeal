@@ -8,7 +8,7 @@
     if (reason === "affiliate program missing") {
       return lang === "en"
         ? "This merchant has no programme ID yet. Add it under commission."
-        : "Bei diesem Händler fehlt die Programm-ID. Die kommt aus dem Awin-Link oder aus der Provision.";
+        : "Bei diesem Händler fehlt die Programm-ID. Die kommt aus dem Netzwerk-Tracking-Link oder aus der Provision.";
     }
     if (reason === "product url not on merchant site") {
       return lang === "en"
@@ -1815,13 +1815,13 @@
         p_slug: form.slug.value.trim(),
         p_website_url: form.website.value.trim()
       };
-      var awinLink = form.awin ? form.awin.value.trim() : "";
-      if (awinLink) payload.p_awin_url = awinLink;
+      var trackingLink = form.tracking ? form.tracking.value.trim() : "";
+      if (trackingLink) payload.p_awin_url = trackingLink;
       client().rpc("create_merchant", payload).then(function (result) {
         var reason = result.error && result.error.message;
         status(result.error
           ? (reason === "invalid awin link"
-            ? (lang === "en" ? "The Awin link needs a programme id." : "Der Awin-Link braucht eine Programm-ID (awinmid).")
+            ? (lang === "en" ? "This network link cannot be read yet. An Awin link needs a programme id." : "Diesen Netzwerk-Link können wir noch nicht lesen. Ein Awin-Link braucht eine Programm-ID.")
             : (lang === "en" ? "Merchant was not saved." : "Der Händler wurde nicht gespeichert."))
           : (lang === "en" ? "Merchant saved." : "Händler gespeichert."), !!result.error);
         if (!result.error) {
