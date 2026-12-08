@@ -3648,7 +3648,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 
 .deal-top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
   align-items: start;
 }
@@ -3743,12 +3743,10 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .deal-when {
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  right: 10px;
+  justify-self: end;
+  align-self: start;
   width: max-content;
-  max-width: calc(100% - 20px);
+  max-width: 100%;
   margin: 0;
   padding: 6px 10px;
   border-radius: 999px;
@@ -3757,6 +3755,14 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.product-art > .deal-when {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 20px);
 }
 
 .deal-tools {
@@ -4401,6 +4407,14 @@ button.offer-pill {
     border-top: 9px solid #e86a12;
   }
   .deal-top { grid-template-columns: auto minmax(0, 1fr); }
+  .deal-grid .deal-card { position: relative; }
+  .deal-grid .deal-when {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 10px;
+    max-width: calc(100% - 20px);
+  }
   .deal-benefit { max-width: none; text-align: left; }
   .deal-foot { align-items: flex-start; flex-direction: column; }
   .amount { font-size: 52px; }

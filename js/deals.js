@@ -970,10 +970,6 @@
       mediaLink.setAttribute("aria-hidden", "true");
       mediaLink.tabIndex = -1;
       var media = dealMedia(deal, mode);
-      var when = document.createElement("p");
-      when.className = "deal-when";
-      when.textContent = postedLabel(deal.published_at);
-      media.appendChild(when);
       mediaLink.appendChild(media);
       var body = document.createElement("div");
       body.className = "deal-main";
@@ -1026,6 +1022,13 @@
       kind.appendChild(tags);
       top.appendChild(reco);
       top.appendChild(kind);
+      var posted = postedLabel(deal.published_at);
+      if (posted) {
+        var when = document.createElement("p");
+        when.className = "deal-when";
+        when.textContent = posted;
+        top.appendChild(when);
+      }
       var merchant = document.createElement("p");
       merchant.className = "deal-merchant";
       merchant.textContent = deal.category_name || "";
@@ -1568,17 +1571,34 @@
       estimate.textContent = offerNote(deal.offer_mode) + " " + t("estimateNote");
     }
     var photos = galleryUrls(deal);
+    var selected = 0;
     var media = document.querySelector("[data-deal-media]");
     if (media) {
       media.className = "product-art deal-media is-" + offerMode(deal.offer_mode);
       media.classList.toggle("is-empty", !photos.length);
+      var posted = postedLabel(deal.published_at);
+      var when = media.querySelector(".deal-when");
+      if (posted) {
+        if (!when) {
+          when = document.createElement("span");
+          when.className = "deal-when";
+          when.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+          });
+          media.appendChild(when);
+        }
+        when.textContent = posted;
+      } else if (when) {
+        when.remove();
+      }
       media.onclick = function () {
-        if (photos.length) openGallery(photos, 0, deal.title);
+        if (photos.length) openGallery(photos, selected, deal.title);
       };
     }
     var image = document.querySelector("[data-deal-image]");
     if (image && photos.length) {
-      image.src = photos[0];
+      image.src = photos[selected];
       image.alt = deal.title;
       image.hidden = false;
     } else if (image) {
@@ -1591,17 +1611,19 @@
       photos.forEach(function (url, index) {
         var button = document.createElement("button");
         button.type = "button";
-        button.className = index === 0 ? "is-on" : "";
+        button.className = index === selected ? "is-on" : "";
         var thumb = document.createElement("img");
         thumb.src = url;
         thumb.alt = "";
         button.appendChild(thumb);
-        button.addEventListener("click", function (event) {
-          event.stopPropagation();
-          if (image) image.src = url;
+        button.addEventListener("click", function () {
+          selected = index;
+          if (image) {
+            image.src = url;
+            image.hidden = false;
+          }
           thumbs.querySelectorAll("button").forEach(function (node) { node.classList.remove("is-on"); });
           button.classList.add("is-on");
-          openGallery(photos, index, deal.title);
         });
         thumbs.appendChild(button);
       });
@@ -1637,7 +1659,20 @@
       show();
     };
     show();
+    var single = urls.length < 2;
+    dialog.querySelector("[data-gallery-prev]").hidden = single;
+    dialog.querySelector("[data-gallery-next]").hidden = single;
     if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+  }
+
+  function bindGallery() {
+    var dialog = document.querySelector("[data-gallery]");
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = "1";
+    dialog.addEventListener("click", function (event) {
+      if (event.target.closest("[data-gallery-image], [data-gallery-prev], [data-gallery-next], .gallery-close")) return;
+      dialog.close();
+    });
   }
 
   function loadDetail() {
@@ -1650,7 +1685,7 @@
       setStatus(t("missing"), true);
       return;
     }
-    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls";
+    var detailColumns = "slug,title,description,merchant_name,merchant_slug,category_name,category_slug,current_price_cents,original_price_cents,currency,cashback_estimate_label,product_image_url,offer_mode,publisher_kind,publisher_name,publisher_username,publisher_avatar,estimate_buyer_cents,estimate_referral_cents,estimate_buyer_bps,estimate_referral_bps,estimate_basis,shipping_cents,merchant_logo_url,gallery_urls,published_at";
     client().from("public_deals").select(detailColumns).eq("slug", slug).maybeSingle().then(function (result) {
       if (result.error) {
         return client().from("public_deals").select(detailColumns.replace(",merchant_logo_url,gallery_urls", "")).eq("slug", slug).maybeSingle();
@@ -1658,7 +1693,7 @@
       return result;
     }).then(function (result) {
       if (result && result.error) {
-        return client().from("public_deals").select("slug,title,description,merchant_name,category_name,current_price_cents,currency,cashback_estimate_label,product_image_url").eq("slug", slug).maybeSingle();
+        return client().from("public_deals").select("slug,title,description,merchant_name,category_name,current_price_cents,currency,cashback_estimate_label,product_image_url,published_at").eq("slug", slug).maybeSingle();
       }
       return result;
     }).then(function (result) {
@@ -1806,6 +1841,7 @@
   }
   if (page === "deal") {
     bindFilters();
+    bindGallery();
     loadDetail();
   }
   if (page === "submit") {
