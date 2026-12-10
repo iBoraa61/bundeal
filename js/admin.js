@@ -545,15 +545,18 @@
     Promise.all([
       client().from("merchants").select("id,name,awin_program_id").order("name"),
       client().from("merchant_commission_terms").select("merchant_id,affiliate_network,program_id,commission_rate_bps,rate_basis,buyer_share_bps,referral_share_bps,platform_share_bps,active,notes"),
-      client().from("merchant_commission_overrides").select("id,merchant_id,priority,condition_kind,category_slug,commission_rate_bps").order("priority", { ascending: false })
+      client().from("merchant_commission_overrides").select("id,merchant_id,priority,condition_kind,category_slug,commission_rate_bps").order("priority", { ascending: false }),
+      client().from("deal_categories").select("name,slug").order("name")
     ]).then(function (results) {
-      if (results.some(function (result) { return result.error; })) {
+      if (results[0].error || results[1].error || results[2].error) {
         status(lang === "en" ? "Commission terms could not be loaded." : "Die Provisionen konnten nicht geladen werden.", true);
         return;
       }
       var terms = {};
       (results[1].data || []).forEach(function (row) { terms[row.merchant_id] = row; });
       var overrides = results[2].data || [];
+      var categoryNames = {};
+      (results[3].data || []).forEach(function (category) { categoryNames[category.slug] = category.name; });
       list.replaceChildren();
       (results[0].data || []).forEach(function (merchant) {
         var saved = terms[merchant.id] || {};
@@ -579,6 +582,7 @@
         var network = field(lang === "en" ? "Network" : "Netzwerk", saved.affiliate_network || (merchant.awin_program_id ? "awin" : ""), sourceGrid);
         var program = field(lang === "en" ? "Programme ID" : "Programm-ID", saved.program_id || merchant.awin_program_id, sourceGrid);
         var rate = field(lang === "en" ? "Commission %" : "Provision %", saved.commission_rate_bps == null ? "" : bpsToPercent(saved.commission_rate_bps), sourceGrid);
+        var rateCaption = rate.parentElement.querySelector("span");
         var basisLabel = document.createElement("label");
         basisLabel.className = "field-card";
         var basisCaption = document.createElement("span");
@@ -594,6 +598,20 @@
         });
         basisLabel.appendChild(basis);
         sourceGrid.appendChild(basisLabel);
+        var scopeLabel = document.createElement("label");
+        scopeLabel.className = "field-card";
+        var scopeCaption = document.createElement("span");
+        scopeCaption.textContent = lang === "en" ? "Applies to" : "Gilt für";
+        var scope = document.createElement("select");
+        [["all", lang === "en" ? "All products" : "Alle Produkte"], ["category", lang === "en" ? "By category" : "Nach Kategorie"]].forEach(function (choice) {
+          var option = document.createElement("option");
+          option.value = choice[0];
+          option.textContent = choice[1];
+          scope.appendChild(option);
+        });
+        scopeLabel.appendChild(scopeCaption);
+        scopeLabel.appendChild(scope);
+        sourceGrid.appendChild(scopeLabel);
         article.appendChild(sourceGrid);
         var buyer = field(lang === "en" ? "Buyer %" : "Käufer %", bpsToPercent(saved.buyer_share_bps == null ? 3500 : saved.buyer_share_bps), shareGrid);
         var referral = field(lang === "en" ? "Referral %" : "Empfehlung %", bpsToPercent(saved.referral_share_bps == null ? 1500 : saved.referral_share_bps), shareGrid);
@@ -697,92 +715,112 @@
           });
         });
         article.appendChild(save);
-        var ruleTitle = document.createElement("h4");
-        ruleTitle.textContent = lang === "en" ? "Extra rules" : "Abweichende Regeln";
-        article.appendChild(ruleTitle);
-        var ruleList = document.createElement("div");
-        ruleList.className = "rule-list";
-        overrides.filter(function (row) { return row.merchant_id === merchant.id; }).forEach(function (row) {
+        var categoryRates = overrides.filter(function (row) {
+          return row.merchant_id === merchant.id && row.condition_kind === "category";
+        });
+        if (categoryRates.length) scope.value = "category";
+        var categoryBox = document.createElement("div");
+        categoryBox.className = "category-rates";
+        var categoryTitle = document.createElement("h4");
+        categoryTitle.textContent = lang === "en" ? "Commission by category" : "Provision nach Kategorie";
+        categoryBox.appendChild(categoryTitle);
+        var categoryHint = document.createElement("p");
+        categoryHint.className = "fine";
+        categoryHint.textContent = lang === "en"
+          ? "Categories without their own rate use the rate for the other products."
+          : "Kategorien ohne eigenen Satz nutzen den Satz der übrigen Produkte.";
+        categoryBox.appendChild(categoryHint);
+        var categoryList = document.createElement("div");
+        categoryList.className = "rule-list";
+        categoryRates.forEach(function (row) {
           var line = document.createElement("div");
           line.className = "rule-row";
           var text = document.createElement("span");
-          text.textContent = row.priority + " · " + row.condition_kind + (row.category_slug ? " · " + row.category_slug : "") + " · " + bpsToPercent(row.commission_rate_bps) + " %";
+          text.textContent = (categoryNames[row.category_slug] || row.category_slug) + " · " + bpsToPercent(row.commission_rate_bps) + " %";
           var remove = document.createElement("button");
           remove.type = "button";
           remove.className = "button button-secondary";
           remove.textContent = lang === "en" ? "Remove" : "Entfernen";
           remove.addEventListener("click", function () {
             client().rpc("delete_commission_override", { p_override_id: row.id }).then(function (response) {
-              status(response.error ? (lang === "en" ? "The rule was not removed." : "Die Regel wurde nicht entfernt.") : (lang === "en" ? "Rule removed." : "Regel entfernt."), !!response.error);
+              status(response.error ? (lang === "en" ? "The rate was not removed." : "Der Satz wurde nicht entfernt.") : (lang === "en" ? "Rate removed." : "Satz entfernt."), !!response.error);
               if (!response.error) loadMerchantCommission();
             });
           });
           line.appendChild(text);
           line.appendChild(remove);
-          ruleList.appendChild(line);
+          categoryList.appendChild(line);
         });
-        article.appendChild(ruleList);
-        function composerField(caption, control) {
-          var label = document.createElement("label");
-          label.className = "field-card";
-          var span = document.createElement("span");
-          span.textContent = caption;
-          label.appendChild(span);
-          label.appendChild(control);
-          return label;
-        }
-        var kind = document.createElement("select");
-        [
-          ["existing_customer", lang === "en" ? "Existing customers" : "Bestandskunden"],
-          ["new_customer", lang === "en" ? "New customers" : "Neukunden"],
-          ["with_voucher", lang === "en" ? "With voucher" : "Mit Gutscheincode"],
-          ["without_voucher", lang === "en" ? "Without voucher" : "Ohne Gutscheincode"],
-          ["category", lang === "en" ? "Category" : "Kategorie"],
-          ["excluded_category", lang === "en" ? "Excluded category" : "Ausgeschlossene Kategorie"]
-        ].forEach(function (choice) {
+        categoryBox.appendChild(categoryList);
+        var categoryPick = document.createElement("select");
+        var emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = lang === "en" ? "Category" : "Kategorie";
+        categoryPick.appendChild(emptyOption);
+        Object.keys(categoryNames).sort(function (a, b) {
+          return categoryNames[a].localeCompare(categoryNames[b], lang === "en" ? "en" : "de");
+        }).forEach(function (slug) {
+          if (categoryRates.some(function (row) { return row.category_slug === slug; })) return;
           var option = document.createElement("option");
-          option.value = choice[0];
-          option.textContent = choice[1];
-          kind.appendChild(option);
+          option.value = slug;
+          option.textContent = categoryNames[slug];
+          categoryPick.appendChild(option);
         });
-        var priority = document.createElement("input");
-        priority.inputMode = "numeric";
-        priority.placeholder = lang === "en" ? "Priority" : "Priorität";
-        var category = document.createElement("input");
-        category.placeholder = lang === "en" ? "Category slug" : "Kategorie-Slug";
-        var ruleRate = document.createElement("input");
-        ruleRate.placeholder = lang === "en" ? "Rate %" : "Satz %";
-        var add = document.createElement("button");
-        add.type = "button";
-        add.className = "button button-secondary";
-        add.textContent = lang === "en" ? "Add rule" : "Regel hinzufügen";
-        add.addEventListener("click", function () {
-          var priorityNumber = Number(priority.value);
-          var ruleBps = percentToBps(ruleRate.value);
-          if (!priorityNumber || priorityNumber < 1 || priorityNumber > 100 || ruleBps === null) {
-            status(lang === "en" ? "Priority and rate are required." : "Priorität und Satz fehlen.", true);
+        var categoryRate = document.createElement("input");
+        categoryRate.inputMode = "decimal";
+        categoryRate.placeholder = lang === "en" ? "Rate %" : "Satz %";
+        var addCategory = document.createElement("button");
+        addCategory.type = "button";
+        addCategory.className = "button button-secondary";
+        addCategory.textContent = lang === "en" ? "Add commission" : "Provision hinzufügen";
+        addCategory.addEventListener("click", function () {
+          var ruleBps = percentToBps(categoryRate.value);
+          if (!categoryPick.value || ruleBps === null) {
+            status(lang === "en" ? "Choose a category and a rate." : "Kategorie und Satz fehlen.", true);
+            return;
+          }
+          var taken = overrides.some(function (row) {
+            return row.merchant_id === merchant.id && Number(row.priority) > 0;
+          });
+          var priorityNumber = 1;
+          overrides.forEach(function (row) {
+            if (row.merchant_id === merchant.id && Number(row.priority) >= priorityNumber) priorityNumber = Number(row.priority) + 1;
+          });
+          if (!taken) priorityNumber = 10;
+          if (priorityNumber > 100) {
+            status(lang === "en" ? "No free slot for another category." : "Für eine weitere Kategorie ist kein Platz mehr.", true);
             return;
           }
           client().rpc("save_commission_override", {
             p_merchant_id: merchant.id,
             p_priority: priorityNumber,
-            p_kind: kind.value,
-            p_category_slug: category.value.trim() || null,
+            p_kind: "category",
+            p_category_slug: categoryPick.value,
             p_rate_bps: ruleBps,
             p_notes: null
           }).then(function (response) {
-            status(response.error ? (lang === "en" ? "The rule was not saved." : "Die Regel wurde nicht gespeichert.") : (lang === "en" ? "Rule saved." : "Regel gespeichert."), !!response.error);
+            status(response.error ? (lang === "en" ? "The rate was not saved." : "Der Satz wurde nicht gespeichert.") : (lang === "en" ? "Rate saved." : "Satz gespeichert."), !!response.error);
             if (!response.error) loadMerchantCommission();
           });
         });
-        var composer = document.createElement("div");
-        composer.className = "rule-composer";
-        composer.appendChild(composerField(lang === "en" ? "Kind" : "Art", kind));
-        composer.appendChild(composerField(lang === "en" ? "Priority" : "Priorität", priority));
-        composer.appendChild(composerField(lang === "en" ? "Category" : "Kategorie", category));
-        composer.appendChild(composerField(lang === "en" ? "Rate %" : "Satz %", ruleRate));
-        composer.appendChild(add);
-        article.appendChild(composer);
+        var categoryAdd = document.createElement("div");
+        categoryAdd.className = "category-rate-add";
+        categoryAdd.appendChild(categoryPick);
+        categoryAdd.appendChild(categoryRate);
+        categoryAdd.appendChild(addCategory);
+        categoryBox.appendChild(categoryAdd);
+        article.appendChild(categoryBox);
+        function paintScope() {
+          var perCategory = scope.value === "category";
+          categoryBox.hidden = !perCategory;
+          if (rateCaption) {
+            rateCaption.textContent = perCategory
+              ? (lang === "en" ? "Other products %" : "Übrige Produkte %")
+              : (lang === "en" ? "Commission %" : "Provision %");
+          }
+        }
+        scope.addEventListener("change", paintScope);
+        paintScope();
         list.appendChild(article);
       });
       showSelectedMerchant();
