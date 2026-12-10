@@ -385,10 +385,27 @@
     if (!button) return;
     var kind = offerMode(mode);
     var plus = sharePlus(kind, deal);
-    var name = plus ? "ShareDeal+" : offerLabel(kind);
+    var label = document.createElement("span");
+    label.appendChild(document.createTextNode((lang === "en" ? "Open " : "Zum ") + (plus ? "ShareDeal" : offerLabel(kind))));
+    if (plus) {
+      var mark = document.createElement("span");
+      mark.className = "deal-plus";
+      mark.textContent = "+";
+      label.appendChild(mark);
+    }
+    label.appendChild(document.createTextNode("*"));
     button.className = "button zum-deal is-" + kind + (plus ? " is-plus" : "");
-    button.textContent = (lang === "en" ? "Open " : "Zum ") + name + "*";
+    button.replaceChildren(label);
     button.removeAttribute("data-i18n");
+  }
+
+  function copyDealAction(from, to) {
+    if (!from || !to) return;
+    to.className = from.className;
+    to.replaceChildren();
+    Array.prototype.forEach.call(from.childNodes, function (node) {
+      to.appendChild(node.cloneNode(true));
+    });
   }
 
   function fillOfferPill(node, mode, plus) {
@@ -1690,10 +1707,7 @@
       dealButton.before(percents);
     }
     var dockButton = document.querySelector(".deal-scroll-dock .zum-deal");
-    if (dockButton && dealButton) {
-      dockButton.className = dealButton.className;
-      dockButton.textContent = dealButton.textContent;
-    }
+    copyDealAction(dealButton, dockButton);
     var benefitLine = document.querySelector("[data-deal-benefit]");
     var benefitText = offerBenefit(deal.offer_mode);
     var shownEstimate = estimateLabel(deal.cashback_estimate_label);
@@ -2044,8 +2058,7 @@
     document.body.appendChild(dock);
     function sync() {
       label.textContent = title && title.textContent ? title.textContent.trim() : "";
-      action.className = source.className;
-      action.textContent = source.textContent;
+      copyDealAction(source, action);
       tagSlot.replaceChildren();
     }
     sync();
