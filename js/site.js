@@ -129,9 +129,16 @@
     var linkNote = document.createElement("p");
     linkNote.className = "link-bar";
     linkNote.setAttribute("data-link-note", "");
-    linkNote.textContent = english
-      ? "Links with * earn us a commission – that is how saving together works."
-      : "Links mit * bringen uns Provision – so wird gemeinsames sparen möglich.";
+    var linkLead = document.createTextNode(english
+      ? "Links with * earn us a commission – "
+      : "Links mit * bringen uns Provision – ");
+    var linkMore = document.createElement("a");
+    linkMore.href = english ? "about-en.html" : "was-ist-bundeal.html";
+    linkMore.textContent = english
+      ? "that is how saving together works."
+      : "so wird gemeinsames sparen möglich.";
+    linkNote.appendChild(linkLead);
+    linkNote.appendChild(linkMore);
     header.insertBefore(linkNote, header.firstChild);
   }
   var siteFooter = document.querySelector(".site-footer");
@@ -139,17 +146,25 @@
     var jumps = document.createElement("div");
     jumps.className = "scroll-jumps";
     jumps.setAttribute("data-scroll-jumps", "");
-    var toTop = document.createElement("button");
-    toTop.type = "button";
-    toTop.textContent = english ? "Top" : "Oben";
-    toTop.setAttribute("aria-label", english ? "Back to top" : "Zum Seitenanfang");
+    function jumpButton(label, aria, kind) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = kind;
+      button.setAttribute("aria-label", aria);
+      var icon = document.createElement("span");
+      icon.className = "jump-icon";
+      icon.setAttribute("aria-hidden", "true");
+      var text = document.createElement("span");
+      text.textContent = label;
+      button.appendChild(icon);
+      button.appendChild(text);
+      return button;
+    }
+    var toTop = jumpButton(english ? "Top" : "Oben", english ? "Back to top" : "Zum Seitenanfang", "is-top");
     toTop.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-    var toFoot = document.createElement("button");
-    toFoot.type = "button";
-    toFoot.textContent = "Footer";
-    toFoot.setAttribute("aria-label", english ? "Show footer" : "Footer zeigen");
+    var toFoot = jumpButton("Footer", english ? "Show footer" : "Footer zeigen", "is-foot");
     toFoot.addEventListener("click", function () {
       siteFooter.scrollIntoView({ behavior: "smooth", block: "end" });
     });
@@ -166,11 +181,15 @@
         if (dock && getComputedStyle(dock).display !== "none") bottom += dock.offsetHeight;
       }
       jumps.style.bottom = bottom + "px";
-      var tall = document.documentElement.scrollHeight > window.innerHeight + 700;
-      jumps.classList.toggle("is-on", tall && window.scrollY > 520);
+      var cards = document.querySelectorAll(".deal-grid .deal-card:not(.is-loading)");
+      var gate = cards.length >= 17 ? cards[16] : null;
+      var reached = !!gate && gate.getBoundingClientRect().top < window.innerHeight - 8;
+      jumps.classList.toggle("is-on", reached);
     }
     window.addEventListener("scroll", placeJumps, { passive: true });
     window.addEventListener("resize", placeJumps);
+    var dealGrid = document.querySelector(".deal-grid");
+    if (dealGrid) new MutationObserver(placeJumps).observe(dealGrid, { childList: true });
     placeJumps();
   }
   var footer = document.querySelector(".site-footer .footer-grid div, .site-footer .wrap");
