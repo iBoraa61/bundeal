@@ -10,14 +10,8 @@
   window.bundealSupabase.from("public_deals").select("offer_mode,deal_referral_allowed").eq("slug", slug).maybeSingle().then(function (deal) {
     var mode = deal.data && deal.data.offer_mode;
     var dealAllowed = !!(deal.data && deal.data.deal_referral_allowed);
-    if (mode === "listing") {
+    if (mode === "listing" || mode === "cashback") {
       box.hidden = true;
-      return;
-    }
-    if (mode === "cashback") {
-      box.textContent = lang === "en"
-        ? "You can still share this deal. This offer has no deal referral bonus."
-        : "Teilen bleibt möglich. Dieses Angebot hat keinen Deal-Empfehlungsbonus.";
       return;
     }
     if (!dealAllowed) {
