@@ -4695,7 +4695,7 @@ button.offer-pill {
     height: auto;
     min-height: 0;
   }
-  .deal-grid .deal-main { grid-column: 2; grid-row: 1 / span 3; padding: 8px 10px 44px 4px; }
+  .deal-grid .deal-main { grid-column: 2; grid-row: 1 / span 3; padding: 8px 10px 54px 4px; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
@@ -4750,7 +4750,7 @@ button.offer-pill {
   .deal-grid .deal-excerpt,
   .deal-grid .deal-benefit,
   .deal-grid .deal-merchant { display: none; }
-  .deal-grid .deal-card h3 { font-size: 15px; line-height: 1.25; }
+  .deal-grid .deal-card h3 { margin-top: 2px; font-size: 15px; line-height: 1.25; }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
@@ -4792,7 +4792,7 @@ button.offer-pill {
   .deal-grid .deal-top {
     display: flex;
     justify-content: center;
-    min-height: 26px;
+    min-height: 22px;
   }
   .deal-grid .deal-kind { flex: 1; width: auto; margin-right: 78px; padding: 0; text-align: center; }
   .deal-grid .offer-pill,
