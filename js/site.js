@@ -117,26 +117,61 @@
       var y = window.scrollY;
       var delta = y - lastY;
       if (Math.abs(delta) < 8) return;
-      var mobile = window.matchMedia("(max-width: 860px)").matches;
       var menuOpen = document.querySelector(".site-nav.is-open, .category-panel:not([hidden]), .mode-panel:not([hidden])");
-      if (mobile && !menuOpen && delta > 0 && y > 72) document.body.classList.add("is-header-hidden");
+      if (!menuOpen && delta > 0 && y > 72) document.body.classList.add("is-header-hidden");
       else document.body.classList.remove("is-header-hidden");
       lastY = y;
     }, { passive: true });
   }
 
   var page = document.body.getAttribute("data-page");
-  if (page === "deals" || page === "deal" || page === "merchant" || page === "profile") {
-    var host = document.querySelector("main .wrap");
-    if (host && !document.querySelector("[data-link-note]")) {
-      var linkNote = document.createElement("p");
-      linkNote.className = "link-note";
-      linkNote.setAttribute("data-link-note", "");
-      linkNote.textContent = english
-        ? "Links with * earn us a commission – that is how saving together works."
-        : "Links mit * bringen uns Provision – so wird gemeinsames sparen möglich.";
-      host.insertBefore(linkNote, host.firstChild);
+  if (header && (page === "deals" || page === "deal" || page === "merchant" || page === "profile") && !header.querySelector("[data-link-note]")) {
+    var linkNote = document.createElement("p");
+    linkNote.className = "link-bar";
+    linkNote.setAttribute("data-link-note", "");
+    linkNote.textContent = english
+      ? "Links with * earn us a commission – that is how saving together works."
+      : "Links mit * bringen uns Provision – so wird gemeinsames sparen möglich.";
+    header.insertBefore(linkNote, header.firstChild);
+  }
+  var siteFooter = document.querySelector(".site-footer");
+  if (siteFooter && !document.querySelector("[data-scroll-jumps]")) {
+    var jumps = document.createElement("div");
+    jumps.className = "scroll-jumps";
+    jumps.setAttribute("data-scroll-jumps", "");
+    var toTop = document.createElement("button");
+    toTop.type = "button";
+    toTop.textContent = english ? "Top" : "Oben";
+    toTop.setAttribute("aria-label", english ? "Back to top" : "Zum Seitenanfang");
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    var toFoot = document.createElement("button");
+    toFoot.type = "button";
+    toFoot.textContent = "Footer";
+    toFoot.setAttribute("aria-label", english ? "Show footer" : "Footer zeigen");
+    toFoot.addEventListener("click", function () {
+      siteFooter.scrollIntoView({ behavior: "smooth", block: "end" });
+    });
+    jumps.appendChild(toTop);
+    jumps.appendChild(toFoot);
+    document.body.appendChild(jumps);
+    function placeJumps() {
+      var bottom = 16;
+      var mobile = window.matchMedia("(max-width: 860px)").matches;
+      var bar = document.querySelector(".app-tabbar");
+      if (mobile && bar && getComputedStyle(bar).display !== "none") bottom += bar.offsetHeight;
+      if (document.body.classList.contains("is-deal-dock")) {
+        var dock = document.querySelector(".deal-scroll-dock");
+        if (dock && getComputedStyle(dock).display !== "none") bottom += dock.offsetHeight;
+      }
+      jumps.style.bottom = bottom + "px";
+      var tall = document.documentElement.scrollHeight > window.innerHeight + 700;
+      jumps.classList.toggle("is-on", tall && window.scrollY > 520);
     }
+    window.addEventListener("scroll", placeJumps, { passive: true });
+    window.addEventListener("resize", placeJumps);
+    placeJumps();
   }
   var footer = document.querySelector(".site-footer .footer-grid div, .site-footer .wrap");
   if (footer && !document.querySelector("[data-affiliate-foot]")) {
