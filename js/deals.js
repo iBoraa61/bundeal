@@ -570,6 +570,8 @@
         coinSummary(buyer, buyerBps),
         deal.estimate_basis
       ));
+    } else if (kind === "cashback") {
+      row.appendChild(shareCoin("€", "cashback", t("noteCashback"), deal.estimate_basis));
     }
     if ((kind === "referral" || kind === "creator") && referral > 0) {
       row.appendChild(shareCoin(
