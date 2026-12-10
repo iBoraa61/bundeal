@@ -1693,6 +1693,22 @@
     var photos = galleryUrls(deal);
     var selected = 0;
     var media = document.querySelector("[data-deal-media]");
+    var image = document.querySelector("[data-deal-image]");
+    var thumbs = document.querySelector("[data-deal-thumbs]");
+    function showPhoto(index) {
+      if (!photos.length) return;
+      selected = (index + photos.length) % photos.length;
+      if (image) {
+        image.src = photos[selected];
+        image.alt = deal.title;
+        image.hidden = false;
+      }
+      if (thumbs) {
+        thumbs.querySelectorAll("button").forEach(function (node, thumbIndex) {
+          node.classList.toggle("is-on", thumbIndex === selected);
+        });
+      }
+    }
     if (media) {
       media.className = "product-art deal-media is-" + offerMode(deal.offer_mode);
       media.classList.toggle("is-empty", !photos.length);
@@ -1713,10 +1729,15 @@
         when.remove();
       }
       media.onclick = function () {
-        if (photos.length) openGallery(photos, selected, deal.title);
+        if (media.dataset.swiped === "1") return;
+        if (photos.length) openGallery(photos, selected, deal.title, showPhoto);
       };
+      media._bundealSwipe = function (direction) {
+        if (photos.length < 2 || !window.matchMedia("(max-width: 860px)").matches) return;
+        showPhoto(selected + direction);
+      };
+      bindPhotoSwipe(media);
     }
-    var image = document.querySelector("[data-deal-image]");
     if (image && photos.length) {
       image.src = photos[selected];
       image.alt = deal.title;
@@ -1724,7 +1745,6 @@
     } else if (image) {
       image.hidden = true;
     }
-    var thumbs = document.querySelector("[data-deal-thumbs]");
     if (thumbs) {
       thumbs.replaceChildren();
       thumbs.hidden = photos.length < 2;
@@ -1737,13 +1757,7 @@
         thumb.alt = "";
         button.appendChild(thumb);
         button.addEventListener("click", function () {
-          selected = index;
-          if (image) {
-            image.src = url;
-            image.hidden = false;
-          }
-          thumbs.querySelectorAll("button").forEach(function (node) { node.classList.remove("is-on"); });
-          button.classList.add("is-on");
+          showPhoto(index);
         });
         thumbs.appendChild(button);
       });
@@ -1761,7 +1775,32 @@
     }, 0);
   }
 
-  function openGallery(urls, index, title) {
+  function bindPhotoSwipe(node) {
+    if (!node || node.dataset.swipeBound) return;
+    node.dataset.swipeBound = "1";
+    var startX = 0;
+    var startY = 0;
+    var active = false;
+    node.addEventListener("touchstart", function (event) {
+      if (!window.matchMedia("(max-width: 860px)").matches || event.touches.length !== 1) return;
+      active = true;
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+    node.addEventListener("touchend", function (event) {
+      if (!active) return;
+      active = false;
+      var touch = event.changedTouches[0];
+      var dx = touch.clientX - startX;
+      var dy = touch.clientY - startY;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+      node.dataset.swiped = "1";
+      if (typeof node._bundealSwipe === "function") node._bundealSwipe(dx < 0 ? 1 : -1);
+      window.setTimeout(function () { node.dataset.swiped = ""; }, 400);
+    }, { passive: true });
+  }
+
+  function openGallery(urls, index, title, onChange) {
     var dialog = document.querySelector("[data-gallery]");
     var picture = document.querySelector("[data-gallery-image]");
     if (!dialog || !picture || !urls.length) return;
@@ -1769,6 +1808,7 @@
     function show() {
       picture.src = urls[cursor];
       picture.alt = title || "";
+      if (onChange) onChange(cursor);
     }
     dialog.querySelector("[data-gallery-prev]").onclick = function () {
       cursor = (cursor + urls.length - 1) % urls.length;
@@ -1789,7 +1829,17 @@
     var dialog = document.querySelector("[data-gallery]");
     if (!dialog || dialog.dataset.bound) return;
     dialog.dataset.bound = "1";
+    dialog._bundealSwipe = function (direction) {
+      if (!window.matchMedia("(max-width: 860px)").matches) return;
+      var control = dialog.querySelector(direction < 0 ? "[data-gallery-prev]" : "[data-gallery-next]");
+      if (!control || control.hidden) return;
+      dialog.dataset.swiped = "1";
+      control.click();
+      window.setTimeout(function () { dialog.dataset.swiped = ""; }, 400);
+    };
+    bindPhotoSwipe(dialog);
     dialog.addEventListener("click", function (event) {
+      if (dialog.dataset.swiped === "1") return;
       if (event.target.closest("[data-gallery-image], [data-gallery-prev], [data-gallery-next], .gallery-close")) return;
       dialog.close();
     });
@@ -1956,6 +2006,10 @@
     var title = document.querySelector("[data-deal-title]");
     var dock = document.createElement("div");
     dock.className = "deal-scroll-dock";
+    var cluster = document.createElement("div");
+    cluster.className = "deal-scroll-cluster";
+    var tagSlot = document.createElement("span");
+    tagSlot.className = "deal-scroll-tag";
     var label = document.createElement("p");
     label.className = "deal-scroll-title";
     var action = document.createElement("button");
@@ -1963,15 +2017,29 @@
     action.className = "button button-primary zum-deal";
     action.textContent = source.textContent;
     action.addEventListener("click", function () { source.click(); });
-    dock.appendChild(label);
-    dock.appendChild(action);
+    cluster.appendChild(tagSlot);
+    cluster.appendChild(label);
+    cluster.appendChild(action);
+    dock.appendChild(cluster);
     document.body.appendChild(dock);
     function sync() {
       label.textContent = title && title.textContent ? title.textContent.trim() : "";
       action.textContent = source.textContent;
+      var live = document.querySelector(".deal-copy [data-deal-mode]");
+      tagSlot.replaceChildren();
+      if (!live || live.hidden || !live.textContent.trim()) return;
+      var copy = live.cloneNode(true);
+      copy.removeAttribute("data-deal-mode");
+      copy.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        live.click();
+      });
+      tagSlot.appendChild(copy);
     }
     sync();
-    if (title) new MutationObserver(sync).observe(title, { childList: true, characterData: true, subtree: true });
+    var headline = document.querySelector(".deal-headline");
+    if (headline) new MutationObserver(sync).observe(headline, { childList: true, subtree: true, characterData: true });
     var observer = null;
     function place() {
       var mobile = window.matchMedia("(max-width: 860px)").matches;
