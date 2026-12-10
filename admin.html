@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Verwaltung – BunDeal</title>
   <link rel="icon" href="assets/logo-icon.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=123">
+  <link rel="stylesheet" href="css/styles.css?v=124">
 </head>
 <body data-page="admin">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -91,6 +91,17 @@
               </aside>
               <div class="merchant-detail">
                 <div class="merchant-section is-active" data-merchant-panel="list">
+                  <form class="suggestion-form admin-form-card merchant-create" data-merchant-edit>
+                    <h3>Händler bearbeiten</h3>
+                    <p class="fine" data-merchant-edit-empty>Wähle links einen Händler.</p>
+                    <label>Name <input name="name" required></label>
+                    <label>Slug <input name="slug" required></label>
+                    <label>Website <input name="website" type="url" required></label>
+                    <p class="fine" data-merchant-program></p>
+                    <label>Neuer Netzwerk-Tracking-Link <input name="tracking" type="url" placeholder="https://"></label>
+                    <p class="fine">Leer lassen, wenn Programm und Konto bleiben sollen. Bei Awin werden Programm-ID und Konto aus dem Link gelesen.</p>
+                    <button class="button button-primary" type="submit">Änderungen speichern</button>
+                  </form>
                   <form class="suggestion-form admin-form-card" data-merchant-logo>
                     <h3>Logo des gewählten Händlers</h3>
                     <label>Logo-URL, nur https <input name="logo" type="url" data-merchant-logo-url placeholder="https://"></label>
@@ -389,7 +400,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/utils.js?v=9"></script>
-  <script src="js/admin.js?v=44"></script>
+  <script src="js/admin.js?v=45"></script>
   <script src="js/breadcrumbs.js?v=1"></script>
   <script src="js/account-menu.js?v=31"></script>
   <script src="js/consent.js?v=2"></script>
