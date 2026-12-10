@@ -48,7 +48,7 @@
       liked: "Gespeichert",
       unsaved: "Entfernt",
       likeSignIn: "Zum Speichern anmelden.",
-      openDeal: "Zum Deal",
+      openDeal: "Zum Deal*",
       allCategories: "Alle Kategorien",
       postedMin: "vor {n} Min.",
       postedHour: "vor {n} Std.",
@@ -107,11 +107,11 @@
       member: "Mitglied",
       modeInfo: "so läuft dieser Deal",
       infoListing: "Hier zahlst du nur den Angebotspreis. Es gibt kein Cashback und keinen Empfehlungslink.",
-      infoCashback: "Nur der Käufer erhält Cashback, und erst aus bestätigter Provision. Einen persönlichen Empfehlungslink gibt es hier nicht. Ein Klick ist kein Kauf. Retouren erzeugen keine Zahlung.",
+      infoCashback: "Nur der Käufer erhält Cashback. Einen persönlichen Empfehlungslink gibt es hier nicht.",
       infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link weitere Käufer zuordnen. Der Bonus gilt jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Weitere Ebenen gibt es nicht.",
-      infoSharePlus: "Ablauf wie beim ShareDeal. Zusätzlich hat der Händler die allgemeine Einladung freigegeben. Die Person, die das Konto eingeladen hat, erhält 10 % vom Cashback des Käufers, aus dem BunDeal-Anteil. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diese 10 %.",
-      noteSharePlus: "Cashback und persönlicher Link wie beim ShareDeal. Die Einladung gibt 10 % vom Käufer-Cashback aus dem BunDeal-Anteil.",
-      infoCreator: "Ablauf wie beim ShareDeal, plus eine freigegebene Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
+      infoSharePlus: "Ablauf wie beim ShareDeal. Die Person, die das Konto eingeladen hat, erhält von BunDeal 10 % vom Cashback des Käufers. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diese 10 %.",
+      noteSharePlus: "Cashback und persönlicher Link wie beim ShareDeal. Die Einladung gibt von BunDeal 10 % vom Käufer-Cashback.*",
+      infoCreator: "Ablauf wie beim ShareDeal, plus eine Creator-Kampagne. Ein Creator-Anteil wird derzeit nicht ausgezahlt.",
       coinTitleCashback: "Käufer-Cashback",
       coinTitleReferral: "Empfehlungsbonus",
       coinTitleInvite: "Einladungsbonus",
@@ -187,7 +187,7 @@
       liked: "Saved",
       unsaved: "Removed",
       likeSignIn: "Sign in to save this deal.",
-      openDeal: "Open deal",
+      openDeal: "Open deal*",
       allCategories: "All categories",
       postedMin: "{n} min ago",
       postedHour: "{n} h ago",
@@ -246,11 +246,11 @@
       member: "Member",
       modeInfo: "how this deal works",
       infoListing: "Here you pay only the offer price. There is no cashback and no referral link.",
-      infoCashback: "Only the buyer receives cashback, and only from confirmed commission. There is no personal referral link. A click is not a purchase. Returns create no payment.",
+      infoCashback: "Only the buyer receives cashback. There is no personal referral link.",
       infoReferral: "The buyer receives cashback. After your own purchase a personal link can match further buyers. The bonus applies to each direct referrer who buys this deal through the referral link. There are no further levels.",
-      infoSharePlus: "Same path as a ShareDeal. The shop has also approved the general invite. The person who invited the account receives 10% of the buyer's cashback, from BunDeal's share. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this 10% applies.",
-      noteSharePlus: "Cashback and a personal link, as with a ShareDeal. The invite adds 10% of the buyer cashback from BunDeal's share.",
-      infoCreator: "Same path as a ShareDeal, plus an approved creator campaign. A creator share is not paid out yet.",
+      infoSharePlus: "Same path as a ShareDeal. The person who invited the account receives 10% of the buyer's cashback from BunDeal. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this 10% applies.",
+      noteSharePlus: "Cashback and a personal link, as with a ShareDeal. The invite gives 10% of the buyer cashback from BunDeal.*",
+      infoCreator: "Same path as a ShareDeal, plus a creator campaign. A creator share is not paid out yet.",
       coinTitleCashback: "Buyer cashback",
       coinTitleReferral: "Referral bonus",
       coinTitleInvite: "Invite bonus",
@@ -474,40 +474,31 @@
     return coinPercent(points).replace(" %", "%");
   }
 
-  function inviteDetail(cents, bps, basis) {
+  function coinSummary(cents, bps) {
     var money = coinAmount(cents).replace("€", " €");
     var percent = coinPercent(bps);
-    var parts = [money];
-    if (percent) parts.push(percent + " " + t("coinOfPrice"));
-    parts.push(t("coinTitleInvite"));
-    parts.push(t("coinEstimate"));
-    if (basis === "net") parts.push(t("coinNet"));
-    return parts.join(". ");
+    if (percent && money) return percent + " " + t("coinOfPrice") + ": " + money + ".";
+    if (money) return money + ".";
+    if (percent) return percent + " " + t("coinOfPrice") + ".";
+    return "";
   }
 
-  function coinDetail(kind, cents, bps, basis) {
-    var money = coinAmount(cents).replace("€", " €");
-    var percent = coinPercent(bps);
-    var name = kind === "referral" ? t("coinTitleReferral") : t("coinTitleCashback");
-    var parts = [money];
-    if (percent) parts.push(percent + " " + t("coinOfPrice"));
-    parts.push(name);
-    parts.push(t("coinEstimate"));
-    if (basis === "net") parts.push(t("coinNet"));
-    return parts.join(". ");
+  function coinFine(basis) {
+    return basis === "net" ? t("coinEstimate") + ". " + t("coinNet") + "." : t("coinEstimate") + ".";
   }
 
-  function shareCoin(face, kind, label) {
+  function shareCoin(face, kind, label, basis) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "share-coin is-" + kind;
     button.textContent = face;
-    button.title = label;
-    button.setAttribute("aria-label", label);
+    var spoken = label ? label + " " + coinFine(basis) : coinFine(basis);
+    button.title = spoken;
+    button.setAttribute("aria-label", spoken);
     button.addEventListener("click", function (event) {
       event.preventDefault();
       event.stopPropagation();
-      openCoinInfo(kind, face, label);
+      openCoinInfo(kind, face, label, basis);
     });
     return button;
   }
@@ -523,14 +514,16 @@
       row.appendChild(shareCoin(
         coinFace(deal.estimate_buyer_bps) || coinAmount(buyer),
         "cashback",
-        coinDetail("cashback", buyer, deal.estimate_buyer_bps, deal.estimate_basis)
+        coinSummary(buyer, deal.estimate_buyer_bps),
+        deal.estimate_basis
       ));
     }
     if ((kind === "referral" || kind === "creator") && referral > 0) {
       row.appendChild(shareCoin(
         coinFace(deal.estimate_referral_bps) || coinAmount(referral),
         "referral",
-        coinDetail("referral", referral, deal.estimate_referral_bps, deal.estimate_basis)
+        coinSummary(referral, deal.estimate_referral_bps),
+        deal.estimate_basis
       ));
     }
     var invite = sharePlus(kind, deal) ? inviteCents(buyer) : 0;
@@ -539,7 +532,8 @@
       row.appendChild(shareCoin(
         priceFace(inviteBps) || coinAmount(invite),
         "invite",
-        inviteDetail(invite, inviteBps, deal.estimate_basis)
+        coinSummary(invite, inviteBps),
+        deal.estimate_basis
       ));
     }
     if (!row.childNodes.length) return null;
@@ -620,6 +614,7 @@
     }
     shares.hidden = false;
     var note = dialog.querySelector("[data-mode-info-note]");
+    note.classList.remove("is-coin-note");
     var estimate = deal ? estimateLabel(deal.cashback_estimate_label) : "";
     note.hidden = !estimate;
     note.textContent = estimate ? t("estimateShort") + ": " + estimate : "";
@@ -630,22 +625,22 @@
     if (close) close.focus();
   }
 
-  function openCoinInfo(kind, face, detail) {
+  function openCoinInfo(kind, face, detail, basis) {
     var dialog = ensureModeInfo();
     var coinKind = kind === "invite" ? "invite" : kind === "referral" ? "referral" : "cashback";
     var titleKey = coinKind === "invite" ? "coinTitleInvite" : coinKind === "referral" ? "coinTitleReferral" : "coinTitleCashback";
-    var bodyKey = coinKind === "invite" ? "coinInvite" : coinKind === "referral" ? "coinReferral" : "coinCashback";
     var pill = dialog.querySelector("[data-mode-info-pill]");
     pill.className = "share-coin is-" + coinKind;
     pill.textContent = face || "";
     dialog.querySelector("[data-mode-info-title]").textContent = t(titleKey);
-    dialog.querySelector("[data-mode-info-body]").textContent = detail || t(bodyKey);
+    dialog.querySelector("[data-mode-info-body]").textContent = detail || "";
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
     shares.hidden = true;
     var note = dialog.querySelector("[data-mode-info-note]");
-    note.textContent = "";
-    note.hidden = true;
+    note.classList.add("is-coin-note");
+    note.textContent = coinFine(basis);
+    note.hidden = false;
     var example = dialog.querySelector("[data-mode-info-example]");
     example.hidden = true;
     dialog.hidden = false;
@@ -857,17 +852,6 @@
     shop.className = "deal-shop";
     shop.appendChild(merchantLine(deal));
     block.appendChild(shop);
-    var publisher = publisherText(deal);
-    if (publisher) {
-      var who = document.createElement("p");
-      who.className = "deal-byline";
-      who.appendChild(publisherAvatar(deal));
-      var text = document.createElement("span");
-      text.appendChild(document.createTextNode(t("publishedBy") + " "));
-      text.appendChild(publisherNameNode(deal));
-      who.appendChild(text);
-      block.appendChild(who);
-    }
     return block;
   }
 
@@ -1704,7 +1688,7 @@
       estimate.hidden = true;
     } else {
       estimate.hidden = false;
-      estimate.textContent = (sharePlus(deal.offer_mode, deal) ? t("noteSharePlus") : offerNote(deal.offer_mode)) + " " + t("estimateNote");
+      estimate.textContent = sharePlus(deal.offer_mode, deal) ? t("noteSharePlus") : offerNote(deal.offer_mode);
     }
     var photos = galleryUrls(deal);
     var selected = 0;
