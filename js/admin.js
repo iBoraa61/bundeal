@@ -144,6 +144,7 @@
   }
 
   var selectedMerchantId = "";
+  var editorMerchantId = "";
   var currentIsSuperadmin = false;
   var currentUserId = "";
   var merchantRows = [];
@@ -252,11 +253,41 @@
     document.querySelectorAll("[data-merchant-pick]").forEach(function (button) {
       button.setAttribute("aria-current", button.getAttribute("data-merchant-pick") === selectedMerchantId ? "true" : "false");
     });
+    var picked = merchantRows.filter(function (merchant) { return merchant.id === selectedMerchantId; })[0];
     var logoInput = document.querySelector("[data-merchant-logo-url]");
-    if (logoInput) {
-      var picked = merchantRows.filter(function (merchant) { return merchant.id === selectedMerchantId; })[0];
-      logoInput.value = picked && picked.logo_url ? picked.logo_url : "";
+    if (logoInput) logoInput.value = picked && picked.logo_url ? picked.logo_url : "";
+    fillMerchantEditor(picked);
+  }
+
+  function fillMerchantEditor(merchant) {
+    var form = document.querySelector("[data-merchant-edit]");
+    if (!form) return;
+    var empty = form.querySelector("[data-merchant-edit-empty]");
+    var program = form.querySelector("[data-merchant-program]");
+    var submit = form.querySelector("button[type=submit]");
+    var nextId = merchant && merchant.id || "";
+    if (nextId && nextId === editorMerchantId) return;
+    editorMerchantId = nextId;
+    ["name", "slug", "website", "tracking"].forEach(function (field) {
+      if (form[field]) form[field].disabled = !merchant;
+    });
+    if (submit) submit.disabled = !merchant;
+    if (!merchant) {
+      form.reset();
+      if (empty) empty.hidden = false;
+      if (program) program.textContent = "";
+      return;
     }
+    if (empty) empty.hidden = true;
+    form.name.value = merchant.name || "";
+    form.slug.value = merchant.slug || "";
+    form.website.value = merchant.website_url || "";
+    if (form.tracking) form.tracking.value = "";
+    if (!program) return;
+    var networkId = merchant.awin_program_id || "";
+    program.textContent = networkId
+      ? (lang === "en" ? "Programme " : "Programm ") + networkId + (merchant.awin_publisher_id ? (lang === "en" ? ", account " : ", Konto ") + merchant.awin_publisher_id : "")
+      : (lang === "en" ? "No network link stored yet." : "Noch kein Netzwerk-Link gespeichert.");
   }
 
   function renderMerchantDirectory(merchants) {
@@ -397,8 +428,15 @@
     var list = document.querySelector("[data-merchant-capabilities]");
     if (!list) return;
     var merchantColumns = "id,name,listing_allowed,cashback_allowed,referral_reward_allowed,general_referral_allowed,general_referral_status,deal_referral_status,creator_campaign_allowed,deal_creator_reward_allowed,approval_notes,logo_url";
-    client().from("merchants").select(merchantColumns).order("name").then(function (result) {
-      if (result.error) return client().from("merchants").select(merchantColumns.replace(",logo_url", "")).order("name");
+    var profileColumns = ",slug,website_url,awin_program_id,awin_publisher_id";
+    function merchantList(columns) {
+      return client().from("merchants").select(columns).order("name");
+    }
+    merchantList(merchantColumns + profileColumns).then(function (result) {
+      if (result.error) return merchantList(merchantColumns + ",slug,website_url");
+      return result;
+    }).then(function (result) {
+      if (result.error) return merchantList(merchantColumns.replace(",logo_url", ""));
       return result;
     }).then(function (result) {
       list.replaceChildren();
@@ -1889,6 +1927,38 @@
       }).then(function (result) {
         status(result.error ? (lang === "en" ? "The logo was not saved." : "Das Logo wurde nicht gespeichert.") : (lang === "en" ? "Logo saved." : "Logo gespeichert."), !!result.error);
         if (!result.error) loadMerchantCapabilities();
+      });
+    });
+    var merchantEdit = document.querySelector("[data-merchant-edit]");
+    if (merchantEdit) merchantEdit.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!selectedMerchantId) return;
+      var form = event.currentTarget;
+      var payload = {
+        p_merchant_id: selectedMerchantId,
+        p_name: form.name.value.trim(),
+        p_slug: form.slug.value.trim(),
+        p_website_url: form.website.value.trim()
+      };
+      var trackingLink = form.tracking ? form.tracking.value.trim() : "";
+      if (trackingLink) payload.p_awin_url = trackingLink;
+      client().rpc("update_merchant", payload).then(function (result) {
+        var reason = result.error && result.error.message || "";
+        var message = lang === "en" ? "Merchant updated." : "Händler aktualisiert.";
+        if (result.error) {
+          if (reason.indexOf("invalid merchant name") !== -1) message = lang === "en" ? "The name is missing or too long." : "Der Name fehlt oder ist zu lang.";
+          else if (reason.indexOf("merchant slug taken") !== -1) message = lang === "en" ? "That slug is already used." : "Dieser Slug ist schon vergeben.";
+          else if (reason.indexOf("invalid merchant slug") !== -1) message = lang === "en" ? "The slug may use lowercase letters, digits and hyphens." : "Der Slug darf nur Kleinbuchstaben, Zahlen und Bindestriche haben.";
+          else if (reason.indexOf("invalid merchant url") !== -1) message = lang === "en" ? "The website must be an https address." : "Die Website muss eine https-Adresse sein.";
+          else if (reason.indexOf("invalid awin link") !== -1) message = lang === "en" ? "This network link cannot be read yet. An Awin link needs a programme id." : "Diesen Netzwerk-Link können wir noch nicht lesen. Ein Awin-Link braucht eine Programm-ID.";
+          else message = lang === "en" ? "The merchant was not updated." : "Der Händler wurde nicht geändert.";
+        }
+        status(message, !!result.error);
+        if (!result.error) {
+          loadMerchants();
+          loadMerchantCapabilities();
+          loadMerchantCommission();
+        }
       });
     });
     document.querySelector("[data-merchant-form]").addEventListener("submit", function (event) {

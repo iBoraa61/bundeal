@@ -265,9 +265,9 @@ a:hover { color: #2f28c9; }
   padding: 0;
 }
 
-[data-page="deal"] h1 { font-size: 44px; }
+[data-page="deal"] h1 { font-size: 40px; }
 
-[data-page="deal"] .amount { font-size: 52px; }
+[data-page="deal"] .amount { font-size: 42px; }
 
 [data-page="deal"] main { padding-top: 28px; }
 
@@ -4432,19 +4432,12 @@ button.offer-pill {
   gap: 12px;
 }
 
-.deal-grid .deal-merchant {
-  margin: 0;
-  color: var(--navy);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+.deal-grid .deal-merchant { display: none; }
 
 .deal-grid .deal-card h3 {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.12;
+  font-size: 25px;
+  line-height: 1.15;
 }
 
 .deal-excerpt {
@@ -4587,7 +4580,7 @@ button.offer-pill {
   margin: 0;
   color: var(--green);
   font-family: Nunito, "Segoe UI", sans-serif;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -4698,8 +4691,8 @@ button.offer-pill {
     overflow: visible;
   }
   .deal-grid .deal-tools .icon-button {
-    height: 24px;
-    min-width: 24px;
+    height: 22px;
+    min-width: 22px;
     padding: 0 3px;
     gap: 2px;
     font-size: 10px;
@@ -4714,11 +4707,11 @@ button.offer-pill {
   .deal-grid .reco-count {
     top: 8px;
     left: 8px;
-    height: 22px;
+    height: 20px;
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 5px;
     gap: 3px;
-    font-size: 11px;
+    font-size: 10px;
   }
   .deal-grid .reco-icon {
     width: 12px;
@@ -4787,10 +4780,10 @@ button.offer-pill {
   .deal-grid .offer-pill,
   .deal-grid .deal-when {
     box-sizing: border-box;
-    height: 22px;
-    padding: 0 8px;
+    height: 20px;
+    padding: 0 7px;
     gap: 4px;
-    font-size: 11px;
+    font-size: 10px;
   }
   .deal-grid .offer-icon {
     width: 12px;
@@ -5621,13 +5614,14 @@ body[data-page="admin"] .offer-mode-field {
   .suggestion-intro h1,
   .merchant-hero h1,
   .admin-hero h1,
-  .auth-card h1,
-  body[data-page="deal"] h1 { font-size: 28px; line-height: 1.15; }
+  .auth-card h1 { font-size: 28px; line-height: 1.15; }
+  body[data-page="deal"] h1 { font-size: 24px; line-height: 1.15; }
   body[data-page="profile"] h1 { font-size: 22px; }
   .description-title,
   .admin-section-head h2 { font-size: 24px; }
   .amount { font-size: 34px; }
-  .deal-grid .deal-card h3 { font-size: 16px; }
+  [data-page="deal"] .amount { font-size: 30px; }
+  .deal-grid .deal-card h3 { font-size: 15px; }
   .deal-grid .deal-price { flex: 0 0 auto; font-size: 20px; }
   .brand img { max-width: 100%; height: auto; max-height: 36px; }
   .account-menu-button { min-width: 0; max-width: min(220px, 100%); }
@@ -5679,6 +5673,22 @@ body[data-page="admin"] .offer-mode-field {
     overflow: auto;
   }
   .deal-headline { flex-direction: column; gap: 10px; }
+  [data-page="deal"] .offer-pill { padding: 2px 8px; gap: 5px; font-size: 12px; }
+  [data-page="deal"] .offer-icon {
+    width: 13px;
+    height: 13px;
+    -webkit-mask-size: 13px 13px;
+    mask-size: 13px 13px;
+  }
+  [data-page="deal"] .deal-reco,
+  [data-page="deal"] .deal-share {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  [data-page="deal"] .deal-save { width: 34px; min-width: 34px; height: 34px; }
+  [data-page="deal"] .deal-share svg,
+  [data-page="deal"] .deal-save svg { width: 16px; height: 16px; }
   .deal-top-actions { justify-content: flex-start; width: 100%; }
   .deal-tools { gap: 4px; padding: 8px; }
   .deal-tools .icon-button { flex: 0 0 auto; height: 32px; min-width: 32px; padding: 0 6px; }
