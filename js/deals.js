@@ -1115,7 +1115,6 @@
       tags.className = "deal-tags";
       tags.appendChild(offerBadge(mode, deal));
       kind.appendChild(tags);
-      top.appendChild(reco);
       top.appendChild(kind);
       var posted = postedLabel(deal.published_at);
       if (posted) {
@@ -1200,7 +1199,14 @@
       tools.appendChild(share);
       tools.appendChild(like);
       tools.appendChild(buy);
-      article.appendChild(mediaLink);
+      var frame = document.createElement("div");
+      frame.className = "deal-frame";
+      frame.appendChild(mediaLink);
+      frame.appendChild(reco);
+      var visual = document.createElement("div");
+      visual.className = "deal-visual";
+      visual.appendChild(frame);
+      article.appendChild(visual);
       article.appendChild(body);
       article.appendChild(tools);
       target.appendChild(article);
