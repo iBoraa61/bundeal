@@ -109,4 +109,19 @@
         encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     });
   }
+
+  var header = document.querySelector(".site-header");
+  if (header && document.body.getAttribute("data-page") === "deals") {
+    var lastY = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY;
+      var delta = y - lastY;
+      if (Math.abs(delta) < 8) return;
+      var mobile = window.matchMedia("(max-width: 860px)").matches;
+      var menuOpen = document.querySelector(".site-nav.is-open, .category-panel:not([hidden]), .mode-panel:not([hidden])");
+      if (mobile && !menuOpen && delta > 0 && y > 72) document.body.classList.add("is-header-hidden");
+      else document.body.classList.remove("is-header-hidden");
+      lastY = y;
+    }, { passive: true });
+  }
 })();
