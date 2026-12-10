@@ -4676,10 +4676,12 @@ button.offer-pill {
   }
   .market-hero h1 { font-size: 42px; }
   .deal-grid .deal-card {
-    grid-template-columns: 104px minmax(0, 1fr);
-    grid-template-rows: minmax(20px, 1fr) auto minmax(20px, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: minmax(12px, 1fr) auto minmax(12px, 1fr);
+    height: 132px;
     min-height: 0;
     align-items: stretch;
+    overflow: hidden;
   }
   .deal-visual {
     grid-column: 1;
@@ -4695,7 +4697,7 @@ button.offer-pill {
     height: auto;
     min-height: 0;
   }
-  .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; padding: 0 8px 50px 2px; }
+  .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 8px 36px 2px; overflow: hidden; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
@@ -4705,7 +4707,7 @@ button.offer-pill {
     flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 2px;
-    padding: 0 0 8px 6px;
+    padding: 0 0 4px 4px;
     overflow: visible;
   }
   .deal-grid .deal-tools .icon-button {
@@ -4718,16 +4720,16 @@ button.offer-pill {
   .deal-grid .deal-tools .icon-button svg { width: 13px; height: 13px; }
   .deal-grid .deal-buy {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
+    right: 6px;
+    bottom: 6px;
     margin: 0;
   }
   .deal-grid .reco-count {
-    top: 6px;
-    left: 6px;
-    height: 18px;
+    top: 4px;
+    left: 4px;
+    height: 16px;
     min-width: 0;
-    padding: 0 4px;
+    padding: 0 3px;
     gap: 2px;
     font-size: 9px;
   }
@@ -4750,7 +4752,16 @@ button.offer-pill {
   .deal-grid .deal-excerpt,
   .deal-grid .deal-benefit,
   .deal-grid .deal-merchant { display: none; }
-  .deal-grid .deal-card h3 { margin-top: 0; font-size: 14px; line-height: 1.2; }
+  .deal-grid .deal-card h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    height: 2.3em;
+    margin-top: 0;
+    font-size: 14px;
+    line-height: 1.15;
+  }
   .category-columns,
   .type-explain { grid-template-columns: 1fr; }
   .share-story, .bond-people { grid-template-columns: 1fr; }
@@ -4798,10 +4809,10 @@ button.offer-pill {
   .deal-grid .offer-pill,
   .deal-grid .deal-when {
     box-sizing: border-box;
-    height: 16px;
-    padding: 0 6px;
-    gap: 3px;
-    font-size: 9px;
+    height: 14px;
+    padding: 0 5px;
+    gap: 2px;
+    font-size: 8px;
   }
   .deal-grid .offer-icon {
     width: 12px;
@@ -4814,20 +4825,34 @@ button.offer-pill {
   .deal-grid .deal-when {
     position: absolute;
     z-index: 2;
-    top: 6px;
-    right: 6px;
-    max-width: 42%;
+    top: 4px;
+    right: 4px;
+    max-width: 48%;
   }
-  .deal-grid .deal-when::before { width: 9px; height: 9px; flex-basis: 9px; }
-  .deal-grid .deal-price-row { gap: 2px 8px; margin-top: 4px; }
+  .deal-grid .deal-when::before { width: 8px; height: 8px; flex-basis: 8px; }
+  .deal-grid .deal-price-row { gap: 1px 6px; margin-top: 2px; }
   .deal-grid .deal-price,
   .deal-grid .deal-cut { flex: 0 0 auto; }
-  .deal-grid .deal-cut { white-space: nowrap; font-size: 13px; gap: 6px; }
+  .deal-grid .deal-cut { white-space: nowrap; font-size: 12px; gap: 4px; }
   .deal-grid .deal-shipping,
   .deal-grid .deal-shop,
   .deal-grid .deal-byline,
-  .deal-grid .deal-dot { font-size: 12px; line-height: 1.2; }
-  .deal-grid .deal-shipping.is-free { padding: 1px 6px; font-size: 12px; }
+  .deal-grid .deal-dot { font-size: 11px; line-height: 1.15; }
+  .deal-grid .deal-shipping { gap: 3px; }
+  .deal-grid .deal-shipping.is-free { padding: 0 4px; gap: 3px; font-size: 11px; border-radius: 6px; }
+  .deal-grid .ship-icon {
+    width: 12px;
+    height: 12px;
+    -webkit-mask-size: 12px 12px;
+    mask-size: 12px 12px;
+  }
+  .deal-grid .deal-shop {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .deal-grid .deal-byline { gap: 4px; }
   .deal-grid .publisher-avatar { width: 16px; height: 16px; }
   .deal-grid .publisher-avatar.is-letter { font-size: 9px; }
@@ -5577,8 +5602,8 @@ body[data-page="admin"] .offer-mode-field {
   .deal-grid .deal-media img {
     position: static;
     inset: auto;
-    width: 88px;
-    height: 88px;
+    width: 80px;
+    height: 80px;
     max-width: 100%;
     max-height: none;
     margin: 0;
@@ -5640,7 +5665,7 @@ body[data-page="admin"] .offer-mode-field {
   .amount { font-size: 34px; }
   [data-page="deal"] .amount { font-size: 30px; }
   .deal-grid .deal-card h3 { font-size: 14px; }
-  .deal-grid .deal-price { flex: 0 0 auto; font-size: 20px; }
+  .deal-grid .deal-price { flex: 0 0 auto; font-size: 17px; }
   .brand img { max-width: 100%; height: auto; max-height: 36px; }
   .account-menu-button { min-width: 0; max-width: min(220px, 100%); }
   .header-actions { flex-wrap: wrap; justify-content: flex-end; }
@@ -5700,15 +5725,31 @@ body[data-page="admin"] .offer-mode-field {
     -webkit-mask-size: 13px 13px;
     mask-size: 13px 13px;
   }
+  [data-page="deal"] .product-art > .deal-when {
+    top: 6px;
+    right: 6px;
+    height: 16px;
+    padding: 0 6px;
+    gap: 3px;
+    font-size: 9px;
+  }
+  [data-page="deal"] .product-art > .deal-when::before { width: 9px; height: 9px; flex-basis: 9px; }
   [data-page="deal"] .deal-reco,
   [data-page="deal"] .deal-share {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
   }
-  [data-page="deal"] .deal-save { width: 34px; min-width: 34px; height: 34px; }
+  [data-page="deal"] .deal-reco .reco-icon {
+    width: 14px;
+    height: 14px;
+    -webkit-mask-size: 14px 14px;
+    mask-size: 14px 14px;
+  }
+  [data-page="deal"] .deal-save { width: 30px; min-width: 30px; height: 30px; }
   [data-page="deal"] .deal-share svg,
-  [data-page="deal"] .deal-save svg { width: 16px; height: 16px; }
+  [data-page="deal"] .deal-save svg { width: 15px; height: 15px; }
+  [data-page="deal"] .deal-save svg path { stroke-width: 2.4; }
   .deal-top-actions { justify-content: flex-start; width: 100%; }
   .deal-tools { gap: 4px; padding: 8px; }
   .deal-tools .icon-button { flex: 0 0 auto; height: 32px; min-width: 32px; padding: 0 6px; }
@@ -5732,7 +5773,7 @@ body[data-page="admin"] .offer-mode-field {
     flex: 0 1 auto;
     min-width: 0;
     max-width: none;
-    min-height: 32px;
+    min-height: 30px;
     padding-inline: 10px;
     font-size: 13px;
   }
