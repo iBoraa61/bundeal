@@ -202,7 +202,7 @@
   var affiliateFoot = document.querySelector("[data-affiliate-foot]");
   if (affiliateFoot) {
     affiliateFoot.textContent = english
-      ? "Links with * earn us a commission. “Open deal” continues through an affiliate link to the shop. BunDeal can receive a commission. The shop price does not increase. Cookies of the partner network and the shop are set only after you consent. Cashback comes only from confirmed commission. A shown estimate is not a promise."
-      : "Links mit * bringen uns Provision. „Zum Deal“ führt über einen Affiliate-Link zum Händler. BunDeal kann dafür eine Provision erhalten. Der Preis im Shop steigt dadurch nicht. Cookies des Partnernetzwerks und des Shops werden nur nach deiner Einwilligung gesetzt. Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.";
+      ? "Links with * earn us a commission. The button names the deal type: Open DirektDeal, Open SparDeal, Open ShareDeal, Open ShareDeal+ or Open StarDeal. Each type has its own conditions. The link goes to the shop and the shop price stays the same. BunDeal can receive a commission and pays cashback and the other shares itself. Cookies of the partner network and the shop are set only after you consent. Cashback comes only from confirmed commission. A shown estimate is not a promise."
+      : "Links mit * bringen uns Provision. Der Button nennt die Deal-Art: Zum DirektDeal, Zum SparDeal, Zum ShareDeal, Zum ShareDeal+ oder Zum StarDeal. Jede Art hat eigene Konditionen. Der Link führt zum Händler, der Preis im Shop bleibt gleich. BunDeal kann eine Provision erhalten und zahlt Cashback und die weiteren Anteile selbst aus. Cookies des Partnernetzwerks und des Shops werden nur nach deiner Einwilligung gesetzt. Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.";
   }
 })();

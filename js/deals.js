@@ -381,6 +381,16 @@
     return offerMode(mode) === "referral" && !!(deal && deal.general_referral_allowed);
   }
 
+  function paintDealAction(button, mode, deal) {
+    if (!button) return;
+    var kind = offerMode(mode);
+    var plus = sharePlus(kind, deal);
+    var name = plus ? "ShareDeal+" : offerLabel(kind);
+    button.className = "button zum-deal is-" + kind + (plus ? " is-plus" : "");
+    button.textContent = (lang === "en" ? "Open " : "Zum ") + name + "*";
+    button.removeAttribute("data-i18n");
+  }
+
   function fillOfferPill(node, mode, plus) {
     node.className = "offer-pill is-" + offerMode(mode) + (plus ? " is-plus" : "");
     node.replaceChildren(offerIcon(mode));
@@ -1116,13 +1126,6 @@
           recoLabel(!on);
         });
       });
-      var kind = document.createElement("div");
-      kind.className = "deal-kind";
-      var tags = document.createElement("div");
-      tags.className = "deal-tags";
-      tags.appendChild(offerBadge(mode, deal));
-      kind.appendChild(tags);
-      top.appendChild(kind);
       var posted = postedLabel(deal.published_at);
       if (posted) {
         var when = document.createElement("p");
@@ -1143,7 +1146,7 @@
       summary.textContent = excerpt(deal.description);
       var shownEstimate = estimateLabel(deal.cashback_estimate_label);
       var benefit = offerBenefit(mode);
-      body.appendChild(top);
+      if (posted) body.appendChild(top);
       body.appendChild(merchant);
       body.appendChild(title);
       if (summary.textContent) body.appendChild(summary);
@@ -1190,8 +1193,7 @@
       });
       var open = document.createElement("button");
       open.type = "button";
-      open.className = "button button-primary zum-deal";
-      open.textContent = t("openDeal");
+      paintDealAction(open, mode, deal);
       open.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -1678,17 +1680,19 @@
       }
     }
     var badge = document.querySelector("[data-deal-mode]");
-    if (badge) {
-      var nextBadge = offerBadge(deal.offer_mode, deal);
-      nextBadge.setAttribute("data-deal-mode", "");
-      badge.replaceWith(nextBadge);
-      document.querySelectorAll("[data-share-tags]").forEach(function (node) { node.remove(); });
-      var percents = shareTags(deal.offer_mode, deal);
-      var dealButton = document.querySelector("[data-merchant-click]");
-      if (percents && dealButton) {
-        percents.setAttribute("data-share-tags", "");
-        dealButton.before(percents);
-      }
+    if (badge) badge.hidden = true;
+    document.querySelectorAll("[data-share-tags]").forEach(function (node) { node.remove(); });
+    var percents = shareTags(deal.offer_mode, deal);
+    var dealButton = document.querySelector("[data-merchant-click]");
+    paintDealAction(dealButton, deal.offer_mode, deal);
+    if (percents && dealButton) {
+      percents.setAttribute("data-share-tags", "");
+      dealButton.before(percents);
+    }
+    var dockButton = document.querySelector(".deal-scroll-dock .zum-deal");
+    if (dockButton && dealButton) {
+      dockButton.className = dealButton.className;
+      dockButton.textContent = dealButton.textContent;
     }
     var benefitLine = document.querySelector("[data-deal-benefit]");
     var benefitText = offerBenefit(deal.offer_mode);
@@ -2040,18 +2044,9 @@
     document.body.appendChild(dock);
     function sync() {
       label.textContent = title && title.textContent ? title.textContent.trim() : "";
+      action.className = source.className;
       action.textContent = source.textContent;
-      var live = document.querySelector(".deal-copy [data-deal-mode]");
       tagSlot.replaceChildren();
-      if (!live || live.hidden || !live.textContent.trim()) return;
-      var copy = live.cloneNode(true);
-      copy.removeAttribute("data-deal-mode");
-      copy.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        live.click();
-      });
-      tagSlot.appendChild(copy);
     }
     sync();
     var headline = document.querySelector(".deal-headline");
