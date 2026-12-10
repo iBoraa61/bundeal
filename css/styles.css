@@ -414,13 +414,14 @@ body[data-page="deals"].is-header-hidden .site-header { transform: translateY(-1
   background: #f6f7fb;
   color: #5c6b82;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.25;
   text-align: center;
 }
 
 .link-bar a {
-  color: #625b9e;
+  color: var(--deal);
+  font-weight: 400;
   text-decoration: none;
 }
 
@@ -4073,16 +4074,17 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   white-space: nowrap;
 }
 
-.zum-deal.is-listing { background: var(--navy); }
-.zum-deal.is-listing:hover { background: #122456; color: #fff; }
-.zum-deal.is-cashback { background: var(--green); }
-.zum-deal.is-cashback:hover { background: #087a53; color: #fff; }
+.zum-deal.is-listing { color: var(--navy); background: #eef1f6; }
+.zum-deal.is-listing:hover { background: #e4e8f2; color: var(--navy); }
+.zum-deal.is-cashback { color: var(--green); background: #e7f7f1; }
+.zum-deal.is-cashback:hover { background: #d8f3e8; color: var(--green); }
 .zum-deal.is-referral,
-.zum-deal.is-plus { background: var(--deal); }
+.zum-deal.is-plus { color: var(--deal); background: #efedff; }
 .zum-deal.is-referral:hover,
-.zum-deal.is-plus:hover { background: #372ee0; color: #fff; }
-.zum-deal.is-creator { background: var(--amber); }
-.zum-deal.is-creator:hover { background: #7d4900; color: #fff; }
+.zum-deal.is-plus:hover { background: #e4e0ff; color: var(--deal); }
+.zum-deal.is-creator { color: var(--amber); background: #fff3e2; }
+.zum-deal.is-creator:hover { background: #ffe8cc; color: var(--amber); }
+.zum-deal .deal-plus { color: #e86a12; }
 
 .zum-deal::after {
   content: "";
