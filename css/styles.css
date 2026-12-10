@@ -4677,8 +4677,8 @@ button.offer-pill {
   .market-hero h1 { font-size: 42px; }
   .deal-grid .deal-card {
     grid-template-columns: 112px minmax(0, 1fr);
-    grid-template-rows: minmax(32px, 1fr) auto minmax(32px, 1fr);
-    height: 196px;
+    grid-template-rows: 32px auto auto;
+    height: auto;
     min-height: 0;
     align-items: stretch;
     overflow: visible;
@@ -4686,7 +4686,7 @@ button.offer-pill {
   .deal-visual {
     grid-column: 1;
     grid-row: 2;
-    align-self: center;
+    align-self: start;
     height: auto;
     min-height: 0;
   }
@@ -4697,7 +4697,7 @@ button.offer-pill {
     height: auto;
     min-height: 0;
   }
-  .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 48px 6px; }
+  .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 52px 6px; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
@@ -4725,7 +4725,7 @@ button.offer-pill {
     margin: 0;
   }
   .deal-grid .reco-count {
-    top: 8px;
+    top: 6px;
     left: 8px;
     height: 20px;
     min-width: 0;
@@ -4757,7 +4757,7 @@ button.offer-pill {
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
-    height: calc(1.25em * 3);
+    height: auto;
     margin-top: 0;
     font-size: 15px;
     line-height: 1.25;
@@ -4825,12 +4825,12 @@ button.offer-pill {
   .deal-grid .deal-when {
     position: absolute;
     z-index: 2;
-    top: 8px;
+    top: 6px;
     right: 8px;
     max-width: 46%;
   }
   .deal-grid .deal-when::before { width: 10px; height: 10px; flex-basis: 10px; }
-  .deal-grid .deal-price-row { gap: 2px 8px; margin-top: 6px; }
+  .deal-grid .deal-price-row { gap: 2px 8px; margin-top: 4px; }
   .deal-grid .deal-price,
   .deal-grid .deal-cut { flex: 0 0 auto; }
   .deal-grid .deal-cut { white-space: nowrap; font-size: 13px; gap: 6px; }
