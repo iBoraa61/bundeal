@@ -397,6 +397,45 @@ a:hover { color: #2f28c9; }
   backdrop-filter: blur(10px);
 }
 
+body[data-page="deals"] .site-header { transition: transform 0.2s ease; }
+body[data-page="deals"].is-header-hidden .site-header { transform: translateY(-100%); }
+
+.link-bar {
+  margin: 0;
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #f6f7fb;
+  color: #5c6b82;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.scroll-jumps {
+  position: fixed;
+  z-index: 65;
+  right: 14px;
+  bottom: 16px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scroll-jumps.is-on { display: flex; }
+
+.scroll-jumps button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: var(--shadow);
+  font: 800 13px/1 Nunito, sans-serif;
+  cursor: pointer;
+}
+
 .deal-scroll-dock {
   display: none;
   align-items: center;
@@ -4108,7 +4147,6 @@ button.offer-pill {
 .mode-info { width: min(520px, 100%); }
 .mode-info h2 { margin: 12px 0 8px; font-size: 28px; }
 .mode-info .fine.is-coin-note { margin-top: 8px; color: #8b95a7; font-size: 13px; line-height: 1.35; }
-.link-note { margin: 4px 0 14px; color: var(--muted); font-size: 13px; font-weight: 700; }
 
 .mode-shares {
   display: grid;
@@ -5620,8 +5658,6 @@ body[data-page="admin"] .offer-mode-field {
   .member-avatar.is-letter { flex: 0 0 48px; width: 48px; height: 48px; font-size: 20px; }
   .app-tabbar a,
   .app-tabbar button { min-width: 0; font-size: 10px; }
-  body[data-page="deals"] .site-header { transition: transform 0.2s ease; }
-  body[data-page="deals"].is-header-hidden .site-header { transform: translateY(-100%); }
   body.is-deal-dock .deal-scroll-dock {
     justify-content: stretch;
     padding: 8px 12px;
