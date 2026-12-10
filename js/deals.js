@@ -53,6 +53,7 @@
       postedMin: "vor {n} Min.",
       postedHour: "vor {n} Std.",
       postedDay: "vor {n} Tagen",
+      postedDayOne: "vor 1 Tag",
       postedOn: "Gepostet",
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
@@ -191,6 +192,7 @@
       postedMin: "{n} min ago",
       postedHour: "{n} h ago",
       postedDay: "{n} d ago",
+      postedDayOne: "1 d ago",
       postedOn: "Posted",
       modeListing: "DirektDeal",
       modeCashback: "SparDeal",
@@ -1006,6 +1008,7 @@
     var hours = Math.round(minutes / 60);
     if (hours < 24) return t("postedHour").replace("{n}", String(Math.max(1, hours)));
     var days = Math.round(hours / 24);
+    if (days === 1) return t("postedDayOne");
     if (days < 14) return t("postedDay").replace("{n}", String(days));
     return t("postedOn") + " " + new Date(iso).toLocaleDateString(lang === "en" ? "en-GB" : "de-DE");
   }
@@ -1673,6 +1676,15 @@
         percents.setAttribute("data-share-tags", "");
         dealButton.before(percents);
       }
+    }
+    var benefitLine = document.querySelector("[data-deal-benefit]");
+    var benefitText = offerBenefit(deal.offer_mode);
+    var shownEstimate = estimateLabel(deal.cashback_estimate_label);
+    if (benefitLine) {
+      benefitLine.hidden = !benefitText;
+      benefitLine.textContent = benefitText
+        ? (shownEstimate ? benefitText + " · " + t("estimateShort") + ": " + shownEstimate : benefitText)
+        : "";
     }
     var estimate = document.querySelector("[data-deal-estimate]");
     if (offerMode(deal.offer_mode) === "listing") {
