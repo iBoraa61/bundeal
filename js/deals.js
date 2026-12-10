@@ -546,6 +546,13 @@
     return button;
   }
 
+  function priceBpsFromCents(cents, priceCents) {
+    var amount = Math.floor(Number(cents));
+    var price = Math.floor(Number(priceCents));
+    if (!isFinite(amount) || amount <= 0 || !isFinite(price) || price <= 0) return 0;
+    return Math.floor((amount * 10000) / price);
+  }
+
   function shareTags(mode, deal) {
     var kind = offerMode(mode);
     if (kind === "listing" || !deal) return null;
@@ -554,14 +561,16 @@
     var buyer = Number(deal.estimate_buyer_cents);
     var referral = Number(deal.estimate_referral_cents);
     var buyerBps = Number(deal.estimate_buyer_bps);
-    var buyerFace = coinFace(buyerBps) || (buyer > 0 ? coinAmount(buyer) : "");
-    if (!buyerFace) buyerFace = "€";
-    row.appendChild(shareCoin(
-      buyerFace,
-      "cashback",
-      coinSummary(buyer, buyerBps) || t("noteCashback"),
-      deal.estimate_basis
-    ));
+    if (!isFinite(buyerBps) || buyerBps <= 0) buyerBps = priceBpsFromCents(buyer, deal.current_price_cents);
+    var buyerFace = coinFace(buyerBps);
+    if (buyerFace && buyer > 0) {
+      row.appendChild(shareCoin(
+        buyerFace,
+        "cashback",
+        coinSummary(buyer, buyerBps),
+        deal.estimate_basis
+      ));
+    }
     if ((kind === "referral" || kind === "creator") && referral > 0) {
       row.appendChild(shareCoin(
         coinFace(deal.estimate_referral_bps) || coinAmount(referral),
