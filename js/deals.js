@@ -483,6 +483,22 @@
     return "";
   }
 
+  function fillCoinBody(node, detail) {
+    node.replaceChildren();
+    var text = detail || "";
+    var match = text.match(/(\d[\d.]*(?:,\d+)?\s€)/);
+    if (!match) {
+      node.textContent = text;
+      return;
+    }
+    var at = match.index;
+    node.appendChild(document.createTextNode(text.slice(0, at)));
+    var strong = document.createElement("strong");
+    strong.textContent = match[1];
+    node.appendChild(strong);
+    if (at + match[1].length < text.length) node.appendChild(document.createTextNode(text.slice(at + match[1].length)));
+  }
+
   function coinFine(basis) {
     return basis === "net" ? t("coinEstimate") + ". " + t("coinNet") + "." : t("coinEstimate") + ".";
   }
@@ -633,7 +649,7 @@
     pill.className = "share-coin is-" + coinKind;
     pill.textContent = face || "";
     dialog.querySelector("[data-mode-info-title]").textContent = t(titleKey);
-    dialog.querySelector("[data-mode-info-body]").textContent = detail || "";
+    fillCoinBody(dialog.querySelector("[data-mode-info-body]"), detail || "");
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
     shares.hidden = true;
