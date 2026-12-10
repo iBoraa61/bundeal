@@ -178,9 +178,18 @@ a:hover { color: #2f28c9; }
   padding-top: 28px;
 }
 
-[data-page="deal"] .actions { justify-content: flex-end; }
+[data-page="deal"] .actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+}
 
-[data-page="deal"] .actions .zum-deal {
+[data-page="deal"] .actions .zum-deal,
+[data-page="deal"] .actions .share-tags {
+  flex: none;
   margin-left: 0;
 }
 
@@ -4106,6 +4115,22 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 
 .deal-price-row .amount { margin: 0; }
 
+[data-page="deal"] .deal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+[data-page="deal"] .deal-meta .deal-shop,
+[data-page="deal"] .deal-meta .deal-byline {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .deal-cut {
   display: inline-flex;
   align-items: baseline;
@@ -5758,17 +5783,25 @@ body[data-page="admin"] .offer-mode-field {
   .deal-grid .share-coin { width: 28px; height: 28px; font-size: 8px; }
   .zum-deal,
   .deal-buy .button { flex: 0 0 auto; padding-inline: 8px; font-size: 13px; }
-  .deal-grid .deal-buy .zum-deal,
+  [data-page="deal"] .actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
   [data-page="deal"] .actions .zum-deal {
-    flex: 1 1 150px;
+    flex: 0 0 auto;
     justify-content: center;
     width: auto;
-    max-width: none;
+    max-width: 100%;
     min-width: 0;
-    min-height: 40px;
-    padding-inline: 16px;
-    font-size: 15px;
+    min-height: 36px;
+    padding-inline: 12px;
+    font-size: 13px;
   }
+  [data-page="deal"] .deal-meta { gap: 4px 12px; }
+  [data-page="deal"] .deal-meta .deal-shop,
+  [data-page="deal"] .deal-meta .deal-byline { font-size: 12px; }
+  [data-page="deal"] .deal-meta .publisher-avatar { width: 20px; height: 20px; }
+  [data-page="deal"] .deal-meta .publisher-avatar.is-letter { font-size: 11px; }
   .deal-grid .deal-buy .zum-deal {
     flex: 0 1 auto;
     min-width: 0;
