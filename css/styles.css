@@ -3833,7 +3833,11 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   cursor: pointer;
 }
 
+.share-tags .share-coin { position: relative; }
 .share-coin + .share-coin { margin-left: -8px; }
+.share-tags .share-coin:nth-child(1) { z-index: 3; }
+.share-tags .share-coin:nth-child(2) { z-index: 2; }
+.share-tags .share-coin:nth-child(3) { z-index: 1; }
 
 .mode-info .share-coin {
   display: grid;
@@ -4103,6 +4107,8 @@ button.offer-pill {
 
 .mode-info { width: min(520px, 100%); }
 .mode-info h2 { margin: 12px 0 8px; font-size: 28px; }
+.mode-info .fine.is-coin-note { margin-top: 8px; color: #8b95a7; font-size: 13px; line-height: 1.35; }
+.link-note { margin: 4px 0 14px; color: var(--muted); font-size: 13px; font-weight: 700; }
 
 .mode-shares {
   display: grid;
@@ -4682,7 +4688,23 @@ button.offer-pill {
     justify-content: center;
     min-height: 26px;
   }
-  .deal-grid .deal-kind { flex: 1; width: auto; margin-right: 92px; padding: 0; text-align: center; }
+  .deal-grid .deal-kind { flex: 1; width: auto; margin-right: 78px; padding: 0; text-align: center; }
+  .deal-grid .offer-pill,
+  .deal-grid .deal-when {
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .deal-grid .offer-icon {
+    width: 12px;
+    height: 12px;
+    -webkit-mask-size: 12px 12px;
+    mask-size: 12px 12px;
+  }
+  .deal-grid .offer-pill.is-plus .offer-icon { margin-right: 4px; }
+  .deal-grid .mode-star { font-size: 11px; }
   .deal-grid .deal-when {
     position: absolute;
     z-index: 2;
@@ -4690,6 +4712,7 @@ button.offer-pill {
     right: 8px;
     max-width: 46%;
   }
+  .deal-grid .deal-when::before { width: 11px; height: 11px; flex-basis: 11px; }
   .deal-grid .deal-price-row { gap: 2px 8px; margin-top: 4px; }
   .deal-grid .deal-price,
   .deal-grid .deal-cut { flex: 0 0 auto; }

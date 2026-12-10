@@ -124,4 +124,31 @@
       lastY = y;
     }, { passive: true });
   }
+
+  var page = document.body.getAttribute("data-page");
+  if (page === "deals" || page === "deal" || page === "merchant" || page === "profile") {
+    var host = document.querySelector("main .wrap");
+    if (host && !document.querySelector("[data-link-note]")) {
+      var linkNote = document.createElement("p");
+      linkNote.className = "link-note";
+      linkNote.setAttribute("data-link-note", "");
+      linkNote.textContent = english
+        ? "Links with * earn us a commission – that is how saving together works."
+        : "Links mit * bringen uns Provision – so wird gemeinsames sparen möglich.";
+      host.insertBefore(linkNote, host.firstChild);
+    }
+  }
+  var footer = document.querySelector(".site-footer .footer-grid div, .site-footer .wrap");
+  if (footer && !document.querySelector("[data-affiliate-foot]")) {
+    var created = document.createElement("p");
+    created.className = "fine";
+    created.setAttribute("data-affiliate-foot", "");
+    footer.appendChild(created);
+  }
+  var affiliateFoot = document.querySelector("[data-affiliate-foot]");
+  if (affiliateFoot) {
+    affiliateFoot.textContent = english
+      ? "Links with * earn us a commission. “Open deal” continues through an affiliate link to the shop. BunDeal can receive a commission. The shop price does not increase. Cookies of the partner network and the shop are set only after you consent. Cashback comes only from confirmed commission. A shown estimate is not a promise."
+      : "Links mit * bringen uns Provision. „Zum Deal“ führt über einen Affiliate-Link zum Händler. BunDeal kann dafür eine Provision erhalten. Der Preis im Shop steigt dadurch nicht. Cookies des Partnernetzwerks und des Shops werden nur nach deiner Einwilligung gesetzt. Cashback entsteht erst aus bestätigter Provision. Ein angezeigter Schätzwert ist kein Versprechen.";
+  }
 })();
