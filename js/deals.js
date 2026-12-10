@@ -66,7 +66,7 @@
       benefitCreator: "Zusätzlich sparen über Cashback, Weiterempfehlung und Creator",
       estimateShort: "Schätzwert, kein Versprechen",
       noteListing: "Nur der Angebotspreis. Kein Cashback und kein Empfehlungslink.",
-      noteCashback: "Nur Käufer-Cashback. Einen persönlichen Empfehlungslink gibt es hier nicht.",
+      noteCashback: "Cashback auf deinen bestätigten Kauf.",
       noteReferral: "Cashback für den Käufer. Nach dem eigenen Kauf kann ein persönlicher Link geteilt werden.",
       noteCreator: "Cashback, Empfehlung und eine Creator-Kampagne sind möglich.",
       navSuggest: "Vorschlag",
@@ -107,7 +107,7 @@
       member: "Mitglied",
       modeInfo: "so läuft dieser Deal",
       infoListing: "Hier zahlst du nur den Angebotspreis. Es gibt kein Cashback und keinen Empfehlungslink.",
-      infoCashback: "Nur der Käufer erhält Cashback. Einen persönlichen Empfehlungslink gibt es hier nicht.",
+      infoCashback: "Cashback auf deinen bestätigten Kauf.",
       infoReferral: "Der Käufer erhält Cashback. Nach dem eigenen Kauf kann ein persönlicher Link weitere Käufer zuordnen. Der Bonus gilt jeweils für einen direkten Empfehler, der diesen Deal über den Empfehlungslink kauft. Weitere Ebenen gibt es nicht.",
       infoSharePlus: "Ablauf wie beim ShareDeal. Die Person, die das Konto eingeladen hat, erhält von BunDeal 10 % vom Cashback des Käufers. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diese 10 %.",
       noteSharePlus: "Cashback und persönlicher Link wie beim ShareDeal. Die Einladung gibt von BunDeal 10 % vom Käufer-Cashback.*",
@@ -205,7 +205,7 @@
       benefitCreator: "Additionally save through cashback, a referral and a creator campaign",
       estimateShort: "Estimate, not a promise",
       noteListing: "Offer price only. No cashback and no referral link.",
-      noteCashback: "Buyer cashback only. There is no personal referral link on this offer.",
+      noteCashback: "Cashback on your confirmed purchase.",
       noteReferral: "Cashback for the buyer. After your own purchase you can share a personal link.",
       noteCreator: "Cashback, a referral and a creator campaign are possible.",
       navSuggest: "Suggest",
@@ -246,7 +246,7 @@
       member: "Member",
       modeInfo: "how this deal works",
       infoListing: "Here you pay only the offer price. There is no cashback and no referral link.",
-      infoCashback: "Only the buyer receives cashback. There is no personal referral link.",
+      infoCashback: "Cashback on your confirmed purchase.",
       infoReferral: "The buyer receives cashback. After your own purchase a personal link can match further buyers. The bonus applies to each direct referrer who buys this deal through the referral link. There are no further levels.",
       infoSharePlus: "Same path as a ShareDeal. The person who invited the account receives 10% of the buyer's cashback from BunDeal. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this 10% applies.",
       noteSharePlus: "Cashback and a personal link, as with a ShareDeal. The invite gives 10% of the buyer cashback from BunDeal.*",
@@ -553,14 +553,15 @@
     row.className = "share-tags";
     var buyer = Number(deal.estimate_buyer_cents);
     var referral = Number(deal.estimate_referral_cents);
-    if (buyer > 0) {
-      row.appendChild(shareCoin(
-        coinFace(deal.estimate_buyer_bps) || coinAmount(buyer),
-        "cashback",
-        coinSummary(buyer, deal.estimate_buyer_bps),
-        deal.estimate_basis
-      ));
-    }
+    var buyerBps = Number(deal.estimate_buyer_bps);
+    var buyerFace = coinFace(buyerBps) || (buyer > 0 ? coinAmount(buyer) : "");
+    if (!buyerFace) buyerFace = "€";
+    row.appendChild(shareCoin(
+      buyerFace,
+      "cashback",
+      coinSummary(buyer, buyerBps) || t("noteCashback"),
+      deal.estimate_basis
+    ));
     if ((kind === "referral" || kind === "creator") && referral > 0) {
       row.appendChild(shareCoin(
         coinFace(deal.estimate_referral_bps) || coinAmount(referral),
