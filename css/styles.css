@@ -3953,13 +3953,6 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   line-height: 1;
 }
 
-.share-coin.is-cashback {
-  border-color: #9ddec4;
-  background:
-    radial-gradient(circle at 32% 28%, #f4fffb 0 18%, #c8f3e2 46%, #7ddebe 74%, #0b8f62 100%);
-  color: #085c40;
-}
-
 .share-coin.is-referral {
   border-color: #c9bfef;
   background:
