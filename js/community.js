@@ -204,6 +204,12 @@
   if (shareLabel) shareLabel.textContent = text.share;
   if (share) share.addEventListener("click", function () {
     var url = window.location.href;
+    var titleNode = document.querySelector("[data-deal-title]");
+    var title = titleNode && titleNode.textContent ? titleNode.textContent.trim() : document.title;
+    if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
     function legacy() {
       var field = document.createElement("textarea");
       field.value = url;

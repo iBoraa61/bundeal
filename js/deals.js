@@ -993,6 +993,13 @@
 
   function shareDeal(href, button) {
     var url = new URL(href, window.location.href).href;
+    var card = button && button.closest(".deal-card");
+    var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
+    var title = heading && heading.textContent ? heading.textContent.trim() : document.title;
+    if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
     copyLink(url).then(function (ok) {
       if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
       else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
@@ -1202,11 +1209,11 @@
       var frame = document.createElement("div");
       frame.className = "deal-frame";
       frame.appendChild(mediaLink);
-      frame.appendChild(reco);
       var visual = document.createElement("div");
       visual.className = "deal-visual";
       visual.appendChild(frame);
       article.appendChild(visual);
+      article.appendChild(reco);
       article.appendChild(body);
       article.appendChild(tools);
       target.appendChild(article);
@@ -1959,6 +1966,58 @@
     });
   }
 
+  function bindDealDock() {
+    var source = document.querySelector(".actions [data-merchant-click]");
+    if (!source) return;
+    var title = document.querySelector("[data-deal-title]");
+    var dock = document.createElement("div");
+    dock.className = "deal-scroll-dock";
+    var label = document.createElement("p");
+    label.className = "deal-scroll-title";
+    var action = document.createElement("button");
+    action.type = "button";
+    action.className = "button button-primary zum-deal";
+    action.textContent = source.textContent;
+    action.addEventListener("click", function () { source.click(); });
+    dock.appendChild(label);
+    dock.appendChild(action);
+    document.body.appendChild(dock);
+    function sync() {
+      label.textContent = title && title.textContent ? title.textContent.trim() : "";
+      action.textContent = source.textContent;
+    }
+    sync();
+    if (title) new MutationObserver(sync).observe(title, { childList: true, characterData: true, subtree: true });
+    var observer = null;
+    function place() {
+      var mobile = window.matchMedia("(max-width: 860px)").matches;
+      if (mobile) {
+        var bar = document.querySelector(".app-tabbar");
+        dock.style.top = "auto";
+        dock.style.bottom = (bar ? bar.offsetHeight : 76) + "px";
+      } else {
+        var header = document.querySelector(".site-header");
+        dock.style.bottom = "auto";
+        dock.style.top = (header ? header.offsetHeight : 0) + "px";
+      }
+    }
+    function watch() {
+      if (observer) observer.disconnect();
+      var mobile = window.matchMedia("(max-width: 860px)").matches;
+      var bar = document.querySelector(".app-tabbar");
+      var header = document.querySelector(".site-header");
+      var topCover = !mobile && header ? header.offsetHeight : 0;
+      var bottomCover = mobile && bar ? bar.offsetHeight : 0;
+      observer = new IntersectionObserver(function (entries) {
+        document.body.classList.toggle("is-deal-dock", !entries[0].isIntersecting);
+        place();
+      }, { rootMargin: "-" + topCover + "px 0px -" + bottomCover + "px 0px", threshold: 0 });
+      observer.observe(source);
+    }
+    watch();
+    window.addEventListener("resize", function () { place(); watch(); });
+  }
+
   window.addEventListener("pageshow", function () {
     document.querySelectorAll(".zum-deal").forEach(function (button) { button.disabled = false; });
   });
@@ -1971,6 +2030,7 @@
   if (page === "deal") {
     bindFilters();
     bindGallery();
+    bindDealDock();
     loadDetail();
   }
   if (page === "submit") {
