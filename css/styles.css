@@ -265,9 +265,16 @@ a:hover { color: #2f28c9; }
   padding: 0;
 }
 
-[data-page="deal"] h1 { font-size: 40px; }
+[data-page="deal"] h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
 
-[data-page="deal"] .amount { font-size: 42px; }
+[data-page="deal"] .amount {
+  font-size: 30px;
+  font-weight: 700;
+}
 
 [data-page="deal"] main { padding-top: 28px; }
 
@@ -3862,13 +3869,13 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 46px;
-  height: 36px;
-  padding: 0 10px;
+  gap: 4px;
+  min-width: 0;
+  height: auto;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: #eef0ff;
+  border-radius: 0;
+  background: transparent;
   color: var(--deal);
   font-family: Nunito, sans-serif;
   font-weight: 800;
@@ -3876,8 +3883,8 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .reco-count.is-on {
-  background: var(--deal);
-  color: #fff;
+  background: transparent;
+  color: #2f28c9;
 }
 
 .reco-icon {
@@ -4044,13 +4051,13 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 
 .deal-grid .deal-buy .zum-deal,
 [data-page="deal"] .actions .zum-deal {
-  flex: 1 1 200px;
+  flex: 0 1 auto;
   justify-content: center;
   width: auto;
-  max-width: 260px;
-  min-width: 180px;
-  min-height: 44px;
-  padding-inline: 22px;
+  max-width: 200px;
+  min-width: 0;
+  min-height: 42px;
+  padding-inline: 16px;
 }
 
 .deal-buy .zum-deal { margin-left: 0; }
@@ -4124,12 +4131,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   mask: center / 16px 16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h11v8H3z'/%3E%3Cpath d='M14 10h4.5L21 13.5V15h-7'/%3E%3Ccircle cx='7' cy='17.5' r='1.6'/%3E%3Ccircle cx='17.5' cy='17.5' r='1.6'/%3E%3C/svg%3E");
 }
 
-.deal-dot {
-  color: #8b95a7;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-}
+.deal-dot { display: none; }
 
 .deal-shop,
 .deal-byline {
@@ -4435,7 +4437,7 @@ button.offer-pill {
 .deal-grid .deal-merchant { display: none; }
 
 .deal-grid .deal-card h3 {
-  margin: 0;
+  margin: 8px 0 0;
   font-size: 25px;
   line-height: 1.15;
 }
@@ -5673,6 +5675,8 @@ body[data-page="admin"] .offer-mode-field {
     overflow: auto;
   }
   .deal-headline { flex-direction: column; gap: 10px; }
+  [data-page="deal"] .deal-benefit { font-size: 14px; }
+  [data-page="deal"] [data-deal-estimate] { font-size: 12px; }
   [data-page="deal"] .offer-pill { padding: 2px 8px; gap: 5px; font-size: 12px; }
   [data-page="deal"] .offer-icon {
     width: 13px;
