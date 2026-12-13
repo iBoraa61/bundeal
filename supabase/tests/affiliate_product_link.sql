@@ -44,6 +44,16 @@ begin
   end if;
 
   perform public.attach_affiliate_link(
+    deal_id, 'awin', '424242', 'simulation', 'https://store.shop.example/checkout/demo', 'clickref'
+  );
+  select links.affiliate_url into found
+  from public.affiliate_links as links
+  where links.deal_id = deal_id and links.active;
+  if found <> 'https://www.awin1.com/cread.php?awinmid=4242&awinaffid=424242&ued=https%3A%2F%2Fstore.shop.example%2Fcheckout%2Fdemo' then
+    raise exception 'shop subdomain was not wrapped: %', found;
+  end if;
+
+  perform public.attach_affiliate_link(
     deal_id, 'awin', '424242', 'simulation',
     'https://www.awin1.com/cread.php?awinmid=4242&awinaffid=424242&ued=https%3A%2F%2Fwww.shop.example%2Fproducts%2Fready',
     'clickref'
