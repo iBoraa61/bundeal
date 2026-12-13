@@ -206,32 +206,36 @@
   var saveLabel = favoriteButton ? favoriteButton.querySelector("[data-label]") : null;
   if (saveLabel) saveLabel.textContent = text.save;
   if (share) share.addEventListener("click", function () {
-    var url = window.bundealDealShareUrl ? window.bundealDealShareUrl(window.location.href) : window.location.href;
-    var titleNode = document.querySelector("[data-deal-title]");
-    var title = titleNode && titleNode.textContent ? titleNode.textContent.trim() : document.title;
-    if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
-      navigator.share({ title: title, url: url }).catch(function () {});
-      return;
-    }
-    function legacy() {
-      var field = document.createElement("textarea");
-      field.value = url;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.left = "-999px";
-      document.body.appendChild(field);
-      field.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
-      field.remove();
-      return ok;
-    }
-    var copy = navigator.clipboard && navigator.clipboard.writeText
-      ? navigator.clipboard.writeText(url).then(function () { return true; }).catch(function () { return legacy(); })
-      : Promise.resolve(legacy());
-    copy.then(function (ok) {
-      if (ok && window.bundealHint) window.bundealHint(share, text.shared);
-      else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
+    var ready = window.bundealDealShareUrl
+      ? window.bundealDealShareUrl(window.location.href)
+      : Promise.resolve(window.location.href);
+    Promise.resolve(ready).then(function (url) {
+      var titleNode = document.querySelector("[data-deal-title]");
+      var title = titleNode && titleNode.textContent ? titleNode.textContent.trim() : document.title;
+      if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      function legacy() {
+        var field = document.createElement("textarea");
+        field.value = url;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.left = "-999px";
+        document.body.appendChild(field);
+        field.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+        field.remove();
+        return ok;
+      }
+      var copy = navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(url).then(function () { return true; }).catch(function () { return legacy(); })
+        : Promise.resolve(legacy());
+      copy.then(function (ok) {
+        if (ok && window.bundealHint) window.bundealHint(share, text.shared);
+        else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
+      });
     });
   });
   var favorite = document.querySelector("[data-favorite]");
