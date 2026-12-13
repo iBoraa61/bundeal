@@ -415,6 +415,9 @@ verify_jwt = true
 [functions.admin-users]
 verify_jwt = true
 
+[functions.deal-card]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
