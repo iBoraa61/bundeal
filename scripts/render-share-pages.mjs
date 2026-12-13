@@ -62,6 +62,9 @@ function pageHtml(row, image) {
     + "<meta property=\"og:image\" content=\"" + escapeHtml(image) + "\">\n"
     + "<meta property=\"og:url\" content=\"" + escapeHtml(self) + "\">\n"
     + "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+    + "<link rel=\"icon\" href=\"" + site + "/favicon.ico\">\n"
+    + "<link rel=\"icon\" href=\"" + site + "/assets/logo-icon.png\" type=\"image/png\">\n"
+    + "<link rel=\"apple-touch-icon\" href=\"" + site + "/assets/logo-icon.png\">\n"
     + "<link rel=\"canonical\" href=\"" + escapeHtml(offer) + "\">\n</head>\n<body>\n<p><a href=\""
     + escapeHtml(offer) + "\">" + escapeHtml(title) + "</a></p>\n<script>location.replace("
     + JSON.stringify(offer) + ")</script>\n</body>\n</html>\n";
