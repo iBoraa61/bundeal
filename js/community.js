@@ -202,6 +202,9 @@
   if (share) share.setAttribute("aria-label", text.share);
   var shareLabel = share ? share.querySelector("[data-label]") : null;
   if (shareLabel) shareLabel.textContent = text.share;
+  var favoriteButton = document.querySelector("[data-favorite]");
+  var saveLabel = favoriteButton ? favoriteButton.querySelector("[data-label]") : null;
+  if (saveLabel) saveLabel.textContent = text.save;
   if (share) share.addEventListener("click", function () {
     var url = window.bundealDealShareUrl ? window.bundealDealShareUrl(window.location.href) : window.location.href;
     var titleNode = document.querySelector("[data-deal-title]");
