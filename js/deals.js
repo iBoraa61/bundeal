@@ -1036,32 +1036,26 @@
   }
 
   function dealShareUrl(href) {
-    var page = dealPageUrl(href);
     var slug = "";
     try { slug = new URL(href, window.location.href).searchParams.get("slug") || ""; }
-    catch (error) { slug = ""; }
-    var api = client();
-    if (!slug || !api || !api.rpc) return Promise.resolve(page);
-    return api.rpc("guest_affiliate_url", { p_deal_slug: slug }).then(function (result) {
-      var outbound = result && !result.error && typeof result.data === "string" ? result.data : "";
-      return safeHttps(outbound) ? outbound : page;
-    }).catch(function () { return page; });
+    catch (error) { return dealPageUrl(href); }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return dealPageUrl(href);
+    return "https://bundeal.de/angebot/" + slug + "/";
   }
   window.bundealDealShareUrl = dealShareUrl;
 
   function shareDeal(href, button) {
-    dealShareUrl(href).then(function (url) {
-      var card = button && button.closest(".deal-card");
-      var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
-      var title = heading && heading.textContent ? heading.textContent.trim() : document.title;
-      if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
-        navigator.share({ title: title, url: url }).catch(function () {});
-        return;
-      }
-      copyLink(url).then(function (ok) {
-        if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
-        else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
-      });
+    var url = dealShareUrl(href);
+    var card = button && button.closest(".deal-card");
+    var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
+    var title = heading && heading.textContent ? heading.textContent.trim() : document.title;
+    if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
+    copyLink(url).then(function (ok) {
+      if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
+      else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
     });
   }
 

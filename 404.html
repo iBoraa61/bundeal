@@ -5,8 +5,11 @@
   <title>BunDeal</title>
   <script>
     (function () {
-      var match = (window.location.pathname || "").match(/\/einladung\/([a-z0-9]{10})\/?$/i);
+      var path = window.location.pathname || "";
+      var match = path.match(/\/einladung\/([a-z0-9]{10})\/?$/i);
       if (match) window.location.replace("/register.html?einladung=" + match[1].toLowerCase());
+      var offer = path.match(/\/angebot\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
+      if (offer) window.location.replace("/deal.html?slug=" + offer[1]);
     })();
   </script>
 </head>
