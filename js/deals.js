@@ -1072,7 +1072,7 @@
 
   var iconMarkup = {
     comment: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 17.5 4 20V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H6Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    share: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 11 7-3M8 13l7 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 7.5 12 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 17.5 11H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     save: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
   };
 
@@ -1207,13 +1207,13 @@
       var share = document.createElement("button");
       share.type = "button";
       share.className = "icon-button";
-      share.innerHTML = iconMarkup.share;
+      share.innerHTML = iconMarkup.share + '<span class="tool-label">' + t("share") + "</span>";
       share.setAttribute("aria-label", t("share"));
       share.addEventListener("click", function () { shareDeal(href, share); });
       var like = document.createElement("button");
       like.type = "button";
       like.className = "icon-button";
-      like.innerHTML = iconMarkup.save;
+      like.innerHTML = iconMarkup.save + '<span class="tool-label">' + t("like") + "</span>";
       like.setAttribute("aria-label", t("like"));
       like.setAttribute("aria-pressed", "false");
       like.addEventListener("click", function () {
@@ -1245,8 +1245,8 @@
       if (percents) buy.appendChild(percents);
       buy.appendChild(open);
       tools.appendChild(comments);
-      tools.appendChild(share);
       tools.appendChild(like);
+      tools.appendChild(share);
       tools.appendChild(buy);
       var frame = document.createElement("div");
       frame.className = "deal-frame";
