@@ -3823,7 +3823,8 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   grid-template-columns: 220px minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   align-items: stretch;
-  min-height: 210px;
+  height: 280px;
+  min-height: 280px;
 }
 
 .deal-grid .deal-main { grid-column: 2; grid-row: 1; }
@@ -3839,15 +3840,30 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   min-height: 100%;
 }
 
+.deal-grid .deal-visual {
+  box-sizing: border-box;
+  padding: 40px 16px 16px;
+  overflow: hidden;
+}
+
 .deal-frame { position: relative; width: 100%; }
 
-.deal-visual .deal-media { height: auto; min-height: 0; }
-
-.deal-grid .deal-media-link {
-  display: block;
-  height: auto;
+.deal-grid .deal-frame,
+.deal-grid .deal-media-link,
+.deal-grid .deal-visual .deal-media {
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
 }
+
+.deal-grid .deal-media-link,
+.deal-grid .deal-visual .deal-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deal-visual .deal-media { height: auto; min-height: 0; }
 
 .deal-grid .reco-count {
   position: absolute;
@@ -4449,9 +4465,10 @@ button.offer-pill {
 .deal-grid .deal-media img {
   position: static;
   box-sizing: border-box;
-  width: 100%;
+  width: auto;
   height: auto;
   max-width: 100%;
+  max-height: 100%;
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -4478,6 +4495,10 @@ button.offer-pill {
 .deal-grid .deal-merchant { display: none; }
 
 .deal-grid .deal-card h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   margin: 8px 0 0;
   font-size: 25px;
   line-height: 1.15;
@@ -4708,12 +4729,20 @@ button.offer-pill {
     align-items: stretch;
     overflow: visible;
   }
-  .deal-visual {
+  .deal-grid .deal-visual {
     grid-column: 1;
     grid-row: 2;
     align-self: start;
     height: auto;
     min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .deal-grid .deal-frame,
+  .deal-grid .deal-media-link,
+  .deal-grid .deal-visual .deal-media {
+    height: auto;
+    max-height: none;
   }
   .deal-grid .deal-media-link {
     display: flex;
