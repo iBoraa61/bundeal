@@ -1030,29 +1030,38 @@
     });
   }
 
-  function dealShareUrl(href) {
-    var url;
-    try { url = new URL(href, window.location.href); }
+  function dealPageUrl(href) {
+    try { return new URL(href, window.location.href).href; }
     catch (error) { return href; }
-    var slug = url.searchParams.get("slug");
-    var base = window.BUNDEAL_SUPABASE && window.BUNDEAL_SUPABASE.url;
-    if (!slug || !base) return url.href;
-    return String(base).replace(/\/$/, "") + "/functions/v1/deal-card?slug=" + encodeURIComponent(slug);
+  }
+
+  function dealShareUrl(href) {
+    var page = dealPageUrl(href);
+    var slug = "";
+    try { slug = new URL(href, window.location.href).searchParams.get("slug") || ""; }
+    catch (error) { slug = ""; }
+    var api = client();
+    if (!slug || !api || !api.rpc) return Promise.resolve(page);
+    return api.rpc("guest_affiliate_url", { p_deal_slug: slug }).then(function (result) {
+      var outbound = result && !result.error && typeof result.data === "string" ? result.data : "";
+      return safeHttps(outbound) ? outbound : page;
+    }).catch(function () { return page; });
   }
   window.bundealDealShareUrl = dealShareUrl;
 
   function shareDeal(href, button) {
-    var url = dealShareUrl(href);
-    var card = button && button.closest(".deal-card");
-    var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
-    var title = heading && heading.textContent ? heading.textContent.trim() : document.title;
-    if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
-      navigator.share({ title: title, url: url }).catch(function () {});
-      return;
-    }
-    copyLink(url).then(function (ok) {
-      if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
-      else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
+    dealShareUrl(href).then(function (url) {
+      var card = button && button.closest(".deal-card");
+      var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
+      var title = heading && heading.textContent ? heading.textContent.trim() : document.title;
+      if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      copyLink(url).then(function (ok) {
+        if (ok && button && window.bundealHint) window.bundealHint(button, t("shared"));
+        else if (!ok && navigator.share) navigator.share({ url: url }).catch(function () {});
+      });
     });
   }
 
