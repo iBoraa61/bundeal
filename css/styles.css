@@ -3821,14 +3821,14 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .deal-grid .deal-card {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
   align-items: stretch;
-  height: auto;
+  height: 280px;
   min-height: 280px;
 }
 
-.deal-grid .deal-main { grid-column: 2; grid-row: 1; min-height: 0; }
-.deal-grid .deal-tools { grid-column: 2; grid-row: 2; }
+.deal-grid .deal-main { grid-column: 2; grid-row: 1; }
+.deal-grid .deal-tools { grid-column: 2; grid-row: 2; position: static; }
 
 .deal-visual {
   grid-column: 1;
@@ -4070,10 +4070,14 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .deal-grid .deal-buy {
-  flex: 1 1 auto;
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  flex: none;
   min-width: 0;
   justify-content: flex-end;
-  margin-left: auto;
+  margin: 0;
 }
 
 .deal-grid .deal-buy .zum-deal,
