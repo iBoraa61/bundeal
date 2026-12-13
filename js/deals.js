@@ -1030,8 +1030,19 @@
     });
   }
 
+  function dealShareUrl(href) {
+    var url;
+    try { url = new URL(href, window.location.href); }
+    catch (error) { return href; }
+    var slug = url.searchParams.get("slug");
+    var base = window.BUNDEAL_SUPABASE && window.BUNDEAL_SUPABASE.url;
+    if (!slug || !base) return url.href;
+    return String(base).replace(/\/$/, "") + "/functions/v1/deal-card?slug=" + encodeURIComponent(slug);
+  }
+  window.bundealDealShareUrl = dealShareUrl;
+
   function shareDeal(href, button) {
-    var url = new URL(href, window.location.href).href;
+    var url = dealShareUrl(href);
     var card = button && button.closest(".deal-card");
     var heading = card ? card.querySelector("h3") : document.querySelector("[data-deal-title]");
     var title = heading && heading.textContent ? heading.textContent.trim() : document.title;

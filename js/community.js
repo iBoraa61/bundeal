@@ -203,7 +203,7 @@
   var shareLabel = share ? share.querySelector("[data-label]") : null;
   if (shareLabel) shareLabel.textContent = text.share;
   if (share) share.addEventListener("click", function () {
-    var url = window.location.href;
+    var url = window.bundealDealShareUrl ? window.bundealDealShareUrl(window.location.href) : window.location.href;
     var titleNode = document.querySelector("[data-deal-title]");
     var title = titleNode && titleNode.textContent ? titleNode.textContent.trim() : document.title;
     if (window.matchMedia("(max-width: 860px)").matches && navigator.share) {
