@@ -3821,13 +3821,13 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .deal-grid .deal-card {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   align-items: stretch;
-  height: 280px;
+  height: auto;
   min-height: 280px;
 }
 
-.deal-grid .deal-main { grid-column: 2; grid-row: 1; }
+.deal-grid .deal-main { grid-column: 2; grid-row: 1; min-height: 0; }
 .deal-grid .deal-tools { grid-column: 2; grid-row: 2; }
 
 .deal-visual {
