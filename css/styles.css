@@ -3937,18 +3937,22 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .share-tags {
+  --basket-width: 60px;
+  --coin-size: 26px;
+  --coin-overlap: 7px;
   appearance: none;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   flex: none;
+  align-self: center;
   justify-content: center;
   align-items: flex-start;
-  width: 82px;
-  height: 71px;
+  width: 68px;
+  height: 53px;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
   cursor: pointer;
 }
@@ -3957,46 +3961,56 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   content: "";
   position: absolute;
   z-index: 2;
-  inset: 22px 0 0;
-  background: url("../assets/logo-icon.svg#basket") center / 100% 100% no-repeat;
+  bottom: 0;
+  left: 50%;
+  width: var(--basket-width);
+  aspect-ratio: 104 / 64;
+  transform: translateX(-50%);
+  background: url("../assets/logo-basket.png") center / contain no-repeat;
   pointer-events: none;
 }
 
 .share-coin {
+  --coin-light: #eefff0;
+  --coin-fill: #cfefd4;
+  --coin-ring: #56916a;
+  --coin-rim-light: #d3efda;
+  --coin-rim: #83b991;
+  --coin-edge: #62916f;
   display: inline-grid;
   flex: none;
-  place-items: center;
+  place-items: start center;
   margin: 0;
-  border: 2px solid #8cc69a;
+  border: 1px solid var(--coin-edge);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 28%, #effdf0 0 18%, #d5f3d9 42%, #b4e4bc 72%, #91d19f 100%);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+    radial-gradient(circle closest-side, var(--coin-light), var(--coin-fill) 74%, var(--coin-ring) 94%, transparent 100%)
+      center / 86% 86% no-repeat,
+    repeating-conic-gradient(var(--coin-rim-light) 0deg 12deg, var(--coin-rim) 12deg 24deg);
+  box-shadow: inset 0 1px 0 #ffffffb3, 0 1px 1px #17104432;
   color: #204e33;
-  font: 800 10px/1.05 Nunito, sans-serif;
+  font: 900 9px/1 Nunito, sans-serif;
   letter-spacing: -0.04em;
   text-align: center;
 }
 
 .share-tags .share-coin {
   position: relative;
-  width: 32px;
-  height: 32px;
-  padding: 4px 0 0;
-  place-items: start center;
-  border-width: 1px;
+  width: var(--coin-size);
+  height: var(--coin-size);
+  padding: 5px 0 0;
 }
 
 .share-tags .share-coin + .share-coin {
-  margin-left: -8px;
-  margin-top: 3px;
+  margin-left: calc(-1 * var(--coin-overlap));
+  margin-top: 2px;
 }
 
 .share-tags .share-coin-face {
   position: relative;
   z-index: 1;
   pointer-events: none;
-  font-size: clamp(7px, calc(48px / var(--coin-face-length, 3)), 10px);
+  font-size: clamp(7px, calc(42px / var(--coin-face-length, 3)), 9px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -4005,16 +4019,22 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .share-tags:focus-visible { outline: 2px solid var(--deal); outline-offset: 2px; }
 
 .share-coin.is-referral {
-  border-color: #c9bfef;
-  background:
-    radial-gradient(circle at 32% 28%, #fbfaff 0 18%, #e4dffc 46%, #cfc6f4 74%, #b3a6ea 100%);
+  --coin-light: #fcf8ff;
+  --coin-fill: #e6dcfc;
+  --coin-ring: #9781c7;
+  --coin-rim-light: #e7dafa;
+  --coin-rim: #b19bde;
+  --coin-edge: #8f7abc;
   color: #3d348c;
 }
 
 .share-coin.is-invite {
-  border-color: #efb07a;
-  background:
-    radial-gradient(circle at 32% 28%, #fff6ee 0 18%, #ffd7b8 46%, #f3a56a 74%, #e86a12 100%);
+  --coin-light: #fff3e5;
+  --coin-fill: #fbd7ae;
+  --coin-ring: #ba7b43;
+  --coin-rim-light: #ffe3c3;
+  --coin-rim: #e2a36f;
+  --coin-edge: #b67643;
   color: #8a3d08;
 }
 
@@ -4292,6 +4312,7 @@ button.offer-pill {
 .auth-dialog[data-mode-info] { z-index: 90; }
 .mode-info { width: min(520px, 100%); }
 .mode-info h2 { margin: 12px 0 8px; font-size: 28px; }
+.mode-info:has(.mode-share) h2 { font-size: 22px; }
 .mode-info .fine.is-coin-note { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.35; }
 
 .mode-shares {
@@ -4813,7 +4834,15 @@ button.offer-pill {
     min-height: 0;
   }
   .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 52px 6px; }
-  .deal-grid .has-share-tags .deal-main { padding-bottom: 82px; }
+  .deal-grid .has-share-tags .deal-main { padding-bottom: 60px; }
+  .share-tags {
+    --basket-width: 54px;
+    --coin-size: 24px;
+    --coin-overlap: 6px;
+    width: 62px;
+    height: 48px;
+  }
+  .share-tags .share-coin { padding-top: 4px; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
