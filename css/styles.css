@@ -4018,6 +4018,10 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   white-space: nowrap;
 }
 
+.share-tags .share-coin:not(:last-child) .share-coin-face {
+  transform: translateX(-3px);
+}
+
 .share-tags:hover { filter: brightness(0.96); }
 .share-tags:focus-visible { outline: 2px solid var(--deal); outline-offset: 2px; }
 
