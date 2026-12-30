@@ -3937,9 +3937,9 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .share-tags {
-  --basket-width: 57px;
-  --coin-size: 32px;
-  --coin-overlap: 12px;
+  --coin-size: 48px;
+  --coin-overlap: 8px;
+  --coin-font-size: 11px;
   appearance: none;
   position: relative;
   isolation: isolate;
@@ -3947,27 +3947,14 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   flex: none;
   align-self: center;
   justify-content: center;
-  align-items: flex-start;
-  width: 74px;
-  height: 57px;
-  padding: 2px 0 0;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
   cursor: pointer;
-}
-
-.share-tags::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  bottom: 1px;
-  left: 50%;
-  width: var(--basket-width);
-  aspect-ratio: 104 / 64;
-  transform: translateX(-50%);
-  background: url("../assets/deal-basket-original.png") center / contain no-repeat;
-  pointer-events: none;
 }
 
 .share-coin {
@@ -3977,7 +3964,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   --coin-edge: #83b892;
   display: inline-grid;
   flex: none;
-  place-items: start center;
+  place-items: center;
   margin: 0;
   border: 1px solid var(--coin-edge);
   border-radius: 50%;
@@ -3993,7 +3980,6 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   position: relative;
   width: var(--coin-size);
   height: var(--coin-size);
-  padding: 8px 0 0;
 }
 
 .share-tags .share-coin::before {
@@ -4013,7 +3999,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   position: relative;
   z-index: 1;
   pointer-events: none;
-  font-size: clamp(7px, calc(42px / var(--coin-face-length, 3)), 9.5px);
+  font-size: clamp(7.5px, calc(48px / var(--coin-face-length, 3)), var(--coin-font-size));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -4837,12 +4823,10 @@ button.offer-pill {
     min-height: 0;
   }
   .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 52px 6px; }
-  .deal-grid .has-share-tags .deal-main { padding-bottom: 65px; }
   .share-tags {
-    --basket-width: 51px;
     --coin-size: 30px;
-    width: 68px;
-    height: 53px;
+    --coin-overlap: 7px;
+    --coin-font-size: 9.5px;
   }
   .deal-grid .deal-tools {
     position: static;

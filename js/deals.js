@@ -544,7 +544,7 @@
     badge.setAttribute("aria-hidden", "true");
     var figure = document.createElement("span");
     figure.className = "share-coin-face";
-    figure.textContent = coin.face.replace(/%$/, "");
+    figure.textContent = coin.face;
     figure.style.setProperty("--coin-face-length", figure.textContent.length);
     badge.appendChild(figure);
     return badge;
@@ -1281,10 +1281,7 @@
       var buy = document.createElement("div");
       buy.className = "deal-buy";
       var percents = shareTags(mode, deal);
-      if (percents) {
-        article.classList.add("has-share-tags");
-        buy.appendChild(percents);
-      }
+      if (percents) buy.appendChild(percents);
       buy.appendChild(open);
       tools.appendChild(comments);
       tools.appendChild(like);
