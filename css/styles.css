@@ -3939,7 +3939,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .share-tags {
   --basket-width: 60px;
   --coin-size: 26px;
-  --coin-overlap: 5px;
+  --coin-overlap: 7px;
   appearance: none;
   position: relative;
   isolation: isolate;
@@ -3949,8 +3949,8 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   justify-content: center;
   align-items: flex-start;
   width: 68px;
-  height: 48px;
-  padding: 2px 0 0;
+  height: 58px;
+  padding: 3px 0 0;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -3961,12 +3961,14 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
   content: "";
   position: absolute;
   z-index: 2;
-  bottom: 2px;
+  bottom: 1px;
   left: 50%;
   width: var(--basket-width);
-  aspect-ratio: 64 / 28;
+  aspect-ratio: 104 / 69;
   transform: translateX(-50%);
-  background: url("../assets/deal-basket.svg") center / contain no-repeat;
+  background:
+    url("../assets/deal-basket-lid.svg") center top / 100% auto no-repeat,
+    url("../assets/logo-basket.png") center bottom / 100% auto no-repeat;
   pointer-events: none;
 }
 
@@ -4007,6 +4009,10 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 
 .share-tags .share-coin + .share-coin {
   margin-left: calc(-1 * var(--coin-overlap));
+}
+
+.share-tags .share-coin:nth-child(2):nth-last-child(2) {
+  transform: translateY(-1px);
 }
 
 .share-tags .share-coin-face {
@@ -4833,14 +4839,14 @@ button.offer-pill {
     min-height: 0;
   }
   .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 52px 6px; }
-  .deal-grid .has-share-tags .deal-main { padding-bottom: 56px; }
+  .deal-grid .has-share-tags .deal-main { padding-bottom: 65px; }
   .share-tags {
     --basket-width: 54px;
     --coin-size: 24px;
     width: 62px;
-    height: 44px;
+    height: 53px;
   }
-  .share-tags .share-coin { padding-top: 4px; }
+  .share-tags .share-coin { padding-top: 3px; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
