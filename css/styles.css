@@ -3928,8 +3928,7 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 .deal-kind { text-align: center; }
 .deal-kind p { margin: 6px 0 0; font-size: 13px; }
 
-.deal-tags,
-.share-tags {
+.deal-tags {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -3938,47 +3937,72 @@ body[data-auth-page="dashboard"] .market-shelf { display: none; }
 }
 
 .share-tags {
-  flex: none;
-  flex-wrap: nowrap;
-  gap: 0;
-}
-
-.share-coin {
   appearance: none;
-  display: inline-grid;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin: 0;
-  padding: 0 2px;
-  border: 2px solid #e2b657;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, #fff8e4 0 18%, #f6d78a 42%, #e2b657 72%, #c4922e 100%);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
-  color: #6a4510;
-  font: 800 10px/1.05 Nunito, sans-serif;
-  letter-spacing: -0.04em;
-  text-align: center;
+  justify-content: center;
+  align-items: flex-start;
+  width: 82px;
+  height: 71px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
   cursor: pointer;
 }
 
-.share-tags .share-coin { position: relative; }
-.share-coin + .share-coin { margin-left: -8px; }
-.share-tags .share-coin:nth-child(1) { z-index: 3; }
-.share-tags .share-coin:nth-child(2) { z-index: 2; }
-.share-tags .share-coin:nth-child(3) { z-index: 1; }
-
-.mode-info .share-coin {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 0 8px;
-  font-size: 18px;
-  line-height: 1;
+.share-tags::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 22px 0 0;
+  background: url("../assets/logo-icon.svg#basket") center / 100% 100% no-repeat;
+  pointer-events: none;
 }
+
+.share-coin {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  margin: 0;
+  border: 2px solid #8cc69a;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #effdf0 0 18%, #d5f3d9 42%, #b4e4bc 72%, #91d19f 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  color: #204e33;
+  font: 800 10px/1.05 Nunito, sans-serif;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+
+.share-tags .share-coin {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 4px 0 0;
+  place-items: start center;
+  border-width: 1px;
+}
+
+.share-tags .share-coin + .share-coin {
+  margin-left: -8px;
+  margin-top: 3px;
+}
+
+.share-tags .share-coin-face {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  font-size: clamp(7px, calc(48px / var(--coin-face-length, 3)), 10px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.share-tags:hover { filter: brightness(0.96); }
+.share-tags:focus-visible { outline: 2px solid var(--deal); outline-offset: 2px; }
 
 .share-coin.is-referral {
   border-color: #c9bfef;
@@ -4265,10 +4289,10 @@ button.offer-pill {
   line-height: 0;
 }
 
+.auth-dialog[data-mode-info] { z-index: 90; }
 .mode-info { width: min(520px, 100%); }
 .mode-info h2 { margin: 12px 0 8px; font-size: 28px; }
-.mode-info [data-mode-info-body] strong { font-weight: 800; }
-.mode-info .fine.is-coin-note { margin-top: 8px; color: #8b95a7; font-size: 13px; line-height: 1.35; }
+.mode-info .fine.is-coin-note { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.35; }
 
 .mode-shares {
   display: grid;
@@ -4286,6 +4310,37 @@ button.offer-pill {
   background: #f6f7fb;
   color: var(--navy);
   font-weight: 800;
+}
+
+.mode-share {
+  --share-accent: #8cc69a;
+}
+.mode-share.is-referral { --share-accent: #c9bfef; }
+.mode-share.is-invite { --share-accent: #efb07a; }
+.mode-share h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 16px;
+}
+.mode-share h3::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--share-accent);
+}
+.mode-share p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.mode-share .mode-share-amount {
+  color: var(--navy);
+  font-size: 14px;
 }
 
 .mode-example { display: inline-block; margin-top: 8px; font-weight: 800; }
@@ -4758,6 +4813,7 @@ button.offer-pill {
     min-height: 0;
   }
   .deal-grid .deal-main { grid-column: 2; grid-row: 2 / span 2; align-self: start; min-width: 0; padding: 0 10px 52px 6px; }
+  .deal-grid .has-share-tags .deal-main { padding-bottom: 82px; }
   .deal-grid .deal-tools {
     position: static;
     grid-column: 1;
@@ -5690,13 +5746,11 @@ body[data-page="admin"] .offer-mode-field {
   }
   .deal-tools,
   .deal-buy,
-  .share-tags,
   [data-page="deal"] .actions {
     flex-wrap: nowrap;
     align-items: center;
   }
   .deal-grid .deal-foot { flex-direction: row; align-items: center; }
-  .share-coin { width: 42px; height: 42px; }
   .deal-tools { overflow-x: auto; }
   .merchant-layout { grid-template-columns: 1fr; }
   .merchant-filters { position: static; }
@@ -5823,8 +5877,6 @@ body[data-page="admin"] .offer-mode-field {
   .deal-tools { gap: 4px; padding: 8px; }
   .deal-tools .icon-button { flex: 0 0 auto; height: 32px; min-width: 32px; padding: 0 6px; }
   .deal-buy { flex: 1 1 auto; min-width: 0; gap: 4px; margin-left: auto; justify-content: flex-end; }
-  .share-coin { flex: none; width: 32px; height: 32px; font-size: 9px; }
-  .deal-grid .share-coin { width: 28px; height: 28px; font-size: 8px; }
   .zum-deal,
   .deal-buy .button { flex: 0 0 auto; padding-inline: 8px; font-size: 13px; }
   [data-page="deal"] .actions {

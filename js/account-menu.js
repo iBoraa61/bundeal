@@ -703,7 +703,7 @@
     brand.className = "auth-brand";
     brand.href = lang === "en" ? "index-en.html" : "index.html";
     var logo = document.createElement("img");
-    logo.src = "assets/logo.svg?v=4";
+    logo.src = "assets/logo.svg?v=5";
     logo.alt = "BunDeal";
     brand.appendChild(logo);
     var close = document.createElement("button");
@@ -948,7 +948,7 @@
       dialog.className = "auth-dialog";
       dialog.setAttribute("data-invite-dialog", "");
       dialog.hidden = true;
-      dialog.innerHTML = '<div class="auth-sheet invite-sheet" role="dialog" aria-modal="true"><button type="button" class="auth-close" data-invite-close aria-label="' + copy.authClose + '">×</button><a class="auth-brand" href="' + (lang === "en" ? "index-en.html" : "index.html") + '"><img src="assets/logo.svg?v=4" alt="BunDeal"></a><h2 data-invite-title></h2><p data-invite-lead></p><input data-invite-url readonly><div class="invite-actions" data-invite-actions></div><p data-invite-note></p></div>';
+      dialog.innerHTML = '<div class="auth-sheet invite-sheet" role="dialog" aria-modal="true"><button type="button" class="auth-close" data-invite-close aria-label="' + copy.authClose + '">×</button><a class="auth-brand" href="' + (lang === "en" ? "index-en.html" : "index.html") + '"><img src="assets/logo.svg?v=5" alt="BunDeal"></a><h2 data-invite-title></h2><p data-invite-lead></p><input data-invite-url readonly><div class="invite-actions" data-invite-actions></div><p data-invite-note></p></div>';
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog || event.target.closest("[data-invite-close]")) dialog.hidden = true;
       });

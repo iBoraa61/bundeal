@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="BunDeal">
+  <view id="basket" viewBox="0 42 104 62" preserveAspectRatio="xMidYMid meet"/>
+  <defs>
+    <linearGradient id="bun-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6565ff"/>
+      <stop offset="1" stop-color="#494bff"/>
+    </linearGradient>
+    <linearGradient id="bun-purple" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ac55df"/>
+      <stop offset="1" stop-color="#853ad8"/>
+    </linearGradient>
+    <linearGradient id="bun-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffab23"/>
+      <stop offset="1" stop-color="#ff8b18"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <ellipse cx="20" cy="18.5" rx="8.7" ry="9.1" fill="#6c50ee"/>
+    <ellipse cx="84" cy="18.5" rx="8.7" ry="9.1" fill="#6254f6"/>
+    <ellipse cx="52" cy="10.6" rx="9.3" ry="9.8" fill="url(#bun-purple)"/>
+    <path d="M4.6 42C6.5 36.3 12.4 32.4 20 32.4c8 0 13.9 4.1 15.5 9.6Z" fill="#8d45dc"/>
+    <path d="M68.5 42c1.6-5.5 7.5-9.6 15.5-9.6 7.6 0 13.5 3.9 15.4 9.6Z" fill="#8745df"/>
+    <path d="M32.1 42c.9-10.1 9.3-17.5 19.9-17.5S71 31.9 71.9 42Z" fill="url(#bun-orange)"/>
+  </g>
+  <g>
+    <path d="M8.2 46.5h87.6L84.7 93.3a11 11 0 0 1-10.8 9.1H30.1a11 11 0 0 1-10.8-9.1Z" fill="url(#bun-blue)"/>
+    <path d="M16.4 46.5h71.2L77.5 92a3.1 3.1 0 0 1-3 2.4h-45a3.1 3.1 0 0 1-3-2.4Z" fill="#f7f7ff"/>
+    <path d="M31.5 50.7h41a4.5 4.5 0 0 1 4.4 5.5l-6.1 27.5a4.7 4.7 0 0 1-4.6 3.7H37.8a4.7 4.7 0 0 1-4.6-3.7l-6.1-27.5a4.5 4.5 0 0 1 4.4-5.5Z" fill="url(#bun-blue)"/>
+    <rect x="0.5" y="42" width="103" height="8.6" rx="4.3" fill="url(#bun-blue)"/>
+    <g fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round">
+      <path d="M45 79.3l14-19.8"/>
+      <ellipse cx="45.8" cy="63.4" rx="3.3" ry="3.7"/>
+      <ellipse cx="58.2" cy="75.4" rx="3.3" ry="3.7"/>
+    </g>
+  </g>
+</svg>

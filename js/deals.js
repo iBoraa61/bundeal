@@ -121,7 +121,8 @@
       coinCashback: "Das Käufer-Cashback ist ein Anteil der bestätigten Affiliate-Provision. Ohne hinterlegte Konditionen und ohne Freigabe steht hier kein Betrag.",
       coinReferral: "Der Deal-Empfehlungsbonus ist ein eigener Anteil der bestätigten Affiliate-Provision. Er gilt nur, wenn der Händler ihn freigegeben hat und der Kauf über den Empfehlungslink zugeordnet ist.",
       coinInvite: "Der Einladungsbonus ist 10 % vom Käufer-Cashback. Er kommt aus dem BunDeal-Anteil. Das Cashback des Käufers bleibt gleich. Auf demselben Kauf gibt es entweder den persönlichen Deal-Link oder diesen Bonus.",
-      coinsHint: "Die Münzen daneben erklären jeweils ihren Anteil der Provision.",
+      shareOverview: "Vorteile im Überblick",
+      shareOverviewOpen: "Vorteile anzeigen",
       shareBuyer: "35 % der Provision als Käufer-Cashback",
       shareReferrer: "15 % der Provision als Empfehlungsbonus",
       shareReserve: "Ohne Empfehler bleibt der 15 %-Anteil der Provision in der Gemeinschaftsrücklage.",
@@ -260,7 +261,8 @@
       coinCashback: "Buyer cashback is a share of the confirmed affiliate commission. Without saved terms and permission, no amount is shown.",
       coinReferral: "The deal referral bonus is a separate share of the confirmed affiliate commission. It applies only when the shop allows it and the purchase is attributed through the referral link.",
       coinInvite: "The invite bonus is 10% of the buyer cashback. It comes from BunDeal's share. The buyer's cashback stays the same. On the same purchase, either the personal deal link or this bonus applies.",
-      coinsHint: "Each coin beside the deal explains its own share of the commission.",
+      shareOverview: "Benefits at a glance",
+      shareOverviewOpen: "Show benefits",
       shareBuyer: "35% of the commission as buyer cashback",
       shareReferrer: "15% of the commission as a referral bonus",
       shareReserve: "Without a referrer the 15% share of the commission stays in the community reserve.",
@@ -443,7 +445,7 @@
       badge.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        openModeInfo(mode, deal);
+        openModeInfo(mode, deal, badge);
       });
     }
     return badge;
@@ -530,20 +532,22 @@
     return basis === "net" ? t("coinEstimate") + ". " + t("coinNet") + "." : t("coinEstimate") + ".";
   }
 
-  function shareCoin(face, kind, label, basis) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "share-coin is-" + kind;
-    button.textContent = face;
-    var spoken = label ? label + " " + coinFine(basis) : coinFine(basis);
-    button.title = spoken;
-    button.setAttribute("aria-label", spoken);
-    button.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      openCoinInfo(kind, face, label, basis);
-    });
-    return button;
+  var coinCopy = {
+    cashback: { title: "coinTitleCashback", description: "coinCashback" },
+    referral: { title: "coinTitleReferral", description: "coinReferral" },
+    invite: { title: "coinTitleInvite", description: "coinInvite" }
+  };
+
+  function shareCoin(coin) {
+    var badge = document.createElement("span");
+    badge.className = "share-coin is-" + coin.kind;
+    badge.setAttribute("aria-hidden", "true");
+    var figure = document.createElement("span");
+    figure.className = "share-coin-face";
+    figure.textContent = coin.face.replace(/%$/, "");
+    figure.style.setProperty("--coin-face-length", figure.textContent.length);
+    badge.appendChild(figure);
+    return badge;
   }
 
   function priceBpsFromCents(cents, priceCents) {
@@ -556,43 +560,45 @@
   function shareTags(mode, deal) {
     var kind = offerMode(mode);
     if (kind === "listing" || !deal) return null;
-    var row = document.createElement("span");
-    row.className = "share-tags";
+    var coins = [];
     var buyer = Number(deal.estimate_buyer_cents);
     var referral = Number(deal.estimate_referral_cents);
     var buyerBps = Number(deal.estimate_buyer_bps);
     if (!isFinite(buyerBps) || buyerBps <= 0) buyerBps = priceBpsFromCents(buyer, deal.current_price_cents);
     var buyerFace = coinFace(buyerBps);
     if (buyerFace && buyer > 0) {
-      row.appendChild(shareCoin(
-        buyerFace,
-        "cashback",
-        coinSummary(buyer, buyerBps),
-        deal.estimate_basis
-      ));
+      coins.push({ kind: "cashback", face: buyerFace, detail: coinSummary(buyer, buyerBps) });
     } else if (kind === "cashback") {
-      row.appendChild(shareCoin("€", "cashback", t("noteCashback"), deal.estimate_basis));
+      coins.push({ kind: "cashback", face: "€", detail: "" });
     }
     if ((kind === "referral" || kind === "creator") && referral > 0) {
-      row.appendChild(shareCoin(
-        coinFace(deal.estimate_referral_bps) || coinAmount(referral),
-        "referral",
-        coinSummary(referral, deal.estimate_referral_bps),
-        deal.estimate_basis
-      ));
+      coins.push({
+        kind: "referral",
+        face: coinFace(deal.estimate_referral_bps) || coinAmount(referral),
+        detail: coinSummary(referral, deal.estimate_referral_bps)
+      });
     }
     var invite = sharePlus(kind, deal) ? inviteCents(buyer) : 0;
     if (invite > 0) {
       var inviteBps = invitePriceBps(buyer, deal.estimate_buyer_bps);
-      row.appendChild(shareCoin(
-        priceFace(inviteBps) || coinAmount(invite),
-        "invite",
-        coinSummary(invite, inviteBps),
-        deal.estimate_basis
-      ));
+      coins.push({
+        kind: "invite",
+        face: priceFace(inviteBps) || coinAmount(invite),
+        detail: coinSummary(invite, inviteBps)
+      });
     }
-    if (!row.childNodes.length) return null;
-    return row;
+    if (!coins.length) return null;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "share-tags";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", t("shareOverviewOpen") + ": " + coins.map(function (coin) {
+      return t(coinCopy[coin.kind].title);
+    }).join(", "));
+    button.title = t("shareOverviewOpen");
+    coins.forEach(function (coin) { button.appendChild(shareCoin(coin)); });
+    button.addEventListener("click", function () { openShareOverview(kind, deal, coins, button); });
+    return button;
   }
 
   function ensureModeInfo() {
@@ -606,6 +612,7 @@
     sheet.className = "auth-sheet mode-info";
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "deal-mode-info-title");
     var close = document.createElement("button");
     close.type = "button";
     close.className = "auth-close";
@@ -616,6 +623,7 @@
     pill.className = "offer-pill";
     pill.setAttribute("data-mode-info-pill", "");
     var title = document.createElement("h2");
+    title.id = "deal-mode-info-title";
     title.setAttribute("data-mode-info-title", "");
     var body = document.createElement("p");
     body.setAttribute("data-mode-info-body", "");
@@ -640,26 +648,38 @@
       if (event.target === dialog || event.target.closest("[data-mode-info-close]")) closeModeInfo();
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !dialog.hidden) closeModeInfo();
+      if (dialog.hidden) return;
+      if (event.key === "Escape") closeModeInfo();
+      if (event.key === "Tab" && example.hidden) {
+        event.preventDefault();
+        close.focus();
+      }
     });
     document.body.appendChild(dialog);
     return dialog;
   }
 
+  var modeInfoTrigger = null;
+
   function closeModeInfo() {
     var dialog = document.querySelector("[data-mode-info]");
     if (dialog) dialog.hidden = true;
+    if (modeInfoTrigger) modeInfoTrigger.focus();
+    modeInfoTrigger = null;
   }
 
-  function openModeInfo(mode, deal) {
+  function openModeInfo(mode, deal, trigger) {
     var dialog = ensureModeInfo();
+    modeInfoTrigger = trigger;
     var kind = offerMode(mode);
     var plus = sharePlus(kind, deal);
     var pill = dialog.querySelector("[data-mode-info-pill]");
     fillOfferPill(pill, kind, plus);
     dialog.querySelector("[data-mode-info-title]").textContent = plus ? t("modeSharePlus") : offerLabel(kind);
     var bodyKey = plus ? "infoSharePlus" : kind === "listing" ? "infoListing" : kind === "cashback" ? "infoCashback" : kind === "creator" ? "infoCreator" : "infoReferral";
-    dialog.querySelector("[data-mode-info-body]").textContent = t(bodyKey);
+    var body = dialog.querySelector("[data-mode-info-body]");
+    body.textContent = t(bodyKey);
+    body.hidden = false;
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
     if (kind === "listing") {
@@ -680,22 +700,38 @@
     if (close) close.focus();
   }
 
-  function openCoinInfo(kind, face, detail, basis) {
+  function openShareOverview(kind, deal, coins, trigger) {
     var dialog = ensureModeInfo();
-    var coinKind = kind === "invite" ? "invite" : kind === "referral" ? "referral" : "cashback";
-    var titleKey = coinKind === "invite" ? "coinTitleInvite" : coinKind === "referral" ? "coinTitleReferral" : "coinTitleCashback";
-    var pill = dialog.querySelector("[data-mode-info-pill]");
-    pill.className = "share-coin is-" + coinKind;
-    pill.textContent = face || "";
-    dialog.querySelector("[data-mode-info-title]").textContent = t(titleKey);
-    fillCoinBody(dialog.querySelector("[data-mode-info-body]"), detail || "");
+    modeInfoTrigger = trigger;
+    fillOfferPill(dialog.querySelector("[data-mode-info-pill]"), kind, sharePlus(kind, deal));
+    dialog.querySelector("[data-mode-info-title]").textContent = t("shareOverview");
+    dialog.querySelector("[data-mode-info-body]").hidden = true;
     var shares = dialog.querySelector("[data-mode-info-shares]");
     shares.replaceChildren();
-    shares.hidden = true;
+    coins.forEach(function (coin) {
+      var copy = coinCopy[coin.kind];
+      var item = document.createElement("li");
+      item.className = "mode-share is-" + coin.kind;
+      var name = document.createElement("h3");
+      name.textContent = t(copy.title);
+      item.appendChild(name);
+      if (coin.detail) {
+        var amount = document.createElement("p");
+        amount.className = "mode-share-amount";
+        fillCoinBody(amount, coin.detail);
+        item.appendChild(amount);
+      }
+      var rule = document.createElement("p");
+      rule.textContent = t(copy.description);
+      item.appendChild(rule);
+      shares.appendChild(item);
+    });
+    shares.hidden = false;
     var note = dialog.querySelector("[data-mode-info-note]");
     note.classList.add("is-coin-note");
-    note.textContent = coinFine(basis);
-    note.hidden = false;
+    var hasEstimate = coins.some(function (coin) { return !!coin.detail; });
+    note.textContent = hasEstimate ? coinFine(deal.estimate_basis) : "";
+    note.hidden = !hasEstimate;
     var example = dialog.querySelector("[data-mode-info-example]");
     example.hidden = true;
     dialog.hidden = false;
@@ -1245,7 +1281,10 @@
       var buy = document.createElement("div");
       buy.className = "deal-buy";
       var percents = shareTags(mode, deal);
-      if (percents) buy.appendChild(percents);
+      if (percents) {
+        article.classList.add("has-share-tags");
+        buy.appendChild(percents);
+      }
       buy.appendChild(open);
       tools.appendChild(comments);
       tools.appendChild(like);
